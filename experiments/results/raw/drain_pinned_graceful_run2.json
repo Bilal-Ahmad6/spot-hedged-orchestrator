@@ -1,0 +1,130 @@
+{
+  "test": "abrupt pod kill with per-pod pinning (0 s notice)",
+  "victim": {
+    "name": "svc-spot-7668c4b5bc-q4w67",
+    "ip": "10.244.2.12",
+    "node": "dataplane-worker2"
+  },
+  "load": {
+    "mode": "pinned",
+    "requests": 11954,
+    "failures": 10,
+    "rps": 198.52,
+    "p95_ms": 216.35,
+    "mean_ms": 171.47,
+    "workers": 40
+  },
+  "settings": {
+    "rps": 200.0,
+    "seconds": 60.0,
+    "kill_at": 25.0,
+    "workers": 40,
+    "cpu_ms": 2,
+    "sleep_ms": 150,
+    "tier": "spot",
+    "method": "drain",
+    "restore": true,
+    "kubeconfig": null,
+    "out": "experiments/results/raw/drain_pinned_graceful_run2.json"
+  },
+  "per_target": {
+    "10.244.3.3": {
+      "requests": 3540,
+      "failures": 0
+    },
+    "10.244.3.4": {
+      "requests": 3397,
+      "failures": 0
+    },
+    "10.244.2.12": {
+      "requests": 1613,
+      "failures": 10
+    },
+    "10.244.1.12": {
+      "requests": 3404,
+      "failures": 0
+    }
+  },
+  "method": "drain",
+  "victim_ips": [
+    "10.244.2.12"
+  ],
+  "kill_command_s": 10.737,
+  "death_after_command_s": 6.305,
+  "clock_offset_s": 0.38104248046875,
+  "clock_uncertainty_s": 0.4305260181427002,
+  "issued_pod_clock": 1794684878.5572484,
+  "analysis": {
+    "victim_targets": [
+      "10.244.2.12"
+    ],
+    "kill_time": 1794684884.8617702,
+    "in_flight_lost": 4,
+    "stale_endpoint_errors": 6,
+    "other_failures": 0,
+    "predicted_in_flight_littles_law": 11.0632444,
+    "prediction_error": -0.6384424084493695
+  },
+  "failure_records": [
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.8082438,
+      "ended": 1794684884.8617702,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.8132424,
+      "ended": 1794684884.86271,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.7650714,
+      "ended": 1794684884.8636665,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.792785,
+      "ended": 1794684884.8667588,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.8645632,
+      "ended": 1794684884.8686047,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.8656597,
+      "ended": 1794684884.871605,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.8937316,
+      "ended": 1794684884.8971806,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.8925898,
+      "ended": 1794684884.9022324,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684884.9533267,
+      "ended": 1794684884.95413,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.12",
+      "started": 1794684885.030229,
+      "ended": 1794684885.0312836,
+      "kind": "URLError"
+    }
+  ]
+}

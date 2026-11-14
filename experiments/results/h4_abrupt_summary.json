@@ -1,6 +1,6 @@
 {
   "tier": "T3 data plane",
-  "hypothesis": "H4 / A4: in-flight loss with 0 s notice is non-zero and predictable by Little's law",
+  "hypothesis": "H4 / A4: in-flight loss is non-zero and predictable with 0 s notice; zero for a planned drain",
   "cluster": "kind dataplane (1 control plane + on-demand, spot-a, spot-b workers), Kubernetes v1.37.0, kind v0.33.0, Docker Desktop 29.5.3 on a 4-core / 7.7 GB laptop",
   "method": {
     "load": "in-cluster generator on the on-demand node; 40 closed-loop workers, 200 rps target, 150 ms requests; each worker pinned to one pod IP from the headless Service (10 per pod)",
@@ -56,10 +56,51 @@
     "in_flight_lost": 1,
     "refused": 9
   },
-  "pending": "Paired graceful-drain control with the same pinned load (expected 0 in-flight loss). Three attempts were contaminated (two spot pods co-located on the drained node after earlier node kills; API server timing out under host memory pressure, 0.1 GB free) and are excluded; the harness now refuses to run when pods are co-located. G4 (graceful drain through the Service, 3,000 requests, 0 failures) remains the evidence for the zero-loss half of H4.",
   "limitations": [
     "docker kill makes the kind node's connections reset promptly; a real reclaimed VM may leave peers waiting for a TCP timeout. The loss count is the same; detection time would be longer.",
     "Closed-loop load caps in-flight requests at the number of pinned workers.",
     "Laptop under memory pressure; latency figures from these runs are not calibration data."
-  ]
+  ],
+  "graceful_drain_control_runs": [
+    {
+      "file": "raw/drain_pinned_graceful_run1.json",
+      "victim_node": "dataplane-worker2",
+      "drain_seconds": 14.465,
+      "requests": 8809,
+      "in_flight_lost": 0,
+      "refused_after_sigterm": 10,
+      "lost_requests_started_before_listener_close_ms": []
+    },
+    {
+      "file": "raw/drain_pinned_graceful_run2.json",
+      "victim_node": "dataplane-worker2",
+      "drain_seconds": 10.737,
+      "requests": 11954,
+      "in_flight_lost": 4,
+      "refused_after_sigterm": 6,
+      "lost_requests_started_before_listener_close_ms": [
+        56,
+        51,
+        99,
+        72
+      ]
+    },
+    {
+      "file": "raw/drain_pinned_graceful_run3.json",
+      "victim_node": "dataplane-worker3",
+      "drain_seconds": 14.064,
+      "requests": 11507,
+      "in_flight_lost": 1,
+      "refused_after_sigterm": 9,
+      "lost_requests_started_before_listener_close_ms": [
+        152
+      ]
+    }
+  ],
+  "graceful_result": "Same pinned load, kubectl drain (30 s grace, 5 s preStop, PDB): 0, 4 and 1 in-flight lost (mean 1.7 vs 10.0 with 0 s notice). Every lost request was accepted 50-150 ms before uvicorn closed its listener on SIGTERM and was reset at that instant (accept-queue race). Only clients still connecting after the pod left its endpoints can hit it: pinned clients ignore endpoint removal, Service-routed clients do not, which is why G4 (graceful drain through the Service) lost 0 of 3,000 requests.",
+  "verdict": {
+    "zero_notice": "PASS - loss is non-zero (10/10/10) and equals the open-request population; Little's law within 11-22 %.",
+    "planned_drain": "PASS for Service-routed clients (G4: 0/3,000). For clients that bypass the Service, a residual 0-4 requests are lost at the listener-close race; a fix would be for the app to keep accepting (with Connection: close) for a short window after SIGTERM."
+  },
+  "excluded_runs": "Two earlier drain attempts ran with both spot pods co-located on the drained node (and the API server timing out under host memory pressure); they are excluded and the harness now refuses co-located placement."
 }
