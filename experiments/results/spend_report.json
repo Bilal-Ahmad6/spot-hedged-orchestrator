@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-11-14T17:05:22Z",
+  "actual_spend_usd": {
+    "laptop_tiers": 0.0,
+    "live_cloud": 0.0,
+    "total": 0.0,
+    "note": "no live-cloud run (laptop tiers only)"
+  },
+  "modelled_cluster_spend": null,
+  "simulated_monthly_spend": [
+    {
+      "source": "baseline_p0.json",
+      "policy": "P0-static-peak",
+      "cost_usd": 5068.8,
+      "monthly_usd": 5139.2,
+      "availability": 1.0
+    },
+    {
+      "source": "baseline_p1.json",
+      "policy": "P1-ondemand-hpa",
+      "cost_usd": 2630.47,
+      "monthly_usd": 2667.01,
+      "availability": 0.9974546037540054
+    },
+    {
+      "source": "baseline_p2.json",
+      "policy": "P2-fixed-ratio",
+      "cost_usd": 1513.06,
+      "monthly_usd": 1534.08,
+      "availability": 0.9989197635705153
+    },
+    {
+      "source": "hedged_p3.json",
+      "policy": "P3-hedged",
+      "cost_usd": 1942.2,
+      "monthly_usd": 1969.17,
+      "availability": 0.9997775495327631
+    }
+  ],
+  "disclaimer": "Only actual_spend is money paid. Modelled and simulated figures use the project price table (US$0.04/vCPU-h on-demand) and are not vendor quotes."
+}

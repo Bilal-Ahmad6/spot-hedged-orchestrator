@@ -1,0 +1,38 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "metadata": {
+        "name": "dataplane-control-plane",
+        "creationTimestamp": "2026-11-13T00:00:00Z",
+        "labels": {"node-role.kubernetes.io/control-plane": ""}
+      },
+      "status": {"capacity": {"cpu": "2000m"}}
+    },
+    {
+      "metadata": {
+        "name": "dataplane-worker",
+        "creationTimestamp": "2026-11-13T00:00:00Z",
+        "labels": {"spothedge.io/pool": "on-demand"}
+      },
+      "status": {"capacity": {"cpu": "8"}}
+    },
+    {
+      "metadata": {
+        "name": "dataplane-worker2",
+        "creationTimestamp": "2026-11-13T00:00:00Z",
+        "labels": {"spothedge.io/pool": "spot-a"}
+      },
+      "status": {"capacity": {"cpu": "8"}}
+    },
+    {
+      "metadata": {
+        "name": "dataplane-worker3",
+        "creationTimestamp": "2026-11-13T00:00:00Z",
+        "labels": {"spothedge.io/pool": "spot-b"}
+      },
+      "status": {"capacity": {"cpu": "8"}}
+    }
+  ]
+}

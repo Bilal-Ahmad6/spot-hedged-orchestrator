@@ -112,6 +112,21 @@ spec:
       port: 80
       targetPort: 8080
 ---
+# Headless Service: DNS returns every ready pod IP. Used only by the abrupt-loss
+# test, whose load generator pins each worker to one pod (scripts/abrupt_loss_test.py).
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-headless
+spec:
+  clusterIP: None
+  selector:
+    app: checkout
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
