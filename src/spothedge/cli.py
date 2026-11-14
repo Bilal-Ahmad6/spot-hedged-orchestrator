@@ -268,8 +268,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     verify.set_defaults(func=cmd_verify)
 
-    report = sub.add_parser("report", help="build figures and report artifacts")
-    report.add_argument("--runs", default="experiments/runs")
+    report = sub.add_parser("report", help="build tables, verdicts and figures (a)-(f)")
+    report.add_argument("action", nargs="?", default="build", choices=["build"])
+    report.add_argument("--runs", default="experiments/runs/m5")
     report.add_argument("--out", default="report")
     report.set_defaults(func=cmd_report)
 
