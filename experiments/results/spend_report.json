@@ -1,12 +1,36 @@
 {
-  "generated_at": "2026-11-14T17:05:22Z",
+  "generated_at": "2026-11-14T19:38:38Z",
   "actual_spend_usd": {
     "laptop_tiers": 0.0,
     "live_cloud": 0.0,
     "total": 0.0,
     "note": "no live-cloud run (laptop tiers only)"
   },
-  "modelled_cluster_spend": null,
+  "modelled_cluster_spend": {
+    "by_pool": {
+      "control-plane": {
+        "nodes": 1,
+        "vcpu_hours": 16.9287,
+        "usd": 0.6771
+      },
+      "on-demand": {
+        "nodes": 1,
+        "vcpu_hours": 16.8687,
+        "usd": 0.6747
+      },
+      "spot-a": {
+        "nodes": 1,
+        "vcpu_hours": 16.8687,
+        "usd": 0.2362
+      },
+      "spot-b": {
+        "nodes": 1,
+        "vcpu_hours": 16.8687,
+        "usd": 0.2362
+      }
+    },
+    "total_usd": 1.8242
+  },
   "simulated_monthly_spend": [
     {
       "source": "baseline_p0.json",
@@ -37,5 +61,10 @@
       "availability": 0.9997775495327631
     }
   ],
-  "disclaimer": "Only actual_spend is money paid. Modelled and simulated figures use the project price table (US$0.04/vCPU-h on-demand) and are not vendor quotes."
+  "disclaimer": "Only actual_spend is money paid. Modelled and simulated figures use the project price table (US$0.04/vCPU-h on-demand) and are not vendor quotes.",
+  "export": {
+    "dir": "experiments\\exports\\20261114T193816Z",
+    "files": 27,
+    "cluster_snapshot": true
+  }
 }
