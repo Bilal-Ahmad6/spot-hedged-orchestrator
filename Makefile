@@ -1,6 +1,21 @@
 PY ?= python
+WORKERS ?=
+RUNS ?= experiments/runs/m5
+MATRIX ?= experiments/configs/primary.yaml
+LINT_PATHS = src tests scripts deploy verify.py report.py experiments/run_matrix.py
 
-.PHONY: setup doctor lint fmt test smoke prices trace sim matrix verify report clean
+.PHONY: help setup doctor lint fmt test smoke prices trace sim matrix matrix-dry \
+        verify verify-full verify-update report spend-report evaluate clean
+
+help:
+	@echo "setup         install the package with dev and k8s extras"
+	@echo "smoke         doctor + lint + tests"
+	@echo "verify        trace, fairness, determinism and regression checks (~1 min)"
+	@echo "verify-full   verify + re-run the recorded 30-day baselines"
+	@echo "matrix        run the 2,820-cell M5 matrix (resumable; WORKERS=n)"
+	@echo "report        build report/summary.md and figures (a)-(f) from RUNS"
+	@echo "evaluate      verify, matrix, report in order"
+	@echo "spend-report  final spend report (teardown in plan mode; no cluster changes)"
 
 setup:
 	$(PY) -m pip install -e ".[dev,k8s]"
@@ -9,7 +24,7 @@ doctor:
 	$(PY) -m spothedge doctor
 
 lint:
-	$(PY) -m ruff check src tests
+	$(PY) -m ruff check $(LINT_PATHS)
 
 fmt:
 	$(PY) -m ruff format src tests
@@ -29,13 +44,28 @@ sim:
 	$(PY) -m spothedge sim run --config configs/base.yaml
 
 matrix:
-	$(PY) -m spothedge sim matrix --matrix experiments/configs/primary.yaml
+	$(PY) -m spothedge sim matrix --matrix $(MATRIX) --out $(RUNS) $(if $(WORKERS),--workers $(WORKERS),)
+
+matrix-dry:
+	$(PY) -m spothedge sim matrix --matrix $(MATRIX) --out $(RUNS) --dry-run
 
 verify:
 	$(PY) -m spothedge verify
 
+verify-full:
+	$(PY) -m spothedge verify --full
+
+# Only on a trusted commit, after an intended change to simulated results.
+verify-update:
+	$(PY) -m spothedge verify --update
+
 report:
-	$(PY) -m spothedge report build
+	$(PY) -m spothedge report build --runs $(RUNS) --out report
+
+evaluate: verify matrix report
+
+spend-report:
+	$(PY) scripts/teardown.py
 
 clean:
 	rm -rf build dist .pytest_cache .ruff_cache

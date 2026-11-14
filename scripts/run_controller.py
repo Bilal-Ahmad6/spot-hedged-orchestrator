@@ -8,7 +8,6 @@ current. The kopf path is the deployment path; this is the "run it now" path.
 from __future__ import annotations
 
 import argparse
-import os
 import time
 from pathlib import Path
 
