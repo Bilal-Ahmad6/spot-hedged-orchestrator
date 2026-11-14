@@ -25,7 +25,7 @@ from typing import Any
 #: selector such as ``app="checkout"`` so the same queries work in any namespace.
 QUERIES: dict[str, str] = {
     # Requests per second over a 1-minute window.
-    "request_rate": 'sum(rate(http_requests_total{{{selector}}}[1m]))',
+    "request_rate": "sum(rate(http_requests_total{{{selector}}}[1m]))",
     # Non-2xx/3xx responses per second (5xx and client-observed resets are
     # exported by the service as status="5xx"/"reset").
     "error_rate": 'sum(rate(http_requests_total{{{selector},status!~"2..|3.."}}[1m]))',
