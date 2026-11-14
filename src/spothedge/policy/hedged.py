@@ -37,6 +37,9 @@ class HedgedPolicy:
     scale_down_cooldown_seconds: int = 900
     scale_up_band: float = 0.95
     scale_down_band: float = 1.20
+    # Ablation switches (docs/03 section 7). Both default to the full policy.
+    use_lead_forecast: bool = True  # False: plan for the next tick, not t + leadTime
+    spread_pools: bool = True  # False: put all spot in one pool (no diversity)
     _instance_name: str | None = None
     _last_down: float = -1e9
     _last_up: float = -1e9
@@ -46,7 +49,8 @@ class HedgedPolicy:
     def decide(self, ctx: DecisionContext) -> Plan:
         policy = ctx.config.policy
         if ctx.forecast is not None:
-            point = ctx.forecast.at(policy.lead_time_seconds)
+            lookahead = policy.lead_time_seconds if self.use_lead_forecast else 0
+            point = ctx.forecast.at(lookahead)
             demand_p90 = point.vcpu_p90
         else:
             demand_p90 = ctx.demand_vcpu
@@ -93,17 +97,23 @@ class HedgedPolicy:
         allocatable = instance.allocatable_vcpu
 
         od_nodes = self._ceil(max(od_target, floor), allocatable)
-        spot_nodes = self._ceil(spot_target / 2.0, allocatable)
         nodes: dict[tuple[Pool, str], int] = {}
         if od_nodes:
             nodes[(Pool.ON_DEMAND, instance.name)] = od_nodes
-        if spot_nodes:
-            nodes[(Pool.SPOT_A, instance.name)] = spot_nodes
-            nodes[(Pool.SPOT_B, instance.name)] = spot_nodes
+        if self.spread_pools:
+            spot_nodes = self._ceil(spot_target / 2.0, allocatable)
+            if spot_nodes:
+                nodes[(Pool.SPOT_A, instance.name)] = spot_nodes
+                nodes[(Pool.SPOT_B, instance.name)] = spot_nodes
+            spot_total = 2 * spot_nodes
+        else:
+            spot_total = self._ceil(spot_target, allocatable)
+            if spot_total:
+                nodes[(Pool.SPOT_A, instance.name)] = spot_total
 
         cost = (
             od_nodes * ctx.prices.usd_per_hour(Pool.ON_DEMAND, instance)
-            + 2 * spot_nodes * ctx.prices.usd_per_hour(Pool.SPOT_A, instance)
+            + spot_total * ctx.prices.usd_per_hour(Pool.SPOT_A, instance)
         )
 
         if ctx.node_counts:

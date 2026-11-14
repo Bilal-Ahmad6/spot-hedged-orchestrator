@@ -55,13 +55,17 @@ def git_sha() -> str:
         return "unknown"
 
 
-def build_policy(name: str, config: Config):
+def build_policy(name: str, config: Config, options: dict | None = None):
+    """Construct a policy by key. ``options`` are P3 ablation switches only."""
+
     key = name.lower()
     if key in {"p3", "hedge", "hedged"}:
         from spothedge.policy.hedged import HedgedPolicy
 
-        return HedgedPolicy()
-    return build_baseline(key)
+        return HedgedPolicy(**(options or {}))
+    if options:
+        raise ValueError(f"policy options are only supported for p3, got {options}")
+    return build_baseline(key, config)
 
 
 def simulate(
@@ -71,8 +75,9 @@ def simulate(
     interruptions: InterruptionConfig | None = None,
     seed: int | None = None,
     record_every: int = 0,
+    policy_options: dict | None = None,
 ) -> tuple[SimulationResult, Simulation]:
-    policy = build_policy(policy_name, config)
+    policy = build_policy(policy_name, config, policy_options)
     simulation = Simulation(
         config=config,
         policy=policy,

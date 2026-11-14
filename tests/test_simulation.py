@@ -65,3 +65,45 @@ def test_steady_state_has_no_failures_without_interruptions():
     assert result.availability == 1.0
     assert result.lost_in_flight == 0
     assert result.violation_seconds == 0
+
+
+def test_baselines_take_headroom_from_config():
+    from spothedge.config import parse_config
+    from spothedge.policy.baselines import build_baseline
+
+    config = parse_config({"policy": {"headroomH": 0.30}})
+    assert build_baseline("p1", config).target_utilisation == 1.0 / 1.30
+    assert build_baseline("p2", config).headroom == 0.30
+    # Default h keeps the recorded baselines unchanged.
+    default = parse_config({})
+    assert build_baseline("p1", default).target_utilisation == 1.0 / 1.15
+
+
+def test_hedge_without_pool_spread_uses_one_spot_pool():
+    from spothedge.model.types import Pool
+
+    demand = np.full(240, 80.0)
+    _, sim = simulate(
+        config_1day(),
+        demand,
+        "p3",
+        InterruptionConfig(model="none"),
+        seed=1,
+        policy_options={"spread_pools": False},
+    )
+    pools = {node.pool for node in sim._pool.nodes}
+    assert Pool.SPOT_B not in pools
+    assert Pool.SPOT_A in pools
+
+
+def test_volatile_prices_change_spot_cost_only():
+    from dataclasses import replace
+
+    config = config_1day()
+    volatile = replace(config, price=replace(config.price, volatile=True, volatile_period_hours=48))
+    demand = np.full(1440, 80.0)
+    flat, _ = simulate(config, demand, "p2", InterruptionConfig(model="none"), seed=1)
+    wavy, _ = simulate(volatile, demand, "p2", InterruptionConfig(model="none"), seed=1)
+    assert wavy.cost_by_pool["on-demand"] == flat.cost_by_pool["on-demand"]
+    # First half of a 48 h period is above the static price.
+    assert wavy.cost_by_pool["spot-a"] > flat.cost_by_pool["spot-a"]

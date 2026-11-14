@@ -89,7 +89,13 @@ class Simulation:
         self._catalogue = self.config.catalogue()
         self._prices = self.config.price_table()
         self._pool = NodePool(catalogue=self._catalogue)
-        self._ledger = CostLedger(prices=self._prices, catalogue=self._catalogue)
+        self._ledger = CostLedger(
+            prices=self._prices,
+            catalogue=self._catalogue,
+            spot_multiplier=(
+                self.config.price.spot_multiplier if self.config.price.volatile else None
+            ),
+        )
         self._rng = random.Random(self.seed if self.seed is not None else self.config.workload.seed)
         self._interruption_model = InterruptionModel(self.interruptions, self._rng)
         self._workload = self.workload or WorkloadModel(

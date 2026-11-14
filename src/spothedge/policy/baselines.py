@@ -1,7 +1,7 @@
 """Baseline policies from the pre-registered comparison.
 
 P0 static peak, P1 on-demand HPA + cluster autoscaler, P2 fixed spot ratio.
-The hedged policy (P3) lives in ``hedged.py`` and is added in milestone M2.
+The hedged policy (P3) lives in ``hedged.py``.
 """
 
 from __future__ import annotations
@@ -114,11 +114,26 @@ BASELINES = {
 }
 
 
-def build_baseline(name: str) -> object:
-    try:
-        return BASELINES[name.lower()]()
-    except KeyError as exc:
-        raise ValueError(f"unknown policy {name!r}; known: {sorted(BASELINES)}") from exc
+def build_baseline(name: str, config=None) -> object:
+    """Instantiate a baseline, taking the shared headroom ``h`` from ``config``.
+
+    Every baseline must provision the same headroom as the hedge (fairness rule
+    in docs/03 section 8), so ``h`` is read from the config rather than hard-coded. At
+    the default ``h = 0.15`` this is identical to the class defaults, which keeps
+    previously recorded results reproducible.
+    """
+
+    key = name.lower()
+    if key not in BASELINES:
+        raise ValueError(f"unknown policy {name!r}; known: {sorted(BASELINES)}")
+    if config is None:
+        return BASELINES[key]()
+    headroom = config.policy.headroom_h
+    if key == "p1":
+        return OnDemandHpa(target_utilisation=1.0 / (1.0 + headroom))
+    if key == "p2":
+        return FixedRatio(headroom=headroom)
+    return BASELINES[key]()
 
 
 __all__ = [
