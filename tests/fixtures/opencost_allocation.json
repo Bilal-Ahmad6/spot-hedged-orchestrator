@@ -1,0 +1,56 @@
+{
+  "code": 200,
+  "status": "success",
+  "data": [
+    {
+      "__idle__": {
+        "name": "__idle__",
+        "properties": {"cluster": "cluster-one"},
+        "window": {"start": "2026-11-13T00:00:00Z", "end": "2026-11-14T00:00:00Z"},
+        "minutes": 1440,
+        "cpuCoreHours": 40.0,
+        "cpuCoreRequestAverage": 0,
+        "cpuCoreUsageAverage": 0,
+        "cpuCost": 1.6,
+        "ramCost": 0.2,
+        "totalCost": 1.8
+      },
+      "default/svc-spot-7d9f-abcde": {
+        "name": "default/svc-spot-7d9f-abcde",
+        "properties": {
+          "cluster": "cluster-one",
+          "node": "dataplane-worker2",
+          "namespace": "default",
+          "pod": "svc-spot-7d9f-abcde",
+          "controller": "svc-spot",
+          "controllerKind": "deployment",
+          "labels": {"app": "checkout", "tier": "spot"}
+        },
+        "minutes": 1440,
+        "cpuCoreHours": 4.8,
+        "cpuCoreRequestAverage": 0.2,
+        "cpuCoreUsageAverage": 0.05,
+        "cpuCost": 0.0672,
+        "cpuCostAdjustment": 0.0,
+        "ramCost": 0.01,
+        "pvCost": null,
+        "totalCost": 0.0772
+      },
+      "default/svc-od-55c8-fghij": {
+        "name": "default/svc-od-55c8-fghij",
+        "properties": {
+          "node": "dataplane-worker",
+          "namespace": "default",
+          "pod": "svc-od-55c8-fghij",
+          "controller": "svc-od"
+        },
+        "minutes": 1440,
+        "cpuCoreHours": 4.8,
+        "cpuCoreRequestAverage": 0.2,
+        "cpuCoreUsageAverage": 0.1,
+        "cpuCost": 0.192,
+        "ramCost": 0.02
+      }
+    }
+  ]
+}
