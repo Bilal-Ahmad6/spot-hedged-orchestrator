@@ -17,7 +17,9 @@ from pathlib import Path
 from spothedge import __version__
 from spothedge.config import load_config
 
-CORE_DEPENDENCIES = ("simpy", "pulp", "numpy", "pandas", "yaml", "jsonschema", "matplotlib")
+# SimPy was removed when ADR-0001 was revised to a time-stepped engine; listing it
+# here made `doctor` (and the CI step that runs it) fail on a clean install.
+CORE_DEPENDENCIES = ("pulp", "numpy", "pandas", "yaml", "jsonschema", "matplotlib")
 OPTIONAL_DEPENDENCIES = ("kubernetes", "kopf")
 
 
