@@ -120,6 +120,32 @@ def _worker_run(cell: Cell) -> dict:
         }
 
 
+def run_exemplar(spec: MatrixSpec, out_dir: Path, days: int | None = None) -> Path | None:
+    """Run the spec's exemplar cell once with a per-tick time series.
+
+    Figures (c), (e) and (f) need tick-level data that would be far too large to
+    keep for 2,820 cells, so exactly one designated run records it. Skipped when
+    the output already exists (resumable like the matrix).
+    """
+
+    cell = spec.exemplar_cell()
+    if cell is None:
+        return None
+    target = out_dir / "exemplar"
+    series_path = target / "timeseries.csv.gz"
+    if series_path.exists():
+        return series_path
+    base = load_config(spec.base_config)
+    demand_path = Path(base.workload.demand_csv)
+    demand = load_demand(demand_path, days=days)
+    row, simulation = run_cell(spec, base, demand, sha256_file(demand_path), cell, timeseries=True)
+    target.mkdir(parents=True, exist_ok=True)
+    simulation.timeseries_frame().to_csv(series_path, index=False, compression="gzip")
+    (target / "row.json").write_text(json.dumps(row, indent=2), encoding="utf-8")
+    print(f"  exemplar {cell.cell_id} -> {series_path}")
+    return series_path
+
+
 def completed_ids(results_path: Path) -> set[str]:
     """Cell ids already present in ``results.jsonl`` (tolerates a torn last line)."""
 
@@ -184,7 +210,12 @@ def run_matrix(
         f"  already done {len(cells) - len([c for c in cells if c.cell_id not in done])}, "
         f"to run now {len(todo)}"
     )
-    if dry_run or not todo:
+    full_run = slices is None and limit is None
+    if dry_run:
+        return 0
+    if not todo:
+        if full_run:
+            run_exemplar(spec, out_dir, days)
         return 0
 
     workers = workers or max(1, (os.cpu_count() or 2) - 1)
@@ -241,5 +272,7 @@ def run_matrix(
                     flush=True,
                 )
 
+    if full_run:
+        run_exemplar(spec, out_dir, days)
     print(f"matrix done: {finished} ok, {failed} errors -> {results_path}")
     return 0 if failed == 0 else 1

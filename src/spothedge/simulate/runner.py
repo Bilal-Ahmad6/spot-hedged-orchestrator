@@ -76,6 +76,7 @@ def simulate(
     seed: int | None = None,
     record_every: int = 0,
     policy_options: dict | None = None,
+    timeseries: bool = False,
 ) -> tuple[SimulationResult, Simulation]:
     policy = build_policy(policy_name, config, policy_options)
     simulation = Simulation(
@@ -85,6 +86,7 @@ def simulate(
         interruptions=interruptions or InterruptionConfig(),
         seed=seed,
         record_every=record_every,
+        timeseries=timeseries,
     )
     result = simulation.run()
     return result, simulation
