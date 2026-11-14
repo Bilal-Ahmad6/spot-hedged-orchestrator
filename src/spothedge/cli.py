@@ -162,7 +162,13 @@ def cmd_sim(args: argparse.Namespace) -> int:
 def cmd_verify(args: argparse.Namespace) -> int:
     from spothedge.verify import verify
 
-    return verify(Path(args.runs), Path(args.expected))
+    return verify(
+        config_path=Path(args.config),
+        expected_path=Path(args.expected),
+        out_dir=Path(args.out),
+        update=args.update,
+        full=args.full,
+    )
 
 
 def cmd_report(args: argparse.Namespace) -> int:
@@ -227,9 +233,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sim.set_defaults(func=cmd_sim)
 
-    verify = sub.add_parser("verify", help="re-run fixed cells and diff results")
-    verify.add_argument("--runs", default="experiments/runs")
-    verify.add_argument("--expected", default="experiments/expected")
+    verify = sub.add_parser(
+        "verify", help="trace, fairness, determinism and regression checks (A1)"
+    )
+    verify.add_argument("--config", default="configs/base.yaml")
+    verify.add_argument("--expected", default="experiments/expected/verify_cells.json")
+    verify.add_argument("--out", default="experiments/runs/verify")
+    verify.add_argument(
+        "--update", action="store_true", help="rewrite the expected values from this run"
+    )
+    verify.add_argument(
+        "--full", action="store_true", help="also re-run the recorded 30-day baselines"
+    )
     verify.set_defaults(func=cmd_verify)
 
     report = sub.add_parser("report", help="build figures and report artifacts")
