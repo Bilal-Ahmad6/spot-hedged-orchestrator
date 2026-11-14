@@ -14,6 +14,7 @@ This folder contains the research, the plan, and the working implementation. Liv
 | [docs/03-experiment-protocol.md](docs/03-experiment-protocol.md) | Baselines, traces, interruption models, metrics, run matrix, fairness rules, acceptance criteria |
 | [docs/04-timeline.md](docs/04-timeline.md) | Milestone plan, scope ladder, gates, ownership, effort budget, risk register |
 | [docs/05-backlog.md](docs/05-backlog.md) | Epics and tickets with estimates and definitions of done |
+| [docs/06-observability.md](docs/06-observability.md) | Metric definitions, failure taxonomy, evaluation methodology and how to reproduce every number |
 
 ## The plan in one page
 
@@ -43,6 +44,14 @@ python -m spothedge doctor                            # environment + config che
 python -m spothedge sim run --policy p3 --out experiments/runs/demo
 python -m spothedge sim compare --policies p1,p3 --seeds 20 --discount 0.65 \
     --out experiments/runs/g2
+```
+
+Reproduce the evaluation (see [docs/06](docs/06-observability.md#5-reproducing-everything)):
+
+```bash
+make verify     # or: python verify.py   - trace, fairness, determinism, regression
+make matrix     # 2,820 simulated 30-day runs, parallel and resumable
+make report     # or: python report.py   - report/summary.md + figures (a)-(f)
 ```
 
 Cluster tier (Docker required):
