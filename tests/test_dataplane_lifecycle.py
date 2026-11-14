@@ -116,3 +116,57 @@ def test_opencost_crosscheck_script_offline(tmp_path):
     assert errors["spot-b"] == pytest.approx(0.0, abs=1e-6)
     assert errors["control-plane"] == pytest.approx(-1.0)
     assert check["ok"] is False
+
+
+def test_death_time_comes_from_the_failures_not_the_kill_command():
+    """Regression from the kind runs of 2026-11-14 (timings relative to the command).
+
+    docker kill returned 4.05 s after it was issued, but the node died 0.95 s in:
+    all ten pinned workers broke together. Classifying against the command's
+    midpoint called every one of them "other"; the inferred death gets 10.
+    """
+
+    from spothedge.dataplane import infer_death_time
+
+    issued = 5000.0
+    node_kill = [
+        RequestFailure("10.244.2.5", issued + s, issued + e, "RemoteDisconnected")
+        for s, e in [
+            (0.44, 0.963),
+            (0.45, 0.969),
+            (0.50, 0.966),
+            (0.52, 0.965),
+            (0.53, 0.944),
+            (0.62, 0.966),
+            (0.64, 0.971),
+            (0.64, 0.973),
+            (0.68, 0.947),
+            (0.44, 0.972),
+        ]
+    ]
+    death = infer_death_time(node_kill, ["10.244.2.5"], not_before=issued)
+    assert death == pytest.approx(issued + 0.944)
+    result = split_abrupt_loss(node_kill, death, ["10.244.2.5"])
+    assert (result.in_flight_lost, result.stale_endpoint_errors, result.other_failures) == (
+        10,
+        0,
+        0,
+    )
+
+    # Forced pod delete: SIGTERM, one request reset, then refused connections.
+    pod_delete = [
+        RequestFailure("10.244.2.4", issued + 0.796, issued + 1.116, "ConnectionResetError")
+    ]
+    pod_delete += [
+        RequestFailure("10.244.2.4", issued + s, issued + s + 0.01, "URLError")
+        for s in (1.127, 1.142, 1.148, 1.152, 1.159, 1.180, 1.196, 1.294, 1.362)
+    ]
+    death = infer_death_time(pod_delete, ["10.244.2.4"], not_before=issued)
+    result = split_abrupt_loss(pod_delete, death, ["10.244.2.4"])
+    assert (result.in_flight_lost, result.stale_endpoint_errors) == (1, 9)
+
+
+def test_no_victim_failure_means_no_inferred_death():
+    from spothedge.dataplane import infer_death_time
+
+    assert infer_death_time([RequestFailure("x", 1.0, 2.0, "e")], ["victim"], 0.0) is None
