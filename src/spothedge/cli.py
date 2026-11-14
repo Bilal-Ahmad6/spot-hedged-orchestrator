@@ -124,6 +124,22 @@ def cmd_trace(args: argparse.Namespace) -> int:
 def cmd_sim(args: argparse.Namespace) -> int:
     from spothedge.simulate.runner import run_comparison, run_from_config
 
+    if args.action == "matrix":
+        from spothedge.simulate.matrix import run_matrix
+
+        out = (
+            Path(args.out) if args.out != "experiments/runs/smoke" else Path("experiments/runs/m5")
+        )
+        return run_matrix(
+            Path(args.matrix),
+            out_dir=out,
+            workers=args.workers,
+            slices=set(args.slices.split(",")) if args.slices else None,
+            limit=args.limit,
+            days=args.days,
+            dry_run=args.dry_run,
+        )
+
     if args.action == "compare":
         payload = run_comparison(
             Path(args.config),
@@ -209,7 +225,7 @@ def build_parser() -> argparse.ArgumentParser:
     trace.set_defaults(func=cmd_trace)
 
     sim = sub.add_parser("sim", help="discrete-event simulator")
-    sim.add_argument("action", choices=["run", "compare"])
+    sim.add_argument("action", choices=["run", "compare", "matrix"])
     sim.add_argument("--config", default="configs/base.yaml")
     sim.add_argument("--out", default="experiments/runs/smoke")
     sim.add_argument("--policy", default="p0", help="p0 | p1 | p2 | p3")
@@ -231,6 +247,11 @@ def build_parser() -> argparse.ArgumentParser:
     sim.add_argument(
         "--record-every", type=int, default=0, help="write one decision record every N ticks"
     )
+    sim.add_argument("--matrix", default="experiments/configs/primary.yaml", help="run-matrix spec")
+    sim.add_argument("--workers", type=int, default=None, help="parallel processes (matrix)")
+    sim.add_argument("--slices", default=None, help="comma-separated slice names (matrix)")
+    sim.add_argument("--limit", type=int, default=None, help="run at most N cells (matrix)")
+    sim.add_argument("--dry-run", action="store_true", help="count cells only (matrix)")
     sim.set_defaults(func=cmd_sim)
 
     verify = sub.add_parser(
