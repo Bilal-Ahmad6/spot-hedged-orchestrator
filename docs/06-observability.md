@@ -36,6 +36,24 @@ tiers can be compared number for number.
 | **Violation episodes** | Number of contiguous runs of violating ticks, and the longest one. | `violation_episodes`, `longest_violation_seconds` |
 | **Pending capacity** | vCPU launched but not yet ready (inside the node lead time). | per-tick time series, figure (c) |
 
+### 1.2.1 Reclaim response (Proposal Table 7)
+
+The simulator tracks every reclaim from its notice (`ReclaimEvent` in
+`simulate/engine.py`). Notices that arrive in the same tick are merged into one
+*event*. Before this change only 0-second-notice reclaims were timed, so
+`recovery_count` was 0 for every run with a notice.
+
+| Metric | Definition | Where |
+|---|---|---|
+| **Time to reschedule** | Time from the notice until the capacity *committed* outside the reclaimed nodes is back to its pre-notice level. Committed means ready or booting, and not draining. This is when the replacement has been ordered. | `reschedule_mean_s`, `reschedule_max_s` |
+| **Recovery time** | Time from the notice until the *ready* capacity outside the reclaimed nodes is back to 99 % of its pre-notice level, or of the current plan if demand has fallen since. | `recovery_mean_s`, `recovery_p95_s`, `recovery_max_s`, `recovery_count` |
+| **Unrecovered reclaims** | Events still open when the run ends. | `unrecovered_reclaims` |
+| **Incremental cost per interruption** | (monthly cost under the interruption model − monthly cost of the *same policy and seed* with no interruptions) ÷ notices, and ÷ events. | `reclaim-cost` slice of `experiments/configs/optimised.yaml` |
+
+Both times are quantised to the 60 s tick. The report shows them in the
+"Reclaim response" section of `report/summary.md` and
+`report/optimised/summary.md`.
+
 ### 1.3 Cluster queries (Prometheus)
 
 The named queries live in `spothedge.metrics.prometheus.QUERIES`; `{selector}`
@@ -209,13 +227,55 @@ and never added to the loss.
 
 ---
 
-## 5. Reproducing everything
+## 5. Controller metrics and dashboards
+
+The controller exports each decision record as Prometheus series
+(`spothedge.metrics.exporter`, on `:9102/metrics`; enable it with
+`scripts/run_controller.py --metrics-port 9102` or, in cluster,
+`SPOTHEDGE_METRICS_PORT`). The reference service exports
+`http_requests_total{path,status}` and the `http_request_duration_seconds`
+histogram on `:8080/metrics`. Its buckets bracket the 150 ms SLO finely
+(… 0.1, 0.125, 0.15, 0.2 …).
+
+| Series | Type | Meaning |
+|---|---|---|
+| `spothedge_demand_vcpu` / `spothedge_forecast_demand_vcpu` | gauge | observed demand / the D that Eq. (1) planned for |
+| `spothedge_capacity_vcpu{pool}` | gauge | ready capacity per pool |
+| `spothedge_planned_nodes{pool,shape}` | gauge | node counts in the plan |
+| `spothedge_survival_slack_vcpu` | gauge | `C_od + (1 − q) C_s − D (1 + h)` of the plan |
+| `spothedge_loss_fraction_q`, `spothedge_headroom_h` | gauge | assumed q and h |
+| `spothedge_spot_price_usd_per_vcpu_hour`, `spothedge_spot_discount`, `spothedge_break_even_discount` | gauge | price against the break-even discount (q) |
+| `spothedge_predicted_cost_usd_per_hour`, `spothedge_spot_share` | gauge | plan cost and mix |
+| `spothedge_reclaim_deficit_vcpu` | gauge | capacity under reclaim notice |
+| `spothedge_override_force_on_demand` | gauge | 1 while the manual override is on |
+| `spothedge_decisions_total`, `spothedge_decisions_by_reason_total{reason}` | counter | decisions, by reason |
+| `spothedge_nodes_launched_total`, `spothedge_nodes_drained_total` | counter | churn |
+| `spothedge_reclaim_notices_total{pool}` | counter | reclaim notices seen |
+
+`scripts/build_dashboards.py` generates three Grafana dashboards into
+`deploy/observability/dashboards/`: **Cost**, **SLO / latency** and
+**Spot interruptions**. They are installed with `kubectl apply -k
+deploy/observability`, together with Prometheus (`prometheus.yaml`). OpenCost is
+installed with Helm using `opencost-values.yaml`; its custom pricing equals
+`configs/base.yaml`, so the 5 % cross-check compares metering, not price lists.
+CI regenerates the dashboard JSON and fails if it differs from the committed
+files. The violation-minute panel evaluates the same rule as section 1.1 over a
+30-day window:
+
+```promql
+sum_over_time(((p95 > bool 0.15) or (availability < bool 0.999))[30d:1m])
+```
+
+## 6. Reproducing everything
 
 ```bash
 make verify          # trace, fairness, determinism, regression (~1 min)
 make verify-full     # + re-run the recorded 30-day baselines
-make matrix          # 2,820 cells, resumable; ~5-6 h on 4 cores / 8 threads
+make matrix          # 2,820 cells, resumable; ~3-4 h on 8 threads
 make report          # report/summary.md, summary.json, figures (a)-(f)
+make matrix-optimised   # exploratory P3+ study, 800 cells (~1 h)
+make report-optimised   # report/optimised/summary.md, figures (g)-(h)
+make replay LOG=...     # A5: replay a controller decision log
 make spend-report    # experiments/results/spend_report.md (teardown plan mode)
 ```
 
@@ -224,7 +284,7 @@ monthly-normalised metrics; `manifest.json` records the spec hash, git commit an
 platform. Results do not depend on worker scheduling, because each cell builds
 its own policy, RNG and simulation from (config, seed).
 
-## 6. Known limitations
+## 7. Known limitations
 
 * **Interruption events are seeded per run, not replayed.** Same seed ⇒ same RNG
   stream, but per-node I1 draws depend on how many spot nodes a policy holds.

@@ -1,14 +1,19 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: dataplane
+# spothedge.io/capacity-type is what OpenCost's spotLabel reads
+# (deploy/observability/opencost-values.yaml); spothedge.io/pool is the policy pool.
 nodes:
   - role: control-plane
   - role: worker
     labels:
       spothedge.io/pool: on-demand
+      spothedge.io/capacity-type: on-demand
   - role: worker
     labels:
       spothedge.io/pool: spot-a
+      spothedge.io/capacity-type: spot
   - role: worker
     labels:
       spothedge.io/pool: spot-b
+      spothedge.io/capacity-type: spot

@@ -51,6 +51,10 @@ spec:
     metadata:
       labels:
         app: spothedge-controller
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9102"
+        prometheus.io/path: /metrics
     spec:
       serviceAccountName: spothedge-controller
       containers:
@@ -70,6 +74,11 @@ spec:
               value: "60"
             - name: SPOTHEDGE_DECISIONS
               value: /var/log/spothedge/decisions.jsonl
+            - name: SPOTHEDGE_METRICS_PORT
+              value: "9102"
+          ports:
+            - name: metrics
+              containerPort: 9102
           resources:
             requests:
               cpu: 100m

@@ -16,6 +16,10 @@ spec:
       labels:
         app: checkout
         tier: on-demand
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
     spec:
       nodeSelector:
         spothedge.io/pool: on-demand
@@ -60,6 +64,10 @@ spec:
       labels:
         app: checkout
         tier: spot
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
     spec:
       affinity:
         nodeAffinity:
