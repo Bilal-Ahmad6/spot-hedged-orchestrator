@@ -49,6 +49,7 @@ POLICY_NAMES = {
     "p1": "P1 on-demand HPA+CA",
     "p2": "P2 fixed 70/30",
     "p3": "P3 hedged",
+    "p3plus": "P3+ hedged, optimised",
 }
 
 # ------------------------------------------------------------------ loading
@@ -225,6 +226,142 @@ def paired_vs_reference(
 
 
 # --------------------------------------------------------------- verdicts
+
+
+def reclaim_response(frame: pd.DataFrame, keys: list[str]) -> list[dict]:
+    """Proposal Table 7: how each policy responds to reclaims.
+
+    Interruptions are node-level notices; an *event* merges the notices of one
+    tick. Recovery and reschedule times are per event (see ``ReclaimEvent`` in
+    the engine); the mean over seeds of each run's mean / p95 / max is reported.
+    """
+
+    if "recovery_count" not in frame:
+        return []
+    table = []
+    for key, group in frame.groupby(keys, dropna=False, sort=True):
+        key = key if isinstance(key, tuple) else (key,)
+        if group["interruption_count"].sum() == 0:
+            continue
+
+        def mean_of(column: str, group: pd.DataFrame = group) -> float | None:
+            if column not in group:
+                return None
+            values = group[column].dropna()
+            return float(values.mean()) if not values.empty else None
+
+        table.append(
+            {
+                **dict(zip(keys, key, strict=True)),
+                "seeds": int(len(group)),
+                "interruptions": mean_of("interruption_count"),
+                "events": mean_of("recovery_count"),
+                "unrecovered": mean_of("unrecovered_reclaims"),
+                "reschedule_mean_s": mean_of("reschedule_mean_s"),
+                "reschedule_max_s": mean_of("reschedule_max_s"),
+                "recovery_mean_s": mean_of("recovery_mean_s"),
+                "recovery_p95_s": mean_of("recovery_p95_s"),
+                "recovery_max_s": mean_of("recovery_max_s"),
+                "lost_in_flight": mean_of("lost_in_flight"),
+            }
+        )
+    return table
+
+
+def incremental_cost(frame: pd.DataFrame) -> list[dict]:
+    """Extra cost per interruption: each run paired with the same policy and
+    seed under no interruptions (``reclaim-cost`` slice)."""
+
+    rows = []
+    calm = frame[frame["interruption"] == "none"]
+    for (policy, model), group in frame[frame["interruption"] != "none"].groupby(
+        ["policy", "interruption"], sort=True
+    ):
+        reference = calm[calm["policy"] == policy].set_index("seed")["monthly_cost_usd"]
+        per_notice, per_event, extra = [], [], []
+        for _, row in group.iterrows():
+            if row["seed"] not in reference.index or not row["interruption_count"]:
+                continue
+            delta = row["monthly_cost_usd"] - reference[row["seed"]]
+            extra.append(delta)
+            per_notice.append(delta / row["interruption_count"])
+            events = (row.get("recovery_count") or 0) + (row.get("unrecovered_reclaims") or 0)
+            if events:
+                per_event.append(delta / events)
+        if extra:
+            rows.append(
+                {
+                    "policy": policy,
+                    "interruption": model,
+                    "seeds": len(extra),
+                    "extra_monthly_usd": _est(extra, higher_is_better=False),
+                    "usd_per_notice": _est(per_notice, higher_is_better=False),
+                    "usd_per_event": _est(per_event, higher_is_better=False) if per_event else None,
+                }
+            )
+    return rows
+
+
+def render_reclaim_section(
+    response: list[dict], increments: list[dict], subheading: str | None = None
+) -> list[str]:
+    header = [
+        "| Scenario | Policy | Notices | Events | Reschedule mean / max (s) | "
+        "Recovery mean / p95 / max (s) | Unrecovered | Lost in flight (req) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    if subheading:
+        lines = [f"### {subheading}", "", *header]
+    else:
+        lines = [
+            "## Reclaim response (Proposal Table 7)",
+            "",
+            "Per 30-day run, mean over seeds. *Notices* are node-level reclaims; an *event* "
+            "merges the notices of one tick. *Reschedule*: notice until replacement capacity "
+            "is ordered (committed capacity outside the reclaimed nodes is back to its "
+            "pre-notice level). *Recovery*: notice until ready capacity outside the reclaimed "
+            "nodes is back to 99 % of its pre-notice level, or of the current plan if demand "
+            "has fallen. Times are quantised to the 60 s tick.",
+            "",
+            *header,
+        ]
+
+    def num(value, digits=0):
+        return "–" if value is None else f"{value:,.{digits}f}"
+
+    for row in response:
+        scenario = row.get("interruption", "")
+        if "noticeSeconds" in row:
+            scenario = f"{scenario} notice {row['noticeSeconds']:g} s, q={row.get('q', 0):g}"
+        lines.append(
+            f"| {scenario} | {POLICY_NAMES.get(row['policy'], row['policy'])} | "
+            f"{num(row['interruptions'])} | {num(row['events'])} | "
+            f"{num(row['reschedule_mean_s'])} / {num(row['reschedule_max_s'])} | "
+            f"{num(row['recovery_mean_s'])} / {num(row['recovery_p95_s'])} / "
+            f"{num(row['recovery_max_s'])} | {num(row['unrecovered'], 1)} | "
+            f"{num(row['lost_in_flight'], 1)} |"
+        )
+    lines.append("")
+    if increments:
+        lines += [
+            "### Incremental cost per interruption",
+            "",
+            "Each run is paired with the same policy and seed under no interruptions, so the "
+            "difference is what reclaims cost (replacement nodes billed during boot and "
+            "drain overlap, plus the policy's reaction).",
+            "",
+            "| Policy | Scenario | Extra cost per month | Per notice | Per event |",
+            "|---|---|---|---|---|",
+        ]
+        for row in increments:
+            per_event = row["usd_per_event"]
+            lines.append(
+                f"| {POLICY_NAMES.get(row['policy'], row['policy'])} | {row['interruption']} | "
+                f"{_usd(row['extra_monthly_usd'])} | ${row['usd_per_notice']['mean']:.3f} | "
+                f"{'–' if per_event is None else f'${per_event["mean"]:.3f}'} |"
+            )
+        lines.append("")
+    return lines
 
 
 def _disc(value: float | None) -> str:
@@ -458,6 +595,16 @@ def build_summary(frame: pd.DataFrame, rows: list[dict]) -> dict:
             for metric in ("monthly_cost_usd", "availability", "violation_minutes")
         }
 
+    if not primary.empty:
+        summary["reclaim_response"] = reclaim_response(
+            primary[primary["discount"] == 0.65], ["interruption", "policy"]
+        )
+    if not sensitivity.empty:
+        summary["reclaim_response_sensitivity"] = reclaim_response(
+            sensitivity[sensitivity["leadTimeSeconds"] == 90],
+            ["policy", "noticeSeconds", "q"],
+        )
+
     summary["failures"] = failure_table(
         rows, by=("slice", "policy", "interruption"), min_availability=AVAILABILITY_TARGET
     )
@@ -647,6 +794,15 @@ def render_markdown(summary: dict, figures: dict[str, str], exemplar: dict | Non
                 f"{row['delta']['mean']:+,.2f} USD |"
             )
         lines.append("")
+
+    if summary.get("reclaim_response"):
+        lines += render_reclaim_section(summary["reclaim_response"], [])
+        if summary.get("reclaim_response_sensitivity"):
+            lines += render_reclaim_section(
+                summary["reclaim_response_sensitivity"],
+                [],
+                subheading="P3 under losses beyond the assumed q (sensitivity slice, lead 90 s)",
+            )
 
     lines += [
         "## Failure classification",

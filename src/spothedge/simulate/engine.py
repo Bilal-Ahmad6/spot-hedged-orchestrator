@@ -74,6 +74,28 @@ class PendingReclaim:
     capacity: float
 
 
+@dataclass(slots=True)
+class ReclaimEvent:
+    """One reclaim, tracked from its notice until the cluster has recovered.
+
+    * ``rescheduled_at`` - first tick at which capacity *committed* outside the
+      reclaimed nodes (ready or booting, not draining) is back to what was
+      committed before the notice: the replacement has been ordered.
+    * ``recovered_at`` - first tick at which *ready* capacity outside the
+      reclaimed nodes is back to 99 % of the pre-notice ready capacity, or of the
+      current plan if demand has since fallen (a policy is not penalised for not
+      replacing capacity it no longer needs).
+    """
+
+    started: float
+    node_ids: set
+    lost_vcpu: float
+    ready_before: float
+    committed_before: float
+    rescheduled_at: float | None = None
+    recovered_at: float | None = None
+
+
 @dataclass
 class SimulationResult:
     policy: str
@@ -95,6 +117,8 @@ class SimulationResult:
     peak_capacity_vcpu: float
     mean_demand_vcpu: float
     recovery_seconds: list[float]
+    reschedule_seconds: list[float] = field(default_factory=list)
+    unrecovered_reclaims: int = 0
     violation_causes: dict[str, float] = field(default_factory=dict)
     violation_episodes: int = 0
     longest_violation_seconds: float = 0.0
@@ -141,8 +165,10 @@ class Simulation:
         )
         self._pending: list[PendingReclaim] = []
         self._records: list[dict] = []
-        self._pending_recovery: list[tuple[float, float]] = []
+        self._events: list[ReclaimEvent] = []
         self._recovery_seconds: list[float] = []
+        self._reschedule_seconds: list[float] = []
+        self._reclaimed_ids: set[str] = set()
         self._lost = 0.0
         self._total_requests = 0.0
         self._failed_requests = 0.0
@@ -186,6 +212,7 @@ class Simulation:
         self._interruptions += 1
         self._last_reclaim_t = t
         self._reclaims_this_tick += 1
+        self._open_event(node, t)
         drain_seconds = float(self.config.policy.drain_seconds)
         if event.notice_seconds >= drain_seconds:
             # Give the policy a chance to replace it before the drain.
@@ -206,7 +233,6 @@ class Simulation:
                 self._workload,
             )
             self._pool.drain(node, t, 0.0)
-            self._pending_recovery.append((t, capacity_before))
 
     def _service_reclaims(self, t: float, demand: float, capacity: float) -> None:
         if not self._pending:
@@ -247,14 +273,59 @@ class Simulation:
                 total += reclaim.capacity
         return total
 
-    def _check_recovery(self, t: float, capacity: float) -> None:
-        still_pending: list[tuple[float, float]] = []
-        for started, baseline in self._pending_recovery:
-            if capacity >= 0.99 * baseline and t > started:
-                self._recovery_seconds.append(t - started)
-            else:
-                still_pending.append((started, baseline))
-        self._pending_recovery = still_pending
+    def _outside_reclaimed(self, t: float) -> tuple[float, float]:
+        """(ready, committed) capacity of nodes that are not being reclaimed."""
+
+        ready = committed = 0.0
+        reclaimed = self._reclaimed_ids
+        for node in self._pool.nodes:
+            if node.node_id in reclaimed or node.drain_started_at is not None:
+                continue
+            committed += node.allocatable_vcpu
+            if t >= node.ready_at:
+                ready += node.allocatable_vcpu
+        return ready, committed
+
+    def _open_event(self, node, t: float) -> None:
+        """Start tracking a reclaim; events in the same tick are merged."""
+
+        if self._events and self._events[-1].started == t:
+            event = self._events[-1]
+            event.node_ids.add(node.node_id)
+            event.lost_vcpu += node.allocatable_vcpu
+            self._reclaimed_ids.add(node.node_id)
+            return
+        ready, committed = self._outside_reclaimed(t)
+        self._reclaimed_ids.add(node.node_id)
+        self._events.append(
+            ReclaimEvent(
+                started=t,
+                node_ids={node.node_id},
+                lost_vcpu=node.allocatable_vcpu,
+                ready_before=ready,
+                committed_before=committed,
+            )
+        )
+
+    def _check_recovery(self, t: float, plan_capacity: float) -> None:
+        open_events = [e for e in self._events if e.recovered_at is None]
+        if not open_events:
+            return
+        ready, committed = self._outside_reclaimed(t)
+        for event in open_events:
+            if t <= event.started:
+                continue
+            if event.rescheduled_at is None and committed >= event.committed_before - 1e-9:
+                event.rescheduled_at = t
+                self._reschedule_seconds.append(t - event.started)
+            target = 0.99 * min(event.ready_before, plan_capacity)
+            if ready >= target - 1e-9:
+                if event.rescheduled_at is None:
+                    event.rescheduled_at = t
+                    self._reschedule_seconds.append(t - event.started)
+                event.recovered_at = t
+                self._recovery_seconds.append(t - event.started)
+                self._reclaimed_ids.difference_update(event.node_ids)
 
     def _record(
         self,
@@ -457,6 +528,7 @@ class Simulation:
                 catalogue=self._catalogue,
                 prices=self._prices,
                 reclaim_deficit_vcpu=self._reclaim_deficit(t),
+                spot_price_multiplier=self.config.price.spot_multiplier(t),
             )
             plan = self.policy.decide(context)
             actions = self._pool.ensure(
@@ -499,7 +571,8 @@ class Simulation:
             self._demands.append(demand)
 
             self._ledger.accrue(self._pool.nodes, t, dt)
-            self._check_recovery(t, capacity)
+            if self._events:
+                self._check_recovery(t, plan.capacity_vcpu(self._catalogue))
 
             if self.record_every and tick % self.record_every == 0:
                 self._record(t, tick, demand, capacity, p95, served, plan, forecast)
@@ -533,6 +606,8 @@ class Simulation:
             peak_capacity_vcpu=float(np.max(self._capacities)),
             mean_demand_vcpu=float(np.mean(self._demands)),
             recovery_seconds=self._recovery_seconds,
+            reschedule_seconds=self._reschedule_seconds,
+            unrecovered_reclaims=sum(1 for e in self._events if e.recovered_at is None),
             violation_causes={k: v for k, v in self._causes.items() if v},
             violation_episodes=self._episodes,
             longest_violation_seconds=self._longest_episode,
