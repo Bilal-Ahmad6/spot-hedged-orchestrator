@@ -23,6 +23,9 @@ class DecisionContext:
     catalogue: Mapping[str, InstanceType]
     prices: PriceTable
     reclaim_deficit_vcpu: float = 0.0
+    #: Current spot price relative to the configured price (1.0 = static).
+    #: Only price-aware policies read it; see docs/07-optimisations.md.
+    spot_price_multiplier: float = 1.0
 
     @property
     def capacity_vcpu(self) -> float:

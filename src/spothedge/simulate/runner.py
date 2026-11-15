@@ -60,11 +60,15 @@ def build_policy(name: str, config: Config, options: dict | None = None):
 
     key = name.lower()
     if key in {"p3", "hedge", "hedged"}:
-        from spothedge.policy.hedged import HedgedPolicy
+        from spothedge.policy.hedged import build_hedged
 
-        return HedgedPolicy(**(options or {}))
+        return build_hedged(options)
+    if key in {"p3plus", "p3+"}:
+        from spothedge.policy.hedged import build_hedged_plus
+
+        return build_hedged_plus(options)
     if options:
-        raise ValueError(f"policy options are only supported for p3, got {options}")
+        raise ValueError(f"policy options are only supported for p3/p3plus, got {options}")
     return build_baseline(key, config)
 
 
