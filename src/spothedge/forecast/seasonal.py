@@ -47,6 +47,18 @@ class HistoryView:
         start = max(0, self._limit - count)
         return list(self._values[start : self._limit])
 
+    def window(self, start: int, stop: int) -> list[float]:
+        """Values for minutes ``[start, stop)``; ``stop`` may not pass ``now``.
+
+        The vectorised forecaster reads a whole day-ago window at once. The
+        bound check keeps the no-lookahead guarantee of ``__getitem__``.
+        """
+
+        if start < 0 or stop > self._limit or start > stop:
+            raise IndexError(f"window [{start}, {stop}) is not entirely in the past")
+        values = self._values[start:stop]
+        return values.tolist() if hasattr(values, "tolist") else list(values)
+
 
 @dataclass
 class SeasonalNaiveForecaster:
@@ -87,24 +99,49 @@ class SeasonalNaiveForecaster:
             return max(0.0, history[now])
         return max(0.0, history[source] + self._correction)
 
-    def forecast(self, history: HistoryView) -> Forecast:
-        sigma = math.sqrt(max(self._variance, 0.0))
-        points: list[ForecastPoint] = []
+    def _offsets(self) -> list[tuple[int, int, float]]:
+        """(seconds, minutes ahead, horizon multiplier) per forecast step, cached."""
+
+        key = (self.horizon_seconds, self.step_seconds)
+        cached = getattr(self, "_offsets_cache", None)
+        if cached is not None and cached[0] == key:
+            return cached[1]
         steps = max(1, self.horizon_seconds // self.step_seconds)
+        offsets = []
         for step in range(steps + 1):
             seconds = step * self.step_seconds
             minutes_ahead = max(0, round(seconds / 60))
-            point = self._point(history, minutes_ahead)
             # Uncertainty grows with the square root of the horizon.
-            horizon_sigma = sigma * math.sqrt(max(1.0, minutes_ahead / 60.0))
-            points.append(
-                ForecastPoint(
-                    at_seconds=seconds,
-                    vcpu=point,
-                    vcpu_p90=point + self.z * horizon_sigma,
-                )
-            )
-        return Forecast(points=tuple(points), degraded=len(history) < MINUTES_PER_DAY)
+            offsets.append((seconds, minutes_ahead, math.sqrt(max(1.0, minutes_ahead / 60.0))))
+        object.__setattr__(self, "_offsets_cache", (key, offsets))
+        return offsets
+
+    def _points(self, history: HistoryView, offsets: list[tuple[int, int, float]]) -> list[float]:
+        """Point forecasts for every offset, reading the day-ago window in one call.
+
+        Equivalent to ``_point`` per offset (same arithmetic, same order), which
+        the forecaster tests pin; this is the hot path of a 43,200-tick run.
+        """
+
+        now = len(history) - 1
+        first = now + offsets[0][1] - MINUTES_PER_DAY
+        last = now + offsets[-1][1] - MINUTES_PER_DAY
+        if first < 0 or last >= len(history):
+            return [self._point(history, minutes) for _, minutes, _ in offsets]
+        window = history.window(first, last + 1)
+        correction = self._correction
+        return [max(0.0, window[minutes - offsets[0][1]] + correction) for _, minutes, _ in offsets]
+
+    def forecast(self, history: HistoryView) -> Forecast:
+        sigma = math.sqrt(max(self._variance, 0.0))
+        offsets = self._offsets()
+        values = self._points(history, offsets)
+        z = self.z
+        points = tuple(
+            ForecastPoint(at_seconds=seconds, vcpu=point, vcpu_p90=point + z * (sigma * scale))
+            for (seconds, _, scale), point in zip(offsets, values, strict=True)
+        )
+        return Forecast(points=points, degraded=len(history) < MINUTES_PER_DAY)
 
 
 __all__ = ["HistoryView", "SeasonalNaiveForecaster"]
