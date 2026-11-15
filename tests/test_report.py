@@ -119,3 +119,31 @@ def test_build_report_writes_markdown_json_and_figures(tmp_path):
 
 def test_missing_results_is_an_error(tmp_path):
     assert build_report(tmp_path, tmp_path / "out") == 1
+
+
+def test_a3_needs_the_minute_budget_as_well_as_availability():
+    """docs/03 A3 is ">= 99.9 % (<= 43.2 min/month)".
+
+    The M5 matrix found P3 at 99.98 % of requests served but 58 SLO-violation
+    minutes: availability alone said PASS, the pre-registered budget says FAIL.
+    """
+
+    rows = synthetic_rows()
+    for row in rows:
+        if row["policy"] == "p3":
+            row["metrics"]["violation_seconds"] = 58 * 60.0
+            row["metrics"]["violation_minutes"] = 58.0
+    frame = flatten(rows)
+    summary = build_summary(frame, rows)
+    a3 = next(v for v in summary["verdicts"] if v["id"] == "H3 / A3")
+    assert a3["verdict"] == "FAIL"
+    assert "58 violation min" in next(iter(a3["evidence"].values()))
+
+    # One seed over budget, means within it: PARTIAL.
+    rows = synthetic_rows()
+    for row in rows:
+        if row["policy"] == "p3" and row["seed"] == 5:
+            row["metrics"]["violation_minutes"] = 50.0
+    summary = build_summary(flatten(rows), rows)
+    a3 = next(v for v in summary["verdicts"] if v["id"] == "H3 / A3")
+    assert a3["verdict"] == "PARTIAL"

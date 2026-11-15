@@ -1,6 +1,6 @@
 # Progress
 
-> Last updated: 2026-11-12 16:20 UTC | Milestone: **M1 — simulator complete** | Gate: **G1 passed**
+> Last updated: 2026-11-15 07:30 UTC | Milestone: **M5 — matrix and report tooling complete** | Gate: **G5 passed**
 > This document is updated **with** the work it describes, never in a separate commit.
 
 ## Snapshot
@@ -13,8 +13,8 @@ Scope ladder target: **Tier 3** (see [docs/04-timeline.md](04-timeline.md#3-scop
 | M1 Data + simulator | lifecycle, ledger, queueing, interruptions | **done** | **G1 ✅** | golden cost tests; 30-day baseline runs |
 | M2 Policy + G2 | forecast, hedged allocation, reclaim-aware provisioning | **done** | **G2 ✅** | 20-seed paired comparison: **−26.15 %** cost, **+0.023 pp** availability |
 | M3 Controller + cluster | CRD, kopf, KWOK, reclaim | **in progress** | G3 | controller runtime + KWOK actuator working; 3 reclaims handled; fail-static passed |
-| M4 Data plane | kind, load generator, drain | **in progress** | G4 | p95 24 ms in-cluster; 3,000 requests, **0 failures** on a graceful drain |
-| M5 Matrix | 2,800 runs, ablation, figures | not started | G5 | — |
+| M4 Data plane | kind, load generator, drain | **done** | **G4 ✅** | p95 24 ms; graceful drain **0 / 3,000** failed; abrupt node kill **10 / 10 / 10** in flight lost (Little's law 7.8–8.9); teardown + spend report |
+| M5 Matrix | 2,820 runs, ablation, figures | **done** | **G5 ✅** | `make matrix && make report` regenerates the summary and all six figures; every failed run has a dominant cause. Generated output is not committed |
 | M6 Report + demo | report, runbook, viva | not started | G6 | — |
 | M7 Freeze | tag, archive, clean-clone check | not started | G7 | — |
 
@@ -25,7 +25,7 @@ Scope ladder target: **Tier 3** (see [docs/04-timeline.md](04-timeline.md#3-scop
 | P0 static peak | $5,068.80 | $5,138.40 | 100.00 % | 0 | 11 |
 | P1 on-demand HPA + CA | $2,630.47 | $2,667.01 | 99.745 % | 1,224 | 2,735 |
 | P2 fixed 70/30 ratio | $1,513.06 | $1,534.07 | 99.892 % | 302 | 4,866 |
-| **P3 hedged** | **$1,942.20** | **$1,969.05** | **99.978 %** | **59** | 11,499 |
+| **P3 hedged** | **$1,942.20** | **$1,969.17** | **99.978 %** | **59** | 11,499 |
 
 Artifacts: `experiments/results/`. P3 is **26.2 % cheaper than P1** with 0.023 pp
 *higher* availability and 20× fewer violation minutes. P2 is cheaper still but sits
@@ -36,13 +36,20 @@ P3's churn (11.5 k launches) is its weakest number; it is reported rather than h
 
 ## Now / Next / Blocked
 
-- **Now:** M2 — forecaster, hedged allocation, reclaim-aware provisioning, 20-seed runner.
-- **Next:** G2 experiment (P3 ≥ 20 % cheaper than P1 at 65 % discount, ≤ 0.1 pp availability loss).
-- **Blocked:** nothing. Docker daemon still stopped; needed at M3.
+- **Now:** review the M5 results (`make report` on the local run), then M6 — report write-up and demo; the A3 failure needs its mechanism section.
+- **Next:** G3's 2-hour KWOK run; live OpenCost (the cross-check is validated offline only).
+- **Blocked:** nothing.
 
 ## Journal
 
 Newest first.
+
+- **2026-11-15** — **M5 matrix complete: 2,820 cells, 0 errors**, 7 workers, spec `experiments/configs/primary.yaml` (sha256 `2ae6a2c7…`) at `d5724f8`. Resumable runner; the run survived a Docker memory crash and a sleep of the host. The generated report is not committed: `make report` rebuilds `report/` from `experiments/runs/m5`.
+- **2026-11-15** — **A3 verdict corrected before publishing.** The first report said H3/A3 PASS on request-weighted availability (99.98 %). docs/03 defines A3 as "≥ 99.9 % (≤ 43.2 min/month)"; P3 has 58–60 violation minutes, so A3 **fails**. The verdict now checks both halves; regression test added.
+- **2026-11-14** — **Abrupt loss measured on kind (H4).** `kubectl delete --force --grace-period=0` still sends SIGTERM (the pod lived ~1.1 s and refused new connections), so the abrupt test kills the node container instead. Per-pod pinning via a headless Service; death time inferred from the failures (the kill command returned 1.2–4 s after the node died). Three runs: **10, 10, 10** in-flight requests lost vs Little's-law 7.8 / 8.7 / 8.9. Paired graceful drains lost 0 / 4 / 1, all at the listener-close race 50–150 ms before the first refusal. Evidence: `experiments/results/h4_abrupt_summary.json`, `raw/`.
+- **2026-11-14** — **Teardown and spend report.** `scripts/teardown.py` exports results, deletes only named clusters, writes `experiments/results/spend_report.md`: actual spend **$0.00**; modelled cluster cost $1.82.
+- **2026-11-14** — **M5 tooling.** `make verify` (trace hash, fairness, determinism, regression; `--full` re-runs the 30-day baselines and they reproduce exactly), matrix spec + parallel runner, violation-cause taxonomy, bootstrap statistics, figures (a)–(f), `make report`. Instrumentation is bit-identical to the earlier results.
+- **2026-11-14** — **Peak-hour model fixed.** `model: peak` did not restrict reclaims to peak hours (only the separate `peak_only` flag did), so I3 replayed I2 (correlated). Fixed before the matrix ran — commit `53d1daf`.
 
 - **2026-11-13** — **G4 graceful drain passed, in-cluster.** kind cluster with 3 pool-labelled workers; svc-od/svc-spot behind one Service with PDB minAvailable=3. An in-cluster load Job drove 50 rps through the Service while a node hosting a spot pod was drained: **3,000 requests, 0 failures**, p95 **24.16 ms**, drain 7.6 s. Evidence: `experiments/results/g4_summary.json`.
 - **2026-11-13** — **Methodology correction.** The first drain test used `kubectl port-forward`, which pins one TCP stream to one pod; the drained pod was never on that path, so the zero was meaningless. Re-ran with the load generator inside the cluster against the Service. This is recorded because it is exactly the kind of false positive the protocol is meant to catch.
@@ -80,7 +87,9 @@ Newest first.
 |---|---|---|
 | Environment | `python -m spothedge doctor` | ok — all deps, config parses |
 | Lint | `python -m ruff check src tests` | clean |
-| Tests | `python -m pytest` | **42 passed** |
+| Tests | `python -m pytest` | **102 passed** |
+| Verify | `make verify` / `make verify-full` | trace, fairness, determinism, regression; 30-day baselines reproduce exactly |
+| G5 | `make report` on `experiments/runs/m5` | six figures + summary from one command; every failed run classified |
 | Golden: continuous P0 | `pytest tests/golden` | **$4,672.00**/month (proposal, exact) |
 | Golden: discrete P0 | `pytest tests/golden` | **$5,139.20**/month (11 × 16 vCPU) |
 | Determinism | `pytest tests/test_simulation.py` | identical results for identical seeds |
@@ -108,6 +117,17 @@ Newest first.
 - **Violation minutes** count a minute when p95 exceeds 150 ms **or** per-minute
   availability falls below 99.9 %. The earlier definition (any failed request)
   over-counted one-request dips.
+- **Headroom slice uses 10 seeds** (900 runs), not 20: the protocol's 1,800 was
+  arithmetic for 20; the matrix totals 2,820. Its CIs are still ≈ ±0.01 pp.
+- **Abrupt kill = `docker kill` of the node**, not a forced pod delete, which is
+  graceful in practice (SIGTERM). Stale/refused requests after the death are
+  reported separately and never counted as in-flight loss.
+- **OpenCost cross-check is offline**: the parser and the 5 % comparison are tested
+  against recorded `/assets` responses; no OpenCost ran in kind.
+- **A3 uses both halves** of its docs/03 definition (availability and the 43.2-min
+  budget); see the 2026-11-15 journal entry.
+- **P3 monthly equivalent is $1,969.17** ($1,942.20 × 730/720); $1,969.05 was a
+  rounding slip in this file. The recorded JSON was always correct.
 - **T2 demo runs the shared runtime directly** (`scripts/run_controller.py`) rather
   than through kopf, whose timer does not fire against the CRD on this Windows
   build. The kopf operator is still the deployment path; this is a test-harness
@@ -117,6 +137,5 @@ Newest first.
 
 | What | Why | Blocking |
 |---|---|---|
-| Docker Desktop login/UAC, when M3 starts | start the daemon for kind/KWOK | no, until M3 |
 | GitHub usernames of Amina, Mahnoor, Rabia | collaborator access | no |
 | AWS budget/credentials | optional live validation, ≤ US$50 | no |

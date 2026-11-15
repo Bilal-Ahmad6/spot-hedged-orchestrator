@@ -159,7 +159,7 @@ policy-independent event list; see §5).
 | H1 | Paired saving's CI lower bound ≥ 30 % at a 65 % discount, in every scenario |
 | H2 | At 65 % the CI upper bound is < 30 %, **and** the mean reaches 30 % at a discount in (65 %, 80 %] |
 | A2 | The CI lower bound reaches 30 % at some swept discount ≤ 80 % (PARTIAL if only some scenarios) |
-| H3 / A3 | P3 mean availability ≥ 99.9 % under I1 and I2 at q ≤ 1/2; PARTIAL if the means pass but a worst seed does not |
+| H3 / A3 | P3 availability ≥ 99.9 % **and** violation minutes ≤ 43.2 (docs/03 A3 states both) under I1 and I2 at q ≤ 1/2; PARTIAL if the means pass but a worst seed does not. Request-weighted availability alone can pass while the per-minute budget fails |
 | H4 / A4 (sim) | In-flight loss > 0 with 0 s notice and = 0 with ≥ 30 s notice |
 
 H1 and H2 are mutually exclusive by design: H2 predicts that H1 fails. The report

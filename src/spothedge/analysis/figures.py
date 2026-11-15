@@ -121,9 +121,13 @@ def figure_a_cost_vs_discount(primary: pd.DataFrame, path: Path) -> Path:
             ax.axhline(target, color=INK_MUTED, lw=1, ls=":")
             ax.annotate(
                 "30 % below P1",
+                # Left end, under the line: every policy line is above the target
+                # there (P2/P3 only cross it further right), so nothing overlaps.
                 (subset["discount"].min() * 100, target),
-                xytext=(0, 3),
+                xytext=(2, -3),
                 textcoords="offset points",
+                ha="left",
+                va="top",
                 fontsize=7,
                 color=INK_MUTED,
             )

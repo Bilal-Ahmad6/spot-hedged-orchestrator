@@ -29,7 +29,12 @@ from typing import Any
 
 import pandas as pd
 
-from spothedge.analysis.failures import CAUSE_DESCRIPTIONS, classify_run, failure_table
+from spothedge.analysis.failures import (
+    CAUSE_DESCRIPTIONS,
+    classify_run,
+    error_budget_minutes,
+    failure_table,
+)
 from spothedge.analysis.stats import (
     bootstrap_mean,
     mean_ci,
@@ -293,23 +298,40 @@ def hypothesis_verdicts(summary: dict) -> list[dict]:
 
     a3_rows = summary.get("availability_a3", [])
     if a3_rows:
-        failing = [r for r in a3_rows if r["availability"]["mean"] < AVAILABILITY_TARGET]
-        worst = [r for r in a3_rows if r["availability"]["worst"] < AVAILABILITY_TARGET]
+        # docs/03 A3 is ">= 99.9 % (<= 43.2 min/month)": both halves must hold.
+        # Request-weighted availability can pass while the time-based SLO
+        # (p95 latency or served fraction, per minute) blows the error budget.
+        budget = error_budget_minutes(summary.get("horizon_days", 30.0) * 24.0)
+
+        def _minutes(row: dict, key: str) -> float:
+            return row.get("violation_minutes", {}).get(key, 0.0)
+
+        mean_fail = [
+            r
+            for r in a3_rows
+            if r["availability"]["mean"] < AVAILABILITY_TARGET or _minutes(r, "mean") > budget
+        ]
+        worst_fail = [
+            r
+            for r in a3_rows
+            if r["availability"]["worst"] < AVAILABILITY_TARGET or _minutes(r, "worst") > budget
+        ]
         verdicts.append(
             {
                 "id": "H3 / A3",
-                "claim": "P3 availability >= 99.9 % under I1 and I2 at q <= 1/2",
-                "verdict": "PASS"
-                if not failing and not worst
-                else ("PARTIAL" if not failing else "FAIL"),
+                "claim": f"P3 availability >= 99.9 % and <= {budget:.1f} violation min "
+                "under I1 and I2 at q <= 1/2",
+                "verdict": "PASS" if not worst_fail else ("PARTIAL" if not mean_fail else "FAIL"),
                 "evidence": {
                     r["case"]: f"{r['availability']['mean'] * 100:.3f} % "
-                    f"(worst seed {r['availability']['worst'] * 100:.3f} %)"
+                    f"(worst seed {r['availability']['worst'] * 100:.3f} %), "
+                    f"{_minutes(r, 'mean'):.0f} violation min (worst {_minutes(r, 'worst'):.0f})"
                     for r in a3_rows
                 },
-                "note": f"{len(worst)} case(s) have a worst seed below target"
-                if worst
-                else "every seed of every case meets the target",
+                "note": f"{len(mean_fail)} of {len(a3_rows)} case(s) miss a target on the mean, "
+                f"{len(worst_fail)} on the worst seed"
+                if worst_fail
+                else "every seed of every case meets both targets",
             }
         )
 
@@ -393,6 +415,9 @@ def build_summary(frame: pd.DataFrame, rows: list[dict]) -> dict:
                     {
                         "case": f"{model} q=1/6 (primary)",
                         "availability": _est(subset["availability"]),
+                        "violation_minutes": _est(
+                            subset["violation_minutes"], higher_is_better=False
+                        ),
                     }
                 )
     if not sensitivity.empty:
@@ -405,6 +430,9 @@ def build_summary(frame: pd.DataFrame, rows: list[dict]) -> dict:
                     {
                         "case": f"correlated q={q:g} (sensitivity)",
                         "availability": _est(subset["availability"]),
+                        "violation_minutes": _est(
+                            subset["violation_minutes"], higher_is_better=False
+                        ),
                     }
                 )
     summary["availability_a3"] = a3
@@ -554,13 +582,15 @@ def render_markdown(summary: dict, figures: dict[str, str], exemplar: dict | Non
         lines += [
             "## Availability under stress (A3, P3)",
             "",
-            "| Case | Mean availability | Worst seed |",
-            "|---|---|---|",
+            "| Case | Mean availability | Worst seed | Violation min (worst) |",
+            "|---|---|---|---|",
         ]
         for row in summary["availability_a3"]:
             lines.append(
                 f"| {row['case']} | {row['availability']['mean'] * 100:.4f} % | "
-                f"{row['availability']['worst'] * 100:.4f} % |"
+                f"{row['availability']['worst'] * 100:.4f} % | "
+                f"{row.get('violation_minutes', {}).get('mean', 0.0):.0f} "
+                f"({row.get('violation_minutes', {}).get('worst', 0.0):.0f}) |"
             )
         lines.append("")
 
