@@ -1,0 +1,48 @@
+{
+  "gate": "G3",
+  "duration_s": 7206.7,
+  "ticks": 719,
+  "records": 719,
+  "schema_valid": 719,
+  "reclaims": [
+    {
+      "node": "spot-b-c6i-xlarge-c143af",
+      "at": 1794751452.6709282,
+      "deadline": 1794751572.636234,
+      "handled": true
+    },
+    {
+      "node": "spot-b-c6i-xlarge-dd898c",
+      "at": 1794753257.5663204,
+      "deadline": 1794753377.512985,
+      "handled": true
+    },
+    {
+      "node": "spot-b-c6i-xlarge-5b80eb",
+      "at": 1794755054.1770356,
+      "deadline": 1794755174.1463103,
+      "handled": true
+    }
+  ],
+  "outage_window_s": [
+    600.0,
+    1260.0
+  ],
+  "fail_static_ticks": 37,
+  "replay": {
+    "records": 682,
+    "identical": 682
+  },
+  "replay_mismatches": [],
+  "tick_latency_p99_s": 7.313,
+  "errors": [],
+  "checks": {
+    "audit_records_100pct": true,
+    "reclaims_handled": true,
+    "fail_static_proven": true,
+    "replay_identical": true,
+    "no_tick_errors": true,
+    "tick_latency_ok": true
+  },
+  "passed": true
+}

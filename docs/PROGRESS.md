@@ -1,6 +1,6 @@
 # Progress
 
-> Last updated: 2026-11-15 | Milestone: **M5 complete; proposal gaps closed; P3+ optimisation study** | Gate: **G5 passed**
+> Last updated: 2026-11-15 | Milestone: **M5 complete; proposal gaps closed; P3+ optimisation study** | Gate: **G3 and G5 passed**
 > This document is updated **with** the work it describes, never in a separate commit.
 
 ## Snapshot
@@ -12,7 +12,7 @@ Scope ladder target: **Tier 3** (see [docs/04-timeline.md](04-timeline.md#3-scop
 | M0 Foundations | repo, CI, env, definitions, trace, prices | **done** | **G0 ✅** | 28 tests, ruff clean, trace + anchors |
 | M1 Data + simulator | lifecycle, ledger, queueing, interruptions | **done** | **G1 ✅** | golden cost tests; 30-day baseline runs |
 | M2 Policy + G2 | forecast, hedged allocation, reclaim-aware provisioning | **done** | **G2 ✅** | 20-seed paired comparison: **−26.15 %** cost, **+0.023 pp** availability |
-| M3 Controller + cluster | CRD, kopf, KWOK, reclaim | **in progress** | G3 | controller runtime + KWOK actuator; replayable decision records (A5: 1,000/1,000 identical); manual on-demand override; fail-static implemented and unit-tested; dashboards + Prometheus/OpenCost manifests. **Pending:** the live 2 h soak (`scripts/soak_kwok.py`) |
+| M3 Controller + cluster | CRD, kopf, KWOK, reclaim | **done** | **G3 ✅** | controller runtime + KWOK actuator; replayable decision records (A5: 1,000/1,000 identical); manual on-demand override; fail-static; 2 h KWOK soak: 719/719 records, 3/3 reclaims drained, fail-static held 37 ticks, 682/682 replays identical, 0 errors (`experiments/results/g3_soak_summary.json`) |
 | M4 Data plane | kind, load generator, drain | **done** | **G4 ✅** | p95 24 ms; graceful drain **0 / 3,000** failed; abrupt node kill **10 / 10 / 10** in flight lost (Little's law 7.8–8.9); teardown + spend report |
 | M5 Matrix | 2,820 runs, ablation, figures | **done** | **G5 ✅** | `make matrix && make report` regenerates the summary and all six figures; every failed run has a dominant cause. Generated output is not committed |
 | M6 Report + demo | report, runbook, viva | **started** | G6 | runbook (`docs/runbook.md`), lifecycle designs (docs/02 §13), optimisation study (docs/07) |
@@ -37,12 +37,15 @@ P3's churn (11.5 k launches) is its weakest number; it is reported rather than h
 ## Now / Next / Blocked
 
 - **Now:** M6 report write-up. The pre-registered verdicts (H1 FAIL, H2 PASS, H3/A3 FAIL, H4 PASS) stand; docs/07 explains the misses and shows P3+ reaching both targets (exploratory).
-- **Next:** run `scripts/soak_kwok.py` (G3) and the observability stack on kind with live OpenCost. Neither has been run yet; both are written and lint-clean. If P3+ is to be claimed, pre-register it with fresh seeds and drop dynamic drain headroom (docs/07 §7.3).
+- **Next:** run the observability stack on kind with live OpenCost (written and lint-clean, not yet run; give Docker 6–8 GB first). If P3+ is to be claimed, pre-register it with fresh seeds and drop dynamic drain headroom (docs/07 §7.3).
 - **Blocked:** nothing.
 
 ## Journal
 
 Newest first.
+
+- **2026-11-15** — **G3 passed: 2 h soak on KWOK** (`scripts/soak_kwok.py --duration 7200 --reclaims 3 --outage 600:1260`, policy P3, 10 s ticks, time scale 60). 719 ticks, 719 schema-valid records. Three 120 s reclaim notices, all drained before the deadline. Demand source down from 600 s to 1,260 s: after the 5-minute staleness limit the plan froze for 37 ticks with the node set unchanged. 682/682 non-degraded records replay to the identical plan. 0 tick errors; tick p99 7.3 s against the 10 s limit, measured while the M5 rerun held all 8 cores (2.0 s in a smoke run), so the margin on an idle host is larger than shown. Evidence: `experiments/results/g3_soak_summary.json`.
+- **2026-11-15** — **M5 matrix rerun on the current code** (`experiments/runs/m5v2`, 2,820 cells, 0 errors). The report is identical to the first run line for line, plus the new reclaim-response table (Table 7); the verdicts do not change.
 
 - **2026-11-15** — **Optimisation study (exploratory, docs/07).** P3+ = P3 plus five mechanisms: window lookahead, ramp buffer, stress-survival floor (q_s = 1/3), 8+2 vCPU mixed shapes with make-before-break, and price awareness. 800 cells, 0 errors. At 65 %: **$1,810/month, a 32.1 % saving** (CI lower bound ≥ 32.06 %), **99.995 %, 28–32 violation min** (worst seed 33). P3 is unchanged at 26 % and 58–60 min. Over five day-block-bootstrapped traces: 32.27 % [32.10, 32.44], worst trace 41 min. Weak spot: with 0 s notice P3+ loses about 35 % more in-flight requests than P3, and at q = 1/2 with 0 s notice it reaches 44 min. What did not pay: plain conformal P90 (worse), σ-normalised conformal (88.8 % coverage, +$114), adaptive q, wider hysteresis. Mixed shapes cut the gap to the MILP from 1.125× to 1.063× (`experiments/results/milp_gap.json`). **The pre-registered verdicts do not change**; P3+ was tuned after seeing them.
 - **2026-11-15** — **Proposal gaps closed.**
