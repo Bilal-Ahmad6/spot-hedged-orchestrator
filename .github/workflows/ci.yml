@@ -22,12 +22,20 @@ jobs:
         run: pip install -e ".[dev,k8s]"
       - name: Lint
         run: python -m ruff check src tests scripts deploy verify.py report.py experiments/run_matrix.py
+      - name: Format
+        run: python -m ruff format --check src tests scripts deploy verify.py report.py experiments/run_matrix.py
       - name: Unit and property tests
         run: python -m pytest
       - name: Doctor
         run: python -m spothedge doctor --json
       - name: Matrix spec expands to the pre-registered cells
         run: python -m spothedge sim matrix --dry-run
+      - name: Optimisation spec expands
+        run: python -m spothedge sim matrix --matrix experiments/configs/optimised.yaml --out experiments/runs/optimised --dry-run
+      - name: Dashboards are generated from source
+        run: |
+          python scripts/build_dashboards.py
+          git diff --exit-code deploy/observability/dashboards
       # Acceptance criterion A1: fixed cells must reproduce. Expected values were
       # generated on Windows; float metrics are compared with rel. tol. 1e-6.
       - name: Reproducibility (verify)

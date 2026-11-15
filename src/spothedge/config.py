@@ -198,9 +198,7 @@ def _build(cls: type, values: dict[str, Any], section: str):
 
     normalized = {_snake(key): value for key, value in values.items()}
     if len(normalized) != len(values):
-        raise ValueError(
-            f"duplicate keys in {section!r} after normalisation: {sorted(values)}"
-        )
+        raise ValueError(f"duplicate keys in {section!r} after normalisation: {sorted(values)}")
     allowed = {f for f in cls.__dataclass_fields__}
     unknown = set(normalized) - allowed
     if unknown:
@@ -212,15 +210,18 @@ def parse_config(data: dict[str, Any]) -> Config:
     if not isinstance(data, dict):
         raise ValueError("config root must be a mapping")
 
-    instances = tuple(
-        InstanceType(
-            name=item["name"],
-            vcpu=int(item["vcpu"]),
-            system_overhead_vcpu=float(item.get("system_overhead_vcpu", 0.3)),
-            memory_gib=float(item.get("memory_gib", 0.0)),
+    instances = (
+        tuple(
+            InstanceType(
+                name=item["name"],
+                vcpu=int(item["vcpu"]),
+                system_overhead_vcpu=float(item.get("system_overhead_vcpu", 0.3)),
+                memory_gib=float(item.get("memory_gib", 0.0)),
+            )
+            for item in data.get("instances", [])
         )
-        for item in data.get("instances", [])
-    ) or DEFAULT_INSTANCES
+        or DEFAULT_INSTANCES
+    )
 
     names = [i.name for i in instances]
     if len(names) != len(set(names)):

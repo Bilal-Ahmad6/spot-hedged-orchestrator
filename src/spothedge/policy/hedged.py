@@ -169,8 +169,13 @@ class HedgedPolicy:
             floor = min(effective, policy.on_demand_floor_vcpu)
             stress_demand = demand_p90 + ramp + ctx.reclaim_deficit_vcpu
             od_target, spot_target = self._stress_mix(
-                effective, stress_demand, floor, q, spot_price,
-                ctx.prices.usd_per_vcpu_hour(Pool.ON_DEMAND), policy.max_spot_share,
+                effective,
+                stress_demand,
+                floor,
+                q,
+                spot_price,
+                ctx.prices.usd_per_vcpu_hour(Pool.ON_DEMAND),
+                policy.max_spot_share,
             )
             self._stress_demand = stress_demand
         elif use_spot:
@@ -199,13 +204,9 @@ class HedgedPolicy:
         )
 
         if self._instance_name is None:
-            self._instance_name = self._choose_shape(
-                ctx, od_target + spot_target, od_target
-            )
+            self._instance_name = self._choose_shape(ctx, od_target + spot_target, od_target)
             if self.mixed_shapes:
-                self._topup_name = min(
-                    ctx.catalogue.values(), key=lambda i: (i.vcpu, i.name)
-                ).name
+                self._topup_name = min(ctx.catalogue.values(), key=lambda i: (i.vcpu, i.name)).name
         nodes, cost = self._pack(ctx, max(od_target, floor), spot_target)
         if self.make_before_break and ctx.node_counts:
             nodes, cost = self._hold_until_ready(ctx, nodes, cost)
@@ -263,10 +264,9 @@ class HedgedPolicy:
                 spot_total = self._ceil(spot_target, allocatable)
                 if spot_total:
                     nodes[(Pool.SPOT_A, instance.name)] = spot_total
-            cost = (
-                od_nodes * ctx.prices.usd_per_hour(Pool.ON_DEMAND, instance)
-                + spot_total * ctx.prices.usd_per_hour(Pool.SPOT_A, instance)
-            )
+            cost = od_nodes * ctx.prices.usd_per_hour(
+                Pool.ON_DEMAND, instance
+            ) + spot_total * ctx.prices.usd_per_hour(Pool.SPOT_A, instance)
             return nodes, cost
 
         targets = [(Pool.ON_DEMAND, od_capacity)]
@@ -327,9 +327,7 @@ class HedgedPolicy:
         if remainder <= 1e-9:
             return base_count, 0
         top_count = math.ceil(remainder / topup.allocatable_vcpu)
-        if top_count * ctx.prices.usd_per_hour(pool, topup) >= ctx.prices.usd_per_hour(
-            pool, base
-        ):
+        if top_count * ctx.prices.usd_per_hour(pool, topup) >= ctx.prices.usd_per_hour(pool, base):
             return base_count + 1, 0
         return base_count, top_count
 

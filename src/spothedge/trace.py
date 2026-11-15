@@ -145,9 +145,7 @@ def build_trace(
     # minute's invocation count. Smoothing removes sampling noise while leaving
     # the diurnal and weekly structure intact.
     if smooth_minutes > 1:
-        invocations = invocations.rolling(
-            window=smooth_minutes, min_periods=1, center=True
-        ).mean()
+        invocations = invocations.rolling(window=smooth_minutes, min_periods=1, center=True).mean()
 
     tiled = _tile_to_days(invocations, days)
     percentiles = pd.Series(tiled).rank(pct=True, method="average").to_numpy(dtype=float)

@@ -92,8 +92,6 @@ class InterruptionModel:
         for node in shuffled:
             if lost >= target:
                 break
-            events.append(
-                Interruption(node=node.node_id, pool=node.pool, notice_seconds=notice)
-            )
+            events.append(Interruption(node=node.node_id, pool=node.pool, notice_seconds=notice))
             lost += node.allocatable_vcpu
         return events

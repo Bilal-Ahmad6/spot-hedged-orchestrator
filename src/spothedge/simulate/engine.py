@@ -359,8 +359,7 @@ class Simulation:
             constraints={"status": "SEE_POLICY"},
             plan={
                 "nodes": {
-                    f"{pool.value}/{name}": count
-                    for (pool, name), count in plan.nodes.items()
+                    f"{pool.value}/{name}": count for (pool, name), count in plan.nodes.items()
                 },
                 "predictedCostPerHour": round(plan.predicted_cost_per_hour, 4),
                 "solverStatus": plan.solver_status,
@@ -470,9 +469,7 @@ class Simulation:
         on_demand = by_pool[Pool.ON_DEMAND]
         spot = sum(value for pool, value in by_pool.items() if pool.is_spot)
         slack = (
-            on_demand
-            + (1.0 - policy.loss_fraction_q) * spot
-            - demand * (1.0 + policy.headroom_h)
+            on_demand + (1.0 - policy.loss_fraction_q) * spot - demand * (1.0 + policy.headroom_h)
         )
         row = {
             "t": t,
@@ -512,9 +509,7 @@ class Simulation:
             self._reclaims_this_tick = 0
 
             capacity_before = self._pool.capacity(t)
-            events = self._interruption_model.poll(
-                t, dt, self._pool.ready_spot_nodes(t), demand
-            )
+            events = self._interruption_model.poll(t, dt, self._pool.ready_spot_nodes(t), demand)
             for event in events:
                 self._register_interruption(event, t, capacity_before)
 
@@ -552,15 +547,12 @@ class Simulation:
             self._total_requests += requests
             self._failed_requests += failed
             violating = demand > 0 and (
-                p95 > self.config.slo.p95_latency_ms
-                or served < self.config.slo.min_availability
+                p95 > self.config.slo.p95_latency_ms or served < self.config.slo.min_availability
             )
             by_pool = self._pool.capacity_by_pool(t) if violating or self.timeseries else None
             if violating:
                 self._violation_seconds += dt
-                cause = self._classify_violation(
-                    t, demand, capacity, by_pool[Pool.ON_DEMAND], plan
-                )
+                cause = self._classify_violation(t, demand, capacity, by_pool[Pool.ON_DEMAND], plan)
                 self._causes[cause] += dt
             self._track_episode(t, violating)
             if self.timeseries:

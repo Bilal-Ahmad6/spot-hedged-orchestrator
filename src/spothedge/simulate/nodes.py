@@ -170,7 +170,7 @@ class NodePool:
                 ]
                 # Drain pending nodes first (no capacity to lose), then oldest ready.
                 candidates.sort(key=lambda n: (0 if n.ready_at > t else 1, n.launched_at))
-                for node in candidates[: -deficit]:
+                for node in candidates[:-deficit]:
                     self.drain(node, t, drain_seconds)
                     drained.append(node.node_id)
 
