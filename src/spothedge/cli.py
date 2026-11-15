@@ -188,9 +188,36 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_report(args: argparse.Namespace) -> int:
+    if args.action == "optimised":
+        from spothedge.report_optimised import build_optimised_report
+
+        runs = Path(
+            args.runs if args.runs != "experiments/runs/m5" else "experiments/runs/optimised"
+        )
+        out = Path(args.out if args.out != "report" else "report/optimised")
+        return build_optimised_report(runs, out)
     from spothedge.report import build_report
 
     return build_report(Path(args.runs), Path(args.out))
+
+
+def cmd_replay(args: argparse.Namespace) -> int:
+    """H5/A5: replay every record of a decision log and compare the plans."""
+
+    from spothedge.config import load_config
+    from spothedge.controller.replay import read_log, replay_log
+
+    records = read_log(Path(args.log))
+    if args.limit:
+        records = records[: args.limit]
+    report = replay_log(records, load_config(args.config))
+    print(
+        f"replayed {report['records']} records: {report['identical']} identical, "
+        f"{len(report['mismatches'])} mismatches"
+    )
+    for item in report["mismatches"][:10]:
+        print(f"  tick {item['tick']}: recorded {item['recorded']} replayed {item['replayed']}")
+    return 0 if not report["mismatches"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -268,8 +295,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     verify.set_defaults(func=cmd_verify)
 
+    replay = sub.add_parser("replay", help="replay a decision log and check every plan (A5)")
+    replay.add_argument("--log", default="experiments/runs/controller/decisions.jsonl")
+    replay.add_argument("--config", default="configs/base.yaml")
+    replay.add_argument("--limit", type=int, default=0)
+    replay.set_defaults(func=cmd_replay)
+
     report = sub.add_parser("report", help="build tables, verdicts and figures (a)-(f)")
-    report.add_argument("action", nargs="?", default="build", choices=["build"])
+    report.add_argument(
+        "action",
+        nargs="?",
+        default="build",
+        choices=["build", "optimised"],
+        help="build: pre-registered M5 report; optimised: exploratory P3+ study",
+    )
     report.add_argument("--runs", default="experiments/runs/m5")
     report.add_argument("--out", default="report")
     report.set_defaults(func=cmd_report)

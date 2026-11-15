@@ -41,28 +41,53 @@ HOURS_PER_MONTH = 730.0
 _WORKER: dict[str, Any] = {}
 
 
+def load_traces(spec: MatrixSpec, base: Config, days: int | None) -> dict[str, tuple]:
+    """``{trace name: (demand array, sha256)}``; ``None`` is the base trace."""
+
+    import hashlib
+
+    from spothedge.trace import day_block_bootstrap
+
+    demand_path = Path(base.workload.demand_csv)
+    base_demand = load_demand(demand_path, days=days)
+    traces: dict[str | None, tuple] = {None: (base_demand, sha256_file(demand_path))}
+    for name, body in spec.traces.items():
+        if "demandCsv" in body:
+            path = Path(body["demandCsv"])
+            traces[name] = (load_demand(path, days=days), sha256_file(path))
+        else:
+            # Bootstrap the full trace, then truncate, so a short smoke run
+            # (``--days``) sees the first days of the same bootstrap.
+            full = load_demand(demand_path)
+            values = day_block_bootstrap(full, int(body["bootstrapSeed"]))
+            digest = hashlib.sha256(values.tobytes()).hexdigest()
+            if days is not None:
+                values = values[: days * 1440]
+            traces[name] = (values, digest)
+    return traces
+
+
 def _init_worker(spec_path: str, days: int | None) -> None:
     spec = load_matrix_spec(spec_path)
     base = load_config(spec.base_config)
-    demand_path = Path(base.workload.demand_csv)
-    _WORKER.update(
-        spec=spec,
-        base=base,
-        demand=load_demand(demand_path, days=days),
-        demand_sha=sha256_file(demand_path),
-    )
+    traces = load_traces(spec, base, days)
+    _WORKER.update(spec=spec, base=base, traces=traces)
 
 
 def summarise_result(result: dict, horizon_hours: float) -> dict:
     """Flatten a ``SimulationResult.to_dict()`` into report-ready metrics."""
 
     recovery = result.pop("recovery_seconds", []) or []
+    reschedule = result.pop("reschedule_seconds", []) or []
     metrics = dict(result)
     metrics["monthly_cost_usd"] = result["cost_usd"] / horizon_hours * HOURS_PER_MONTH
     metrics["violation_minutes"] = result["violation_seconds"] / 60.0
     metrics["recovery_count"] = len(recovery)
     metrics["recovery_mean_s"] = float(np.mean(recovery)) if recovery else None
+    metrics["recovery_p95_s"] = float(np.percentile(recovery, 95)) if recovery else None
     metrics["recovery_max_s"] = float(np.max(recovery)) if recovery else None
+    metrics["reschedule_mean_s"] = float(np.mean(reschedule)) if reschedule else None
+    metrics["reschedule_max_s"] = float(np.max(reschedule)) if reschedule else None
     return metrics
 
 
@@ -107,9 +132,8 @@ def run_cell(
 
 def _worker_run(cell: Cell) -> dict:
     try:
-        row, _ = run_cell(
-            _WORKER["spec"], _WORKER["base"], _WORKER["demand"], _WORKER["demand_sha"], cell
-        )
+        demand, digest = _WORKER["traces"][cell.params.get("trace")]
+        row, _ = run_cell(_WORKER["spec"], _WORKER["base"], demand, digest, cell)
         return {"ok": True, "row": row}
     except Exception as exc:  # noqa: BLE001 - one bad cell must not stop the matrix
         return {
@@ -227,7 +251,7 @@ def run_matrix(
     started = time.perf_counter()
     finished = failed = 0
     # Longest cells first (P3 is ~2x slower) so the tail of the run stays parallel.
-    todo.sort(key=lambda cell: 0 if cell.policy == "p3" else 1)
+    todo.sort(key=lambda cell: 0 if cell.policy.startswith("p3") else 1)
 
     with (
         ProcessPoolExecutor(

@@ -40,12 +40,20 @@ REFERENCE = "#8a8985"
 CRITICAL = "#e34948"  # status: SLO threshold lines only
 
 POLICY_STYLE = {
+    # Slot 4 (yellow): below 3:1 contrast on the light surface, so P3+ always
+    # carries a square marker and an end label, and every value is in a table.
+    "p3plus": {
+        "color": "#eda100",
+        "label": "P3+ optimised (exploratory)",
+        "ls": "-",
+        "marker": "s",
+    },
     "p3": {"color": "#2a78d6", "label": "P3 hedged", "ls": "-"},
     "p1": {"color": "#eb6834", "label": "P1 on-demand HPA+CA", "ls": "-"},
     "p2": {"color": "#1baf7a", "label": "P2 fixed 70/30", "ls": "-"},
     "p0": {"color": REFERENCE, "label": "P0 static peak", "ls": "--"},
 }
-POLICY_ORDER = ("p3", "p1", "p2", "p0")
+POLICY_ORDER = ("p3plus", "p3", "p1", "p2", "p0")
 # Blue sequential ramp (ordinal steps) for discount levels in (d).
 BLUE_RAMP = ("#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#104281")
 POOL_COLORS = {"on-demand": "#eb6834", "spot": "#2a78d6", "pending": "#cde2fb"}
@@ -108,7 +116,12 @@ def _end_label(ax, x, y, text) -> None:
 # ------------------------------------------------------------------ (a)
 
 
-def figure_a_cost_vs_discount(primary: pd.DataFrame, path: Path) -> Path:
+def figure_a_cost_vs_discount(
+    primary: pd.DataFrame,
+    path: Path,
+    title: str = "(a) Monthly cost vs spot discount",
+    legend_loc: str = "upper right",
+) -> Path:
     _style()
     models = [m for m in MODEL_TITLES if m in set(primary["interruption"])]
     fig, axes = plt.subplots(1, len(models), figsize=(4.2 * len(models), 3.6), sharey=True)
@@ -154,17 +167,17 @@ def figure_a_cost_vs_discount(primary: pd.DataFrame, path: Path) -> Path:
                 means,
                 color=style["color"],
                 ls=style["ls"],
-                marker="o",
+                marker=style.get("marker", "o"),
                 ms=4,
                 label=style["label"],
             )
-            _end_label(ax, xs[-1], means[-1], policy.upper())
+            _end_label(ax, xs[-1], means[-1], "P3+" if policy == "p3plus" else policy.upper())
         ax.set_title(MODEL_TITLES[model], loc="left")
         ax.set_xlabel("spot discount (%)")
     axes[0].set_ylabel("monthly compute cost (USD)")
-    axes[0].legend(loc="upper right")
+    axes[0].legend(loc=legend_loc)
     fig.suptitle(
-        "(a) Monthly cost vs spot discount",
+        title,
         x=0.01,
         ha="left",
         fontsize=12,
@@ -172,13 +185,24 @@ def figure_a_cost_vs_discount(primary: pd.DataFrame, path: Path) -> Path:
         color=INK,
     )
     fig.tight_layout()
-    return _save(fig, path, "Mean of 20 seeds per point; band = 95 % CI. 30-day trace, h = 0.15.")
+    seeds = int(primary.groupby(["interruption", "policy", "discount"]).size().max())
+    return _save(
+        fig, path, f"Mean of {seeds} seeds per point; band = 95 % CI. 30-day trace, h = 0.15."
+    )
 
 
 # ------------------------------------------------------------------ (b)
 
 
-def figure_b_pareto(primary: pd.DataFrame, path: Path, model: str = "correlated") -> Path:
+def figure_b_pareto(
+    primary: pd.DataFrame,
+    path: Path,
+    model: str = "correlated",
+    title: str = "(b) Cost vs availability",
+    # Lower left: P1 sits top-left (expensive, < 99.9 %), where an upper-left
+    # legend used to hide it.
+    legend_loc: str = "lower left",
+) -> Path:
     _style()
     subset = primary[primary["interruption"] == model]
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
@@ -204,7 +228,7 @@ def figure_b_pareto(primary: pd.DataFrame, path: Path, model: str = "correlated"
             grouped["cost"],
             color=style["color"],
             ls=style["ls"],
-            marker="o",
+            marker=style.get("marker", "o"),
             ms=6,
             mec=SURFACE,
             mew=1.5,
@@ -212,7 +236,10 @@ def figure_b_pareto(primary: pd.DataFrame, path: Path, model: str = "correlated"
             lw=1.2,
         )
         for discount, point in grouped.iterrows():
-            if policy in {"p3", "p2"} and discount in (grouped.index.min(), grouped.index.max()):
+            if policy in {"p3", "p2", "p3plus"} and discount in (
+                grouped.index.min(),
+                grouped.index.max(),
+            ):
                 ax.annotate(
                     f"{discount * 100:.0f} %",
                     (point["avail"] * 100, point["cost"]),
@@ -223,14 +250,15 @@ def figure_b_pareto(primary: pd.DataFrame, path: Path, model: str = "correlated"
                 )
     ax.set_xlabel("availability (%)  - better ->")
     ax.set_ylabel("monthly compute cost (USD)  - lower is better")
-    ax.legend(loc="upper left")
-    ax.set_title(f"(b) Cost vs availability, {MODEL_TITLES.get(model, model)}", loc="left")
+    ax.legend(loc=legend_loc)
+    ax.set_title(f"{title}, {MODEL_TITLES.get(model, model)}", loc="left")
     fig.tight_layout()
     return _save(
         fig,
         path,
         "One marker per swept discount (labels: lowest / highest). "
-        "Mean of 20 seeds. P0/P1 are on-demand only, so discount does not move them.",
+        f"Mean of {int(subset.groupby(['policy', 'discount']).size().max())} seeds. "
+        "P0/P1 are on-demand only, so discount does not move them.",
     )
 
 

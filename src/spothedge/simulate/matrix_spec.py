@@ -40,9 +40,9 @@ INTERRUPTION_PARAMS = {
     "noticeSeconds": "notice_seconds",
     "abruptFraction": "abrupt_fraction",
 }
-SPECIAL_PARAMS = {"interruption", "variant", "policyOptions"}
+SPECIAL_PARAMS = {"interruption", "variant", "policyOptions", "trace"}
 KNOWN_PARAMS = set(PRICE_PARAMS) | set(POLICY_PARAMS) | set(INTERRUPTION_PARAMS) | SPECIAL_PARAMS
-KNOWN_POLICIES = {"p0", "p1", "p2", "p3"}
+KNOWN_POLICIES = {"p0", "p1", "p2", "p3", "p3plus"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +85,10 @@ class MatrixSpec:
     variants: Mapping[str, Mapping[str, Any]]
     slices: Mapping[str, Mapping[str, Any]]
     exemplar: Mapping[str, Any] = field(default_factory=dict)
+    #: Named demand traces for the ``trace`` cell parameter. Each entry is
+    #: ``{demandCsv: path}`` or ``{bootstrapSeed: k}`` (day-block bootstrap of
+    #: the base config's trace). Cells without ``trace`` use the base trace.
+    traces: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
     path: str | None = None
 
     # --------------------------------------------------------------- expansion
@@ -193,6 +197,7 @@ def parse_matrix_spec(data: Mapping[str, Any], path: str | None = None) -> Matri
         "variants",
         "slices",
         "exemplar",
+        "traces",
     }
     unknown = set(data) - allowed
     if unknown:
@@ -213,6 +218,12 @@ def parse_matrix_spec(data: Mapping[str, Any], path: str | None = None) -> Matri
     variants = _require_mapping(data.get("variants", {}), "variants")
     for name, body in variants.items():
         _check_params(_require_mapping(body or {}, f"variants.{name}"), f"variants.{name}")
+
+    traces = _require_mapping(data.get("traces", {}) or {}, "traces")
+    for name, body in traces.items():
+        body = _require_mapping(body, f"traces.{name}")
+        if set(body) - {"demandCsv", "bootstrapSeed"} or len(body) != 1:
+            raise ValueError(f"traces.{name} needs exactly one of demandCsv, bootstrapSeed")
 
     slices = _require_mapping(data.get("slices", {}), "slices")
     if not slices:
@@ -239,6 +250,8 @@ def parse_matrix_spec(data: Mapping[str, Any], path: str | None = None) -> Matri
                 raise ValueError(f"slices.{name}: unknown interruption scenario {value!r}")
             if key == "variant" and value not in variants:
                 raise ValueError(f"slices.{name}: unknown variant {value!r}")
+            if key == "trace" and value not in traces:
+                raise ValueError(f"slices.{name}: unknown trace {value!r}")
 
     exemplar = _require_mapping(data.get("exemplar", {}) or {}, "exemplar")
     if exemplar:
@@ -255,6 +268,7 @@ def parse_matrix_spec(data: Mapping[str, Any], path: str | None = None) -> Matri
         variants=variants,
         slices=slices,
         exemplar=exemplar,
+        traces=traces,
         path=path,
     )
 

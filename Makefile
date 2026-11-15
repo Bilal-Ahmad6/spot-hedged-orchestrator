@@ -2,10 +2,12 @@ PY ?= python
 WORKERS ?=
 RUNS ?= experiments/runs/m5
 MATRIX ?= experiments/configs/primary.yaml
+OPT_RUNS ?= experiments/runs/optimised
 LINT_PATHS = src tests scripts deploy verify.py report.py experiments/run_matrix.py
 
-.PHONY: help setup doctor lint fmt test smoke prices trace sim matrix matrix-dry \
-        verify verify-full verify-update report spend-report evaluate clean
+.PHONY: help setup doctor lint fmt fmt-check test smoke prices trace sim matrix matrix-dry \
+        verify verify-full verify-update report spend-report evaluate clean \
+        matrix-optimised report-optimised replay dashboards soak
 
 help:
 	@echo "setup         install the package with dev and k8s extras"
@@ -15,6 +17,12 @@ help:
 	@echo "matrix        run the 2,820-cell M5 matrix (resumable; WORKERS=n)"
 	@echo "report        build report/summary.md and figures (a)-(f) from RUNS"
 	@echo "evaluate      verify, matrix, report in order"
+	@echo "matrix-optimised  exploratory P3+ study (800 cells, docs/07)"
+	@echo "report-optimised  report/optimised/summary.md from OPT_RUNS"
+	@echo "replay        replay a controller decision log (A5; LOG=...)"
+	@echo "dashboards    regenerate the Grafana dashboard JSON"
+	@echo "soak          G3: 2 h KWOK soak test (needs a KWOK cluster)"
+	@echo "fmt-check     fail if any file is not ruff-formatted (CI)"
 	@echo "spend-report  final spend report (teardown in plan mode; no cluster changes)"
 
 setup:
@@ -27,7 +35,10 @@ lint:
 	$(PY) -m ruff check $(LINT_PATHS)
 
 fmt:
-	$(PY) -m ruff format src tests
+	$(PY) -m ruff format $(LINT_PATHS)
+
+fmt-check:
+	$(PY) -m ruff format --check $(LINT_PATHS)
 
 test:
 	$(PY) -m pytest
@@ -63,6 +74,22 @@ report:
 	$(PY) -m spothedge report build --runs $(RUNS) --out report
 
 evaluate: verify matrix report
+
+matrix-optimised:
+	$(PY) -m spothedge sim matrix --matrix experiments/configs/optimised.yaml --out $(OPT_RUNS) $(if $(WORKERS),--workers $(WORKERS),)
+
+report-optimised:
+	$(PY) -m spothedge report optimised --runs $(OPT_RUNS) --out report/optimised
+
+LOG ?= experiments/runs/controller/decisions.jsonl
+replay:
+	$(PY) -m spothedge replay --log $(LOG)
+
+dashboards:
+	$(PY) scripts/build_dashboards.py
+
+soak:
+	$(PY) scripts/soak_kwok.py --duration 7200 --reclaims 3
 
 spend-report:
 	$(PY) scripts/teardown.py
