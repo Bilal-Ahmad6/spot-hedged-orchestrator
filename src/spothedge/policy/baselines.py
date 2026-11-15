@@ -85,6 +85,13 @@ class OnDemandHpa:
 
         return _plan({(Pool.ON_DEMAND, instance.name): desired_nodes}, ctx)
 
+    def state(self) -> dict:
+        """The stabilisation window, for decision replay."""
+        return {"history": [list(item) for item in self._history]}
+
+    def load_state(self, state: dict) -> None:
+        self._history = deque(tuple(item) for item in state.get("history", []))
+
 
 @dataclass
 class FixedRatio:
