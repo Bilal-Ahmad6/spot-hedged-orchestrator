@@ -15,6 +15,8 @@ This folder contains the research, the plan, and the working implementation. Liv
 | [docs/04-timeline.md](docs/04-timeline.md) | Milestone plan, scope ladder, gates, ownership, effort budget, risk register |
 | [docs/05-backlog.md](docs/05-backlog.md) | Epics and tickets with estimates and definitions of done |
 | [docs/06-observability.md](docs/06-observability.md) | Metric definitions, failure taxonomy, evaluation methodology and how to reproduce every number |
+| [docs/07-optimisations.md](docs/07-optimisations.md) | P3+: the post-hoc optimisations (lead-time provisioning, stress floor, mixed shapes...), their maths and measured effect - exploratory, the pre-registered verdicts stand |
+| [docs/runbook.md](docs/runbook.md) | Operator runbook: deploy, read decision logs, manual on-demand override, fail-static, teardown |
 
 ## The plan in one page
 
@@ -46,20 +48,21 @@ python -m spothedge sim compare --policies p1,p3 --seeds 20 --discount 0.65 \
     --out experiments/runs/g2
 ```
 
-Reproduce the evaluation (see [docs/06](docs/06-observability.md#5-reproducing-everything)):
+Reproduce the evaluation (see [docs/06](docs/06-observability.md#6-reproducing-everything)):
 
 ```bash
 make verify     # or: python verify.py   - trace, fairness, determinism, regression
 make matrix     # 2,820 simulated 30-day runs, parallel and resumable
 make report     # or: python report.py   - report/summary.md + figures (a)-(f)
+make matrix-optimised && make report-optimised   # exploratory P3+ study (docs/07)
 ```
 
-Cluster tier (Docker required):
+Cluster tier (Docker required; full procedure in [docs/runbook.md](docs/runbook.md)):
 
 ```bash
 kwokctl create cluster --name spot --enable-metrics-server \
     --config deploy/kwok/metrics-usage.yaml
-python scripts/run_controller.py --time-scale 6 --interval 5
+python scripts/run_controller.py --time-scale 6 --interval 5 --metrics-port 9102
 python scripts/inject_reclaim.py --pool spot-a --notice 60
 ```
 

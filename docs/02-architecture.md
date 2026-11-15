@@ -111,6 +111,9 @@ spec:
     deploymentOd: svc-od
     deploymentSpot: svc-spot
     service: checkout-api
+  manualOverride:              # operator escape hatch (Proposal Tables 2 and 3)
+    forceOnDemand: false       # true: all-on-demand plan, every spot node drained
+    reason: ""                 # copied into every decision record
   slo:
     p95LatencyMs: 150          # fixed before testing; see README decision 2
     minAvailability: 0.999
@@ -192,6 +195,41 @@ This is the artifact the proposal's objective 4 asks for. It must be sufficient 
   "action": {"launched": ["spot-b/m6i.2xlarge"], "removed": [], "drained": []}
 }
 ```
+
+**As implemented (schema 1.1, `src/spothedge/controller/explain.py`).** The
+example above is the design. The record the controller writes keeps that
+shape. It differs in these details:
+
+- `inputs` is **lossless and replayable**. It holds the full forecast
+  (`forecast.points` as `[seconds, vcpu, p90]`), the node counts and ready
+  capacity the policy saw, the reclaim deficit, the spot-price multiplier, and
+  `policyState`, which is the policy's internal state *before* the tick.
+  `spothedge replay --log <file>` rebuilds each `DecisionContext` from these
+  fields, restores the state, and checks that the policy returns the identical
+  plan. This is H5/A5; `tests/test_replay.py` replays 1,000 records each for
+  P3, P3+ and P1.
+- `constraints` carries the Eq. (1) terms, recomputed from the plan for every
+  policy, so baselines are scored the same way:
+  - `forecastDemandVcpu` (D), `headroomH` (h) and `lossFractionQ` (q);
+  - `survivalLhs = C_od + (1-q) C_s`, `survivalRhs = D (1+h)` and
+    `survivalSlack`, the difference between them; plus `survivalSlackCurrent`,
+    the same slack on the capacity that is ready now;
+  - the on-demand and spot prices, `spotDiscount`, and `breakEvenDiscount`
+    (which equals q, see docs/07 section 4);
+  - `drainSlackVcpu` and `diversityMaxPoolShare`;
+  - `status`: `SATISFIED` or `VIOLATED`;
+  - from the hedge only: `effectiveDemandVcpu`, the floor and the targets.
+- `plan.nodeMix` holds the chosen on-demand and spot vCPU and the spot share.
+- `reason` is one of:
+  - `COST_MIN_SUBJECT_TO_SURVIVAL`
+  - `HOLD_WITHIN_BAND` (the plan was kept inside the hysteresis band)
+  - `SPOT_BELOW_BREAK_EVEN`
+  - `MANUAL_OVERRIDE_FORCE_ON_DEMAND` (the policy's own plan is kept under
+    `plan.policyNodes`)
+  - `DEGRADED_FAIL_STATIC`
+- `policy` (class and parameters), `configDigest` (a replay against a different
+  config is refused) and `override` (whether it was active, and why) are added
+  at the top level.
 
 ---
 
@@ -377,7 +415,9 @@ kubectl apply -f deploy/controller/                # CRD, RBAC, Deployment
 | Failure | Expected behaviour | Test |
 |---|---|---|
 | Controller pod killed | **Fail-static**: no node or pod is touched; workloads keep running | `kubectl delete pod` mid-run; assert node set unchanged for 5 min |
-| Prometheus unavailable | Use last value; if stale > 5 min, freeze plan and log `DEGRADED` | Block scrape; assert no scaling decisions |
+| Prometheus unavailable | Use last value; if stale > 5 min, freeze plan and log `DEGRADED` | **Implemented** (`ControllerRuntime._read_demand`): reason `DEGRADED_FAIL_STATIC`; `tests/test_replay.py::test_fail_static_*`; exercised live by `scripts/soak_kwok.py --outage` |
+| Policy raises | Same as above: freeze, restore the policy state, log `POLICY_ERROR` | `tests/test_replay.py::test_policy_exception_is_fail_static` |
+| Operator incident | `spec.manualOverride.forceOnDemand: true` → all-on-demand, spot drained | `tests/test_replay.py::test_force_on_demand_override_drains_all_spot`; runbook section 5 |
 | Solver timeout | Fall back to previous plan; log `SOLVER_TIMEOUT` | Inject `timeLimit=1ms` |
 | Price feed stale | Stop buying spot, keep existing; log `STALE_PRICE` | Freeze price file |
 | Node delete fails | Retry with backoff; never orphan a node silently | Fake API error in unit test |
@@ -436,3 +476,124 @@ class SloModel(Protocol):
 ```
 
 The simulator implements `Actuator` with an in-memory node list; KWOK implements it with `Node` objects; Karpenter implements it with `NodeClaim`s; AWS (optional) implements it with EC2 APIs. **The policy code does not change between tiers** — this is the central architectural claim of the project, and the report should demonstrate it (same file, same tests, four adapters).
+
+---
+
+## 13. Lifecycle (design-only topics)
+
+Proposal section 5.2 lists three lifecycle topics as design-only: controller
+canary upgrades, workload portability across providers, and migration to a
+second cluster. None of them is built. Each design below reuses mechanisms that
+exist and are tested, which is why the designs are cheap to state precisely.
+
+### 13.1 Controller canary and rollback
+
+**Why it matters.** A broken policy release can drain every spot node at once
+or over-buy on-demand capacity for hours. Pods are not the risk here; the
+controller's decisions are.
+
+**Design.** Run two controller Deployments: `stable` and `canary`. Only one of
+them actuates.
+
+1. **Shadow phase (no risk).** The canary starts with `SPOTHEDGE_ACTUATE=false`.
+   It runs `decide` on the same inputs as stable and writes decision records,
+   but it never calls the actuator. Nothing new is needed for this: the records
+   are already replayable and carry a `configDigest`. A comparison job replays
+   stable's records through the canary's policy (`spothedge replay` with the
+   canary image) and reports three things:
+   - the share of ticks with a different plan;
+   - Δ`predictedCostPerHour`;
+   - any tick where the canary's `survivalSlack` < 0 while stable's ≥ 0.
+2. **Promotion gate.** Promote only if, over ≥ 24 h of shadow records:
+   - no tick has negative slack where stable's was positive;
+   - the median cost difference lies within the expected band;
+   - no record has reason `DEGRADED_FAIL_STATIC` that stable did not also
+     produce.
+3. **Cut-over** takes a single `Lease` (`coordination.k8s.io`). The actuating
+   controller must hold the lease, which is the leader-election item of
+   section 10. Promotion moves the lease to the canary. The old stable keeps
+   running in shadow mode for the rollback window.
+4. **Rollback** moves the lease back. It is safe for two reasons:
+   - decisions are stateless across controllers: the policy state is rebuilt
+     from the cluster and the trailing demand history;
+   - the actuator only reconciles counts, so the rolled-back controller
+     converges from whatever node set exists.
+
+   During the hand-over, fail-static covers the gap. With no lease holder,
+   nothing actuates and the workloads keep their nodes.
+5. **Automatic rollback triggers**, evaluated on the Grafana or Prometheus
+   series in section 5 of docs/06:
+   - `spothedge_survival_slack_vcpu < 0` for 5 min;
+   - violation minutes burning faster than 2× budget;
+   - decisions with reason `DEGRADED_FAIL_STATIC` (`spothedge_decisions_by_reason_total`).
+
+### 13.2 Workload portability across providers
+
+**What is provider-specific today.** Three things, all at the edges:
+- the **actuator** (KWOK Node objects; Karpenter NodeClaims and EC2 are
+  sketched);
+- the **notice source**: the KWOK annotation, versus AWS EventBridge
+  (2-minute notice) or Azure Scheduled Events (30 s);
+- the **price source**: `prices/anchors.json` from the Azure Retail Prices API.
+
+The policy, forecaster, simulator and decision record are provider-free. A6
+(the same policy module in T1, T2 and T3) checks this.
+
+**Design.**
+- **One adapter per provider behind the existing protocols** (`Actuator`,
+  `NoticeSource`, `PriceSource` in section 12):
+  - AWS: Karpenter `NodePool`s with `karpenter.sh/capacity-type` ∈ {spot,
+    on-demand}, and the EventBridge → SQS notice watcher.
+  - Azure: AKS spot node pools (`kubernetes.azure.com/scalesetpriority=spot`)
+    and an IMDS Scheduled Events watcher.
+  - GCP: GKE Spot VMs (`cloud.google.com/gke-spot=true`) and the 30 s ACPI
+    G2 shutdown.
+- **The notice window becomes data, not code.** `policy.noticeSeconds` already
+  parameterises the hedge. Per provider it is 120 s (AWS) or 30 s
+  (Azure/GCP). The dynamic drain headroom of P3+ (docs/07 section 3) reads the
+  window directly: with 30 s notice, `notice < tick + lead + drain`, so it
+  keeps one node of drain headroom.
+- **The workload stays portable** because it only uses the Kubernetes
+  scheduling contract:
+  - the `spothedge.io/pool` node label;
+  - the two Deployments (`svc-od`, `svc-spot`);
+  - a PDB;
+  - readiness-gated draining.
+
+  The same manifests run on any provider once its node labels are mapped to
+  `spothedge.io/pool`. That mapping is one `nodeSelector` substitution per
+  provider (kustomize overlay).
+- **Prices.** `PriceSource` returns USD per vCPU-hour per (pool, shape, time).
+  The policy only needs the on-demand price and the spot discount, and with
+  `price_aware` it also uses the current spot multiplier. The break-even check
+  (discount > q) therefore holds unchanged across providers.
+
+### 13.3 Migration to a second cluster
+
+**Goal.** Move the service to cluster B without losing requests or the
+controller's history. Example reasons: a region with deeper spot discounts,
+or the evacuation of a cluster.
+
+**Design: a capacity-first, traffic-second migration that reuses the drain path.**
+1. **Bring up B with the same `HedgedService`**, with
+   `manualOverride.forceOnDemand: true`. B starts on predictable on-demand
+   capacity, and its decision log starts immediately.
+2. **Warm B's forecaster.** Copy the last 24 h of A's demand history: the
+   `TraceReplaySource.prefill` path, but fed from A's Prometheus. B's
+   seasonal-naive forecast is then valid from its first tick and does not run
+   in the degraded first day.
+3. **Shift traffic gradually** with weighted DNS or a multi-cluster gateway,
+   in 10 % steps. Each step waits for B's SLO dashboard (docs/06 section 5) to
+   show p95 ≤ 150 ms and availability ≥ 99.9 % for 15 min. B's controller sees
+   demand rise through its normal forecast path and scales on its own.
+4. **Release the override in B** once B carries ≥ 50 % of traffic. From then
+   on the hedge buys spot in B as usual.
+5. **Drain A** by scaling A's `HedgedService` demand to zero. A's controller
+   drains nodes through the same graceful path that loses 0 requests on kind
+   (H4/G4 evidence in `experiments/results/h4_abrupt_summary.json`).
+6. **Tear down A** with `scripts/teardown.py --yes`, which exports the logs and
+   writes the spend report (A8).
+
+**Rollback** at any step is the reverse traffic shift. Cluster A keeps its
+capacity until step 5, so before step 5 a rollback is a DNS change.
+
