@@ -1,6 +1,6 @@
 # Spot-Hedged Elastic Orchestrator
 
-Implementation workspace for **SE-315 Cloud Computing — Track A, Assignment 1: "Spot-Hedged Elastic Orchestrator"**.
+Implementation workspace for **SE-315 Cloud Computing — Track A: "Spot-Hedged Elastic Orchestrator"**.
 
 Team: Amina Nauman (505389), Bilal Ahmad (501603), Mahnoor Amjad (503202), Rabia Ashfaq (501656).
 
@@ -27,9 +27,9 @@ This folder contains the research, the plan, and the working implementation. Liv
 | Tier | Technology | Proves | Scale |
 |---|---|---|---|
 | **T0** Trace & price layer | Azure Functions 2021 trace, price table, synthetic interruption models | Realistic workload + market conditions, reproducible seeds | 30 days, 1-min resolution |
-| **T1** Discrete-event simulator | Python + SimPy | Policy comparison, sensitivity, statistics | 30-day run in seconds, 1,000+ runs |
+| **T1** Time-stepped simulator | Python (deterministic 1-minute loop; SimPy dropped, see ADR-0001) | Policy comparison, sensitivity, statistics | 30-day run in seconds, 1,000+ runs |
 | **T2** Kubernetes control plane | kind + KWOK + fake metrics-server (+ optional Karpenter KWOK provider) | The policy is implementable against the real Kubernetes API, with real scheduler, HPA, eviction and PDB semantics | Hours-long runs, tens of nodes |
-| **T3** Data-plane validation | kind + real app + k6 | Real p95, real drain, real "zero lost in-flight requests" evidence | 3–6 nodes, minutes |
+| **T3** Data-plane validation | kind + real app + in-cluster aiohttp load generator (k6 dropped) | Real p95, real drain, real "zero lost in-flight requests" evidence | 3–6 nodes, minutes |
 | **T4** Optional live cloud | AWS, ≤ US$50 credit | One credential-grade validation of the interruption path | 2 × 2-hour runs |
 
 The simulator produces the headline numbers; the cluster proves they are not fiction; the live run (optional) proves the provider path.
@@ -66,18 +66,16 @@ python scripts/run_controller.py --time-scale 6 --interval 5 --metrics-port 9102
 python scripts/inject_reclaim.py --pool spot-a --notice 60
 ```
 
-## Decisions needed from the team (blocking)
+## Team decisions
 
-1. **p95 threshold.** Must be fixed *before* testing (the proposal correctly refuses to invent one). Proposed: **p95 ≤ 150 ms at ingress** for the FastAPI reference service at target throughput, measured over 1-minute windows. Alternative if the service is heavier: 250 ms.
-2. **Cloud spend.** Is the optional US$50 AWS validation approved, or is the project laptop-only?
-3. **Provider model.** Recommendation: **AWS** as the modelled provider (2-minute notice, mature Karpenter/NTH ecosystem), with Azure Retail Prices API used only as a free, unauthenticated price anchor. Traces and prices are deliberately decoupled; state this in the report.
-4. **Scope ceiling.** There is no fixed deadline, so the constraint is effort and quality, not calendar. Confirm the target rung on the [scope ladder](docs/04-timeline.md#3-scope-ladder-how-far-to-go) — the recommendation is Tier 3 (core + controller + data plane + optional live run) and only then Tier 4.
+| Decision | Outcome |
+|---|---|
+| p95 threshold | **Settled: p95 ≤ 150 ms** at ingress, 1-minute windows (`configs/base.yaml`) |
+| Cloud spend | **Laptop-only so far**; the optional ≤ US$50 AWS run (T4) is designed but not attempted |
+| Provider model | **AWS** as the modelled provider; Azure Retail Prices API as the free price anchor |
+| Scope ceiling | **Tier 3** (core + controller + data plane); M0–M5 done |
 
-## Immediate next actions
+## Where to start
 
-- [ ] Read [docs/04-timeline.md](docs/04-timeline.md) and confirm owner assignments
-- [ ] Confirm the five decisions above
-- [ ] Bilal: smoke-test `kind` + `kwokctl` on all four laptops (Docker/WSL2, ≥16 GB RAM, 4 cores)
-- [ ] Mahnoor: download the Azure Functions trace and produce the first 30-day demand CSV
-- [ ] Amina: draft the policy spec from [docs/02](docs/02-architecture.md#7-algorithms) §7
-- [ ] Rabia: stand up the decision-record schema and runbook skeleton
+- New to the project? Follow the learning path in `PROJECT_GUIDE.md` (local file, shared directly).
+- Current status and next actions: [docs/PROGRESS.md](docs/PROGRESS.md).
