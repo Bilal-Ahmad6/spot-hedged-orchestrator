@@ -1,6 +1,6 @@
 # Progress
 
-> Last updated: 2026-11-15 | Milestone: **M5 complete; proposal gaps closed; P3+ optimisation study** | Gate: **G3 and G5 passed**
+> Last updated: 2026-11-29 | Milestone: **M5 complete; Phase 1 tuning done, P3+ v2 frozen** | Gate: **G3 and G5 passed**
 > This document is updated **with** the work it describes, never in a separate commit.
 
 ## Snapshot
@@ -22,7 +22,7 @@ Scope ladder target: **Tier 3** (see [docs/04-timeline.md](04-timeline.md#3-scop
 
 | Policy | 30-day cost | Monthly equivalent (×730/720) | Availability | SLO-violation minutes | Node launches |
 |---|---|---|---|---|---|
-| P0 static peak | $5,068.80 | $5,138.40 | 100.00 % | 0 | 11 |
+| P0 static peak | $5,068.80 | $5,139.20 | 100.00 % | 0 | 11 |
 | P1 on-demand HPA + CA | $2,630.47 | $2,667.01 | 99.745 % | 1,224 | 2,735 |
 | P2 fixed 70/30 ratio | $1,513.06 | $1,534.07 | 99.892 % | 302 | 4,866 |
 | **P3 hedged** | **$1,942.20** | **$1,969.17** | **99.978 %** | **59** | 11,499 |
@@ -36,13 +36,24 @@ P3's churn (11.5 k launches) is its weakest number; it is reported rather than h
 
 ## Now / Next / Blocked
 
-- **Now:** M6 report write-up. The pre-registered verdicts (H1 FAIL, H2 PASS, H3/A3 FAIL, H4 PASS) stand; docs/07 explains the misses and shows P3+ reaching both targets (exploratory).
-- **Next:** run the observability stack on kind with live OpenCost (written and lint-clean, not yet run; give Docker 6–8 GB first). If P3+ is to be claimed, pre-register it with fresh seeds and drop dynamic drain headroom (docs/07 §7.3).
+- **Now:** Phase 2: write docs/08 (pre-registration of P3+ v2; the file does not exist yet) and
+  run P3+ v2 on fresh seeds and fresh bootstraps. The pre-registered P3 verdicts stand
+  regardless: H1 FAIL (26.15 %), H2 PASS (30 % reached at a 68.4 % discount), H3/A3 FAIL,
+  H4 PASS, H5 PASS.
+- **Next:** run the observability stack on kind with live OpenCost (written and lint-clean, not
+  yet run; give Docker 6–8 GB first); M6 report write-up; then M7 freeze. Open a PR to `main`
+  for the commits on `m5-evaluation` / `phase1-optimisation`.
 - **Blocked:** nothing.
 
 ## Journal
 
 Newest first.
+
+- **2026-11-29** — **P0 monthly figure corrected in this file.** The baseline table said
+  $5,138.40; $5,068.80 × 730/720 = **$5,139.20**, which the JSON, the spend report and the
+  golden test always had. Re-checked the same day: 133 tests pass, ruff clean.
+
+- **2026-11-22** — **Phase 1 tuning: P3+ v2 frozen** (docs/07 §10, `experiments/configs/phase1-dev.yaml`, 660 cells, 0 errors, development set only: seeds 1–10, azure + boot1–4). P3+ v2 = P3+ without dynamic drain headroom and with a 2-minute ramp window. At 65 %: **$1,832/month, 31.3 % saving**, **6–8 violation min** (worst seed 12) under I1/I2/I3, against P3+'s 28–31. Worst development trace 24 min (was 41); q = 1/2 with 0 s notice 19 min (was 44). Cost: the lowest saving across traces is 30.7 %. **Refuted:** 4-vCPU spot nodes do not reduce abrupt loss (loss tracks the spot share); docs/07 §7.4 corrected. **Rejected:** a 30-minute cooldown cuts launches by 27 % but costs $107/month. Exploratory until the confirmatory run.
 
 - **2026-11-15** — **G3 passed: 2 h soak on KWOK** (`scripts/soak_kwok.py --duration 7200 --reclaims 3 --outage 600:1260`, policy P3, 10 s ticks, time scale 60). 719 ticks, 719 schema-valid records. Three 120 s reclaim notices, all drained before the deadline. Demand source down from 600 s to 1,260 s: after the 5-minute staleness limit the plan froze for 37 ticks with the node set unchanged. 682/682 non-degraded records replay to the identical plan. 0 tick errors; tick p99 7.3 s against the 10 s limit, measured while the M5 rerun held all 8 cores (2.0 s in a smoke run), so the margin on an idle host is larger than shown. Evidence: `experiments/results/g3_soak_summary.json`.
 - **2026-11-15** — **M5 matrix rerun on the current code** (`experiments/runs/m5v2`, 2,820 cells, 0 errors). The report is identical to the first run line for line, plus the new reclaim-response table (Table 7); the verdicts do not change.
@@ -100,7 +111,7 @@ Newest first.
 |---|---|---|
 | Environment | `python -m spothedge doctor` | ok — all deps, config parses |
 | Lint | `python -m ruff check src tests` | clean |
-| Tests | `python -m pytest` | **102 passed** |
+| Tests | `python -m pytest` | **133 passed** |
 | Verify | `make verify` / `make verify-full` | trace, fairness, determinism, regression; 30-day baselines reproduce exactly |
 | G5 | `make report` on `experiments/runs/m5` | six figures + summary from one command; every failed run classified |
 | Golden: continuous P0 | `pytest tests/golden` | **$4,672.00**/month (proposal, exact) |
@@ -139,6 +150,8 @@ Newest first.
   against recorded `/assets` responses; no OpenCost ran in kind.
 - **A3 uses both halves** of its docs/03 definition (availability and the 43.2-min
   budget); see the 2026-11-15 journal entry.
+- **P0 monthly equivalent is $5,139.20** ($5,068.80 × 730/720); this file said $5,138.40
+  until 2026-11-29. The JSON and the golden test were always correct.
 - **P3 monthly equivalent is $1,969.17** ($1,942.20 × 730/720); $1,969.05 was a
   rounding slip in this file. The recorded JSON was always correct.
 - **T2 demo runs the shared runtime directly** (`scripts/run_controller.py`) rather

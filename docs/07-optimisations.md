@@ -228,8 +228,10 @@ Remove one mechanism from P3+:
 With any notice ≥ 30 s, P3+ stays inside the budget even when the whole spot
 fleet is lost (q = 1): 33 min, and 0 requests lost in flight. The weak spot is
 **abrupt** loss. With 0 s notice, P3+ loses about 35 % more in-flight requests
-than P3, because an 8-vCPU node carries twice the pods of a 4-vCPU node and
-the lower floor leaves less on-demand capacity to absorb the shock. At
+than P3, because the lower floor leaves less on-demand capacity to absorb the
+shock. (An earlier version blamed the 8-vCPU node size; section 10 tested
+4-vCPU spot nodes and refuted that: an abrupt reclaim removes a fraction of
+spot *capacity*, so the loss tracks the spot share, not the node size.) At
 q = 1/2 with 0 s notice, P3+ is just over the budget at 44 min. That case is
 outside A3, which assumes the 120 s notice, but it is the honest price of the
 cheaper floor. A deployment on a provider with very short notices should use
@@ -305,3 +307,70 @@ trace × seed pairs then covers demand variability too.
 This is weaker than a second real trace (it cannot create new daily shapes).
 It is the strongest variation available without the 305 MB raw Azure
 download, which is not in the repository.
+
+## 10. Phase 1: tuning P3+ for the confirmatory run (P3+ v2)
+
+**Goal.** Close the margins docs/07 left thin (the worst trace at 41 of 43.2
+violation minutes, 44 min at q = 1/2 with 0 s notice) before the
+pre-registered confirmatory run. **Development set only:** seeds 1–10, the
+azure trace and boot1–4. Fresh seeds and fresh bootstraps are reserved for the
+confirmatory run. Spec: `experiments/configs/phase1-dev.yaml`, 660 cells,
+0 errors. Every comparison is paired by seed against P3+ (`plus-full`), whose
+cells reproduce sections 7.2–7.4 exactly.
+
+New switches (defaults reproduce P3 and P3+ bit for bit): `spot_base_vcpu`
+(bulk shape for the spot pools), `ramp_gain`, `lookahead_extra_seconds`.
+
+### 10.1 One change at a time (65 %, 10 seeds)
+
+| Variant | Δ $/month | Δ violation min (I2 / I1) | Δ launches | Verdict |
+|---|---|---|---|---|
+| no dynamic drain headroom | +5 | −8.2 / −3.3 | 0 | keep (as section 7.3 predicted) |
+| ramp window 5 → 3 min | +7 | −11.0 / −7.4 | +200 | keep |
+| lookahead +60 s | +10 | −5.9 / −2.3 | −100 | marginal |
+| lookahead +120 s | +22 | −12.1 / −5.8 | 0 | dominated |
+| ramp gain 1.5 | +21 | −7.6 / −5.4 | +300 | dominated |
+| ramp gain 2.0 | +47 | −16.2 / −12.3 | +1,000 | too expensive |
+| scale-up band 0.95 → 1.0 | 0 | 0 / 0 | 0 | no effect |
+| 4-vCPU spot nodes | +24 | +0.8 / +5.3 | +2,000 | **rejected** |
+
+**4-vCPU spot nodes do not reduce abrupt loss.** At q = 1 with 0 s notice
+they lose *more* in-flight requests (822 vs 728). A correlated reclaim
+removes a fraction of spot capacity whatever the node size, so in-flight loss
+tracks the spot share. Section 7.4's original explanation is corrected above.
+
+### 10.2 Combinations (10 seeds; I1 / I2 / I3)
+
+| Variant | $/month | Saving vs P1 | Violation min (worst seed) | Launches |
+|---|---|---|---|---|
+| P3+ | 1,810 | 32.1 % | 28–31 (32) | 13.0 k |
+| c1: no dyn. drain + 3-min window | 1,822 | 31.7 % | 19–20 (22) | 13.3 k |
+| c2: c1 + lookahead 60 s | 1,831 | 31.3 % | 17 (19) | 13.3 k |
+| **c4: no dyn. drain + 2-min window** | **1,832** | **31.3 %** | **6–8 (12)** | 13.9 k |
+| c6: no dyn. drain + 1-min window | 1,846 | 30.8 % | 10 (12) | 14.5 k |
+| c1 + 30-min scale-down cooldown | 1,918 | 28.1 % | 12–15 (18) | **9.5 k** |
+
+The window is an interior optimum: 1 minute is noisier *and* dearer than 2, so
+the gain is not the end of a "shorter is always better" trend. The longer
+cooldown removes 3,500 launches but costs $107/month against under $10/month
+of churn cost (section 7.6); **churn is reported, not traded for cost.**
+
+### 10.3 Robustness of c4 on the development set
+
+| | P3+ | c4 |
+|---|---|---|
+| Worst trace (5 traces × 5 seeds), violation min | 41 (boot1) | **24** (boot4) |
+| Lowest saving across traces | 31.5 % | **30.7 %** (boot1) |
+| q = 1/2, 0 s notice: violation min (worst) | 44 (46) | **19** (23) |
+| q = 1/2, 0 s notice: lost in flight | 394 | 416 |
+
+c4's advantage shrinks on the bootstraps (6 → 17–24 min), so part of the
+gain is specific to the azure trace; the worst case still keeps 19 min of
+budget. The price is the cost margin: 0.7 pp above 30 % on the worst
+bootstrap. H1 is judged on the azure trace (31.3 %, CI ±0.01 pp), so the
+confirmatory pre-registration keeps it there and reports traces as robustness.
+
+**Frozen as P3+ v2** (`P3_PLUS_V2_OPTIONS`, policy key `p3plus2`) = P3+ with
+`dynamic_drain_headroom: false` and `ramp_window_minutes: 2`. A 30-day run of
+`p3plus2` is bit-identical to the c4 cell it was tuned on. It is still
+**exploratory** until the confirmatory run on fresh seeds and traces.

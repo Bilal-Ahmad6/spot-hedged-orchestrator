@@ -42,7 +42,7 @@ INTERRUPTION_PARAMS = {
 }
 SPECIAL_PARAMS = {"interruption", "variant", "policyOptions", "trace"}
 KNOWN_PARAMS = set(PRICE_PARAMS) | set(POLICY_PARAMS) | set(INTERRUPTION_PARAMS) | SPECIAL_PARAMS
-KNOWN_POLICIES = {"p0", "p1", "p2", "p3", "p3plus"}
+KNOWN_POLICIES = {"p0", "p1", "p2", "p3", "p3plus", "p3plus2"}
 
 
 @dataclass(frozen=True, slots=True)

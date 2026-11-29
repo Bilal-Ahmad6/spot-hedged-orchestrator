@@ -17,7 +17,7 @@ from spothedge.controller.replay import read_log, replay_log, replay_record
 from spothedge.controller.runtime import ControllerRuntime, Override, TraceReplaySource
 from spothedge.model.types import ClusterState, Pool
 from spothedge.policy.baselines import OnDemandHpa
-from spothedge.policy.hedged import build_hedged, build_hedged_plus
+from spothedge.policy.hedged import build_hedged, build_hedged_plus, build_hedged_plus_v2
 
 TRACE = Path("experiments/traces/demand_30d.csv")
 START = 1_000_000.0
@@ -76,9 +76,10 @@ def run_ticks(tmp_path, policy, ticks=1000, override=None):
         build_hedged_plus,
         # A short conformal window so the calibrated branch is exercised.
         lambda: build_hedged_plus({"conformal": True, "conformal_window": 120}),
+        build_hedged_plus_v2,
         OnDemandHpa,
     ],
-    ids=["p3", "p3plus", "p3plus-conformal", "p1"],
+    ids=["p3", "p3plus", "p3plus-conformal", "p3plus2", "p1"],
 )
 def test_a5_one_thousand_records_replay_identically(tmp_path, factory):
     config, records = run_ticks(tmp_path, factory())

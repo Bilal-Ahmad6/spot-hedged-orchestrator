@@ -53,6 +53,16 @@ P3_PLUS_OPTIONS: dict[str, Any] = {
     "price_aware": True,  # break-even check on the current spot price
 }
 
+#: P3+ v2: the Phase 1 candidate frozen for the confirmatory run (docs/08).
+#: Tuned on the development set only (seeds 1-10, the azure trace, boot1-4);
+#: experiments/configs/phase1-dev.yaml holds every variant that was tried.
+P3_PLUS_V2_OPTIONS: dict[str, Any] = {
+    **P3_PLUS_OPTIONS,
+    "name": "P3+v2-hedged-confirmatory",
+    "dynamic_drain_headroom": False,  # neutral-to-harmful with 8-vCPU nodes
+    "ramp_window_minutes": 2,  # react to a ramp within two minutes
+}
+
 
 @dataclass
 class HedgedPolicy:
@@ -94,7 +104,16 @@ class HedgedPolicy:
     stress_q: float | None = None
     conformal_level: float = 0.90
     conformal_window: int = 1440
+    # ---- Phase 1 switches (docs/07 section 10). Defaults reproduce P3+ exactly. ----
+    #: Bulk shape for the spot pools when ``mixed_shapes`` is on; None = ``base_vcpu``.
+    #: Smaller spot nodes shrink the blast radius of an abrupt reclaim.
+    spot_base_vcpu: int | None = None
+    #: Multiplier on the ramp buffer (1.0 = observed slope x landing time).
+    ramp_gain: float = 1.0
+    #: Extra seconds added to the window lookahead horizon.
+    lookahead_extra_seconds: int = 0
     _instance_name: str | None = None
+    _spot_instance_name: str | None = None
     _topup_name: str | None = None
     _last_down: float = -1e9
     _last_up: float = -1e9
@@ -120,7 +139,9 @@ class HedgedPolicy:
             demand_p90 = self._conformal_demand(ctx)
         elif ctx.forecast is not None:
             if self.lookahead == "window":
-                horizon = policy.lead_time_seconds + policy.tick_seconds
+                horizon = (
+                    policy.lead_time_seconds + policy.tick_seconds + self.lookahead_extra_seconds
+                )
                 demand_p90 = ctx.forecast.max_p90(horizon)
             else:
                 lookahead = policy.lead_time_seconds if self.use_lead_forecast else 0
@@ -207,6 +228,8 @@ class HedgedPolicy:
             self._instance_name = self._choose_shape(ctx, od_target + spot_target, od_target)
             if self.mixed_shapes:
                 self._topup_name = min(ctx.catalogue.values(), key=lambda i: (i.vcpu, i.name)).name
+                if self.spot_base_vcpu is not None:
+                    self._spot_instance_name = self._closest_shape(ctx, self.spot_base_vcpu)
         nodes, cost = self._pack(ctx, max(od_target, floor), spot_target)
         if self.make_before_break and ctx.node_counts:
             nodes, cost = self._hold_until_ready(ctx, nodes, cost)
@@ -275,14 +298,16 @@ class HedgedPolicy:
         else:
             targets.append((Pool.SPOT_A, spot_target))
         topup = ctx.catalogue[self._topup_name or instance.name]
+        spot_instance = ctx.catalogue[self._spot_instance_name or instance.name]
         cost = 0.0
         for pool, capacity in targets:
-            base_count, top_count = self._mixed_counts(ctx, pool, capacity, instance, topup)
+            base = spot_instance if pool.is_spot else instance
+            base_count, top_count = self._mixed_counts(ctx, pool, capacity, base, topup)
             if base_count:
-                nodes[(pool, instance.name)] = base_count
+                nodes[(pool, base.name)] = base_count
             if top_count:
                 nodes[(pool, topup.name)] = nodes.get((pool, topup.name), 0) + top_count
-            cost += base_count * ctx.prices.usd_per_hour(pool, instance)
+            cost += base_count * ctx.prices.usd_per_hour(pool, base)
             cost += top_count * ctx.prices.usd_per_hour(pool, topup)
         return nodes, cost
 
@@ -403,7 +428,7 @@ class HedgedPolicy:
     def _horizon_seconds(self, ctx: DecisionContext) -> int:
         policy = ctx.config.policy
         if self.lookahead == "window":
-            return policy.lead_time_seconds + policy.tick_seconds
+            return policy.lead_time_seconds + policy.tick_seconds + self.lookahead_extra_seconds
         return policy.lead_time_seconds if self.use_lead_forecast else 0
 
     def _conformal_demand(self, ctx: DecisionContext) -> float:
@@ -493,7 +518,7 @@ class HedgedPolicy:
             return 0.0
         policy = ctx.config.policy
         land_minutes = (policy.lead_time_seconds + policy.tick_seconds) / 60.0
-        return slope_per_minute * land_minutes
+        return self.ramp_gain * slope_per_minute * land_minutes
 
     def _drain_headroom(self, ctx: DecisionContext) -> float:
         """Spare capacity that lets a node drain without a capacity dip.
@@ -525,6 +550,7 @@ class HedgedPolicy:
         return {
             "instanceName": self._instance_name,
             "topupName": self._topup_name,
+            "spotInstanceName": self._spot_instance_name,
             "lastDown": self._last_down,
             "lastUp": self._last_up,
             "recentDemand": list(self._recent),
@@ -540,6 +566,7 @@ class HedgedPolicy:
     def load_state(self, state: dict[str, Any]) -> None:
         self._instance_name = state.get("instanceName")
         self._topup_name = state.get("topupName")
+        self._spot_instance_name = state.get("spotInstanceName")
         self._last_down = float(state.get("lastDown", -1e9))
         self._last_up = float(state.get("lastUp", -1e9))
         self._recent = deque(state.get("recentDemand", []), maxlen=self._recent.maxlen)
@@ -568,7 +595,10 @@ class HedgedPolicy:
         uses the smallest shape, so a larger base shape stops costing rounding.
         """
 
-        target = self._shape_target(ctx)
+        return self._closest_shape(ctx, self._shape_target(ctx))
+
+    @staticmethod
+    def _closest_shape(ctx: DecisionContext, target: int) -> str:
         return min(
             ctx.catalogue.values(),
             key=lambda i: (abs(i.vcpu - target), i.vcpu, i.name),
@@ -625,3 +655,7 @@ def build_hedged(options: dict[str, Any] | None = None) -> HedgedPolicy:
 
 def build_hedged_plus(options: dict[str, Any] | None = None) -> HedgedPolicy:
     return HedgedPolicy(**{**P3_PLUS_OPTIONS, **(options or {})})
+
+
+def build_hedged_plus_v2(options: dict[str, Any] | None = None) -> HedgedPolicy:
+    return HedgedPolicy(**{**P3_PLUS_V2_OPTIONS, **(options or {})})

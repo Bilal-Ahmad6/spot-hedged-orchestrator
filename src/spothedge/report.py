@@ -50,6 +50,7 @@ POLICY_NAMES = {
     "p2": "P2 fixed 70/30",
     "p3": "P3 hedged",
     "p3plus": "P3+ hedged, optimised",
+    "p3plus2": "P3+ v2 hedged, confirmatory",
 }
 
 # ------------------------------------------------------------------ loading

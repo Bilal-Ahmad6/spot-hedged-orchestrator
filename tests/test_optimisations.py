@@ -105,6 +105,21 @@ def test_mixed_shapes_use_a_large_bulk_and_a_small_remainder():
     assert all(n * 2 < 8 for n in per_pool.values())
 
 
+def test_spot_base_shape_puts_spot_bulk_on_smaller_nodes():
+    # 8-vCPU on-demand bulk, 4-vCPU spot bulk: an abrupt spot reclaim takes
+    # out half the pods per node.
+    policy = HedgedPolicy(mixed_shapes=True, base_vcpu=8, spot_base_vcpu=4)
+    plan = policy.decide(ctx(demand=80.0))
+    spot_shapes = {name for (pool, name) in plan.nodes if pool.is_spot}
+    od_shapes = {name for (pool, name) in plan.nodes if not pool.is_spot}
+    assert "c6i.xlarge" in spot_shapes and "c6i.2xlarge" not in spot_shapes
+    assert "c6i.2xlarge" in od_shapes
+    # The held shapes survive a state round trip (decision replay).
+    clone = HedgedPolicy(mixed_shapes=True, base_vcpu=8, spot_base_vcpu=4)
+    clone.load_state(policy.state())
+    assert clone.decide(ctx(demand=80.0)).nodes == policy.decide(ctx(demand=80.0)).nodes
+
+
 def test_mixed_counts_round_up_when_top_up_costs_as_much_as_a_base_node():
     cat = CONFIG.catalogue()
     base, top = cat["c6i.2xlarge"], cat["c6i.large"]

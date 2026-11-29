@@ -20,7 +20,7 @@ from spothedge.forecast.seasonal import HistoryView, SeasonalNaiveForecaster
 from spothedge.model.types import DecisionRecord, Plan, Pool
 from spothedge.policy.base import DecisionContext
 from spothedge.policy.baselines import build_baseline, nodes_for
-from spothedge.policy.hedged import build_hedged, build_hedged_plus
+from spothedge.policy.hedged import build_hedged, build_hedged_plus, build_hedged_plus_v2
 
 
 class DemandSource(Protocol):
@@ -299,6 +299,8 @@ def build_policy(name: str, config: Config | None = None):
         return build_hedged()
     if key in {"p3plus", "p3+"}:
         return build_hedged_plus()
+    if key in {"p3plus2", "p3+v2"}:
+        return build_hedged_plus_v2()
     return build_baseline(key, config)
 
 
