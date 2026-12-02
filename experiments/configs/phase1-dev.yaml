@@ -1,0 +1,155 @@
+# Phase 1 tuning (development set only).
+#
+# Every variant here is P3+ with one or two switches changed. Seeds 1..10 and
+# the azure trace (plus the boot1-4 bootstraps already used in docs/07) are the
+# DEVELOPMENT set. Fresh seeds and fresh bootstraps are reserved for the
+# pre-registered confirmatory run (Phase 2) and must not appear here.
+
+name: phase1-dev
+baseConfig: configs/base.yaml
+
+referenceWorkload:
+  demandCsv: experiments/traces/demand_30d.csv
+  sha256: 7eb8f5f2ff455bcbe840af462fe170741bbef3551c893c48a2a4a89f94425148
+  days: 30
+  minVcpu: 40
+  meanVcpu: 70
+  peakVcpu: 160
+
+defaults:
+  discount: 0.65
+  headroomH: 0.15
+  policyQ: 0.1667
+  q: 0.1667
+  noticeSeconds: 120
+  abruptFraction: 0.0
+  leadTimeSeconds: 90
+  drainHeadroomVcpu: 8
+  volatile: false
+
+interruptionModels:
+  independent:
+    model: independent
+    hazardPerNodeHour: 0.04
+  correlated:
+    model: correlated
+    correlatedProbPerHour: 0.02
+  peak:
+    model: peak
+    correlatedProbPerHour: 0.02
+    peakThresholdVcpu: 127.5
+
+traces:
+  azure: {demandCsv: experiments/traces/demand_30d.csv}
+  boot1: {bootstrapSeed: 1}
+  boot2: {bootstrapSeed: 2}
+  boot3: {bootstrapSeed: 3}
+  boot4: {bootstrapSeed: 4}
+
+variants:
+  plus-full: {}
+  # 1.1 drop dynamic drain headroom
+  nodd:
+    policyOptions: {dynamic_drain_headroom: false}
+  # 1.2 smaller spot nodes (blast radius of an abrupt reclaim)
+  spot4:
+    policyOptions: {spot_base_vcpu: 4}
+  spot4-nodd:
+    policyOptions: {spot_base_vcpu: 4, dynamic_drain_headroom: false}
+  # 1.3 startup-delay margin
+  band100:
+    policyOptions: {scale_up_band: 1.0}
+  ramp15:
+    policyOptions: {ramp_gain: 1.5}
+  ramp20:
+    policyOptions: {ramp_gain: 2.0}
+  rampwin3:
+    policyOptions: {ramp_window_minutes: 3}
+  look60:
+    policyOptions: {lookahead_extra_seconds: 60}
+  look120:
+    policyOptions: {lookahead_extra_seconds: 120}
+  # ---- round 2: combinations of the round-1 winners ----
+  c1:  # nodd + rampwin3
+    policyOptions: {dynamic_drain_headroom: false, ramp_window_minutes: 3}
+  c2:  # c1 + look60
+    policyOptions: {dynamic_drain_headroom: false, ramp_window_minutes: 3, lookahead_extra_seconds: 60}
+  c3:  # c1 + look120
+    policyOptions: {dynamic_drain_headroom: false, ramp_window_minutes: 3, lookahead_extra_seconds: 120}
+  c4:  # nodd + rampwin2
+    policyOptions: {dynamic_drain_headroom: false, ramp_window_minutes: 2}
+  c1-cool:  # c1 + 30-min scale-down cooldown (churn, item 1.4)
+    policyOptions: {dynamic_drain_headroom: false, ramp_window_minutes: 3, scale_down_cooldown_seconds: 1800}
+  c6:  # nodd + rampwin1 (trend check for the ramp window)
+    policyOptions: {dynamic_drain_headroom: false, ramp_window_minutes: 1}
+
+slices:
+  # Cost and violation minutes at the base point: 10 variants x 2 models x 10 seeds = 200
+  tune:
+    policies: [p3plus]
+    seeds: 10
+    grid:
+      interruption: [independent, correlated]
+      variant: [plus-full, nodd, spot4, spot4-nodd, band100, ramp15, ramp20,
+                rampwin3, look60, look120]
+
+  # The abrupt-loss weak spot: 4 variants x 2 q x 5 seeds = 40
+  abrupt:
+    policies: [p3plus]
+    seeds: 5
+    fixed: {interruption: correlated, noticeSeconds: 0}
+    grid:
+      q: [0.5, 1.0]
+      variant: [plus-full, nodd, spot4, spot4-nodd]
+
+  # ---- round 2 ----
+  # 7 variants x 3 models x 10 seeds = 210
+  combo:
+    policies: [p3plus]
+    seeds: 10
+    grid:
+      interruption: [independent, correlated, peak]
+      variant: [plus-full, nodd, c1, c2, c3, c4, c1-cool]
+
+  # Worst-trace margin on the development traces: 4 variants x 5 traces x 5 seeds = 100
+  traces:
+    policies: [p3plus]
+    seeds: 5
+    fixed: {interruption: correlated}
+    grid:
+      trace: [azure, boot1, boot2, boot3, boot4]
+      variant: [plus-full, c1, c2, c3]
+
+  # Abrupt loss for the combinations: 4 variants x 5 seeds = 20
+  abrupt2:
+    policies: [p3plus]
+    seeds: 5
+    fixed: {interruption: correlated, noticeSeconds: 0, q: 0.5}
+    grid:
+      variant: [plus-full, c1, c2, c3]
+
+  # ---- round 3: is the 2-minute ramp window robust? ----
+  # c4 and c6 on the development traces: 2 x 5 traces x 5 seeds = 50
+  traces3:
+    policies: [p3plus]
+    seeds: 5
+    fixed: {interruption: correlated}
+    grid:
+      trace: [azure, boot1, boot2, boot3, boot4]
+      variant: [c4, c6]
+
+  # 2 variants x 5 seeds = 10
+  abrupt3:
+    policies: [p3plus]
+    seeds: 5
+    fixed: {interruption: correlated, noticeSeconds: 0, q: 0.5}
+    grid:
+      variant: [c4, c6]
+
+  # trend check, window 1 vs 2 vs 3: 1 variant x 3 models x 10 seeds = 30
+  combo3:
+    policies: [p3plus]
+    seeds: 10
+    grid:
+      interruption: [independent, correlated, peak]
+      variant: [c6]

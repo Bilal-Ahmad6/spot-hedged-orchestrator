@@ -14,11 +14,13 @@ from pathlib import Path
 from typing import Protocol
 
 from spothedge.config import Config, load_config
+from spothedge.controller.explain import SCHEMA_VERSION, context_inputs, explain_decision
+from spothedge.controller.replay import config_digest, policy_identity, policy_state
 from spothedge.forecast.seasonal import HistoryView, SeasonalNaiveForecaster
-from spothedge.model.types import DecisionRecord, Pool
+from spothedge.model.types import DecisionRecord, Plan, Pool
 from spothedge.policy.base import DecisionContext
-from spothedge.policy.baselines import build_baseline
-from spothedge.policy.hedged import HedgedPolicy
+from spothedge.policy.baselines import build_baseline, nodes_for
+from spothedge.policy.hedged import build_hedged, build_hedged_plus, build_hedged_plus_v2
 
 
 class DemandSource(Protocol):
@@ -79,6 +81,37 @@ class PrometheusSource:
 
 
 @dataclass
+class Override:
+    """Operator override from ``HedgedService.spec.manualOverride``.
+
+    ``force_on_demand`` replaces whatever the policy planned by an all-on-demand
+    plan with the same capacity (never less than the policy's effective demand),
+    so every spot node is drained by the next reconcile. The policy still runs
+    every tick, so its state stays current and leaving the override is smooth.
+    """
+
+    force_on_demand: bool = False
+    reason: str = ""
+
+
+def force_on_demand_plan(plan: Plan, ctx: DecisionContext, effective_vcpu: float) -> Plan:
+    """All capacity on on-demand nodes of the largest shape the plan already uses."""
+
+    catalogue = ctx.catalogue
+    names = [name for (_, name), count in plan.nodes.items() if count > 0]
+    if names:
+        instance = max((catalogue[n] for n in names), key=lambda i: (i.vcpu, i.name))
+    else:
+        target_vcpu = ctx.config.policy.shape_vcpu
+        instance = min(catalogue.values(), key=lambda i: (abs(i.vcpu - target_vcpu), i.vcpu))
+    target = max(plan.capacity_vcpu(catalogue), effective_vcpu)
+    count = nodes_for(target, instance)
+    nodes = {(Pool.ON_DEMAND, instance.name): count} if count else {}
+    cost = count * ctx.prices.usd_per_hour(Pool.ON_DEMAND, instance)
+    return Plan(nodes=nodes, predicted_cost_per_hour=cost, solver_status="OVERRIDE")
+
+
+@dataclass
 class ControllerRuntime:
     config: Config
     policy: object
@@ -89,6 +122,14 @@ class ControllerRuntime:
     forecaster: SeasonalNaiveForecaster = field(default_factory=SeasonalNaiveForecaster)
     started_at: float = field(default_factory=time.time)
     decisions: int = 0
+    override: Override = field(default_factory=Override)
+    #: Optional ``DecisionExporter``; every record is also exported to Prometheus.
+    exporter: object | None = None
+    _seen_reclaims: set = field(default_factory=set)
+    #: docs/02 section 10: use the last demand value while the source fails;
+    #: after this many seconds without a good value, freeze the plan.
+    stale_after_seconds: float = 300.0
+    _last_good: tuple[float, float] | None = None
 
     def __post_init__(self) -> None:
         self.history = list(self.source.prefill(self.started_at))
@@ -111,8 +152,56 @@ class ControllerRuntime:
                 self.actuator.drain(name, now_seconds + drain_seconds)
                 spare -= node_capacity
 
+    def _read_demand(self, now_seconds: float) -> tuple[float | None, str | None]:
+        """(demand, degradation) - the last good value while the source fails."""
+
+        try:
+            demand = float(self.source.demand(now_seconds))
+        except Exception as exc:  # noqa: BLE001 - any source failure degrades, never crashes
+            if self._last_good is None:
+                return None, f"DEMAND_SOURCE_DOWN: {type(exc).__name__}"
+            seen_at, value = self._last_good
+            if now_seconds - seen_at > self.stale_after_seconds:
+                return None, f"DEMAND_STALE_{now_seconds - seen_at:.0f}s"
+            return value, f"DEMAND_LAST_VALUE: {type(exc).__name__}"
+        self._last_good = (now_seconds, demand)
+        return demand, None
+
+    def _fail_static(self, now_seconds: float, why: str) -> dict:
+        """Touch no node, keep the workload running, and say so in the log."""
+
+        state = self.actuator.current()
+        self.decisions += 1
+        record = DecisionRecord(
+            schema_version=SCHEMA_VERSION,
+            decision_id=DecisionRecord.new_id(),
+            tick=self.decisions,
+            inputs={
+                "nowSeconds": now_seconds,
+                "nodeCounts": {f"{p.value}/{n}": c for (p, n), c in state.nodes.items()},
+                "degraded": why,
+            },
+            constraints={"status": "NOT_EVALUATED"},
+            plan={
+                "nodes": {f"{p.value}/{n}": c for (p, n), c in state.nodes.items()},
+                "solverStatus": "FAIL_STATIC",
+            },
+            reason="DEGRADED_FAIL_STATIC",
+            solver={"name": "none"},
+            action={"launched": [], "drained": []},
+        ).to_dict()
+        record["override"] = {
+            "forceOnDemand": self.override.force_on_demand,
+            "reason": self.override.reason,
+        }
+        with self.log_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record) + "\n")
+        return record
+
     def tick(self, now_seconds: float) -> dict:
-        demand = self.source.demand(now_seconds)
+        demand, degraded = self._read_demand(now_seconds)
+        if demand is None:
+            return self._fail_static(now_seconds, degraded or "DEMAND_UNAVAILABLE")
         self.history.append(demand)
         view = HistoryView(self.history, len(self.history))
         self.forecaster.update(view)
@@ -131,57 +220,88 @@ class ControllerRuntime:
             demand_vcpu=demand,
             forecast=forecast,
             capacity_by_pool=capacity_by_pool,
-            node_counts=state.nodes,
+            node_counts=dict(state.nodes),
             config=self.config,
             catalogue=catalogue,
             prices=self.config.price_table(),
             reclaim_deficit_vcpu=self._reclaim_deficit(now_seconds),
         )
-        plan = self.policy.decide(context)
+        state_before = policy_state(self.policy)
+        try:
+            policy_plan = self.policy.decide(context)
+        except Exception as exc:  # noqa: BLE001 - a policy bug must not move nodes
+            if state_before is not None:
+                self.policy.load_state(state_before)
+            return self._fail_static(now_seconds, f"POLICY_ERROR: {type(exc).__name__}: {exc}")
+        explained = explain_decision(context, policy_plan, self.policy)
+        plan = policy_plan
+        reason = explained["reason"]
+        if self.override.force_on_demand:
+            constraints = explained["constraints"]
+            effective = float(constraints.get("effectiveDemandVcpu", constraints["survivalRhs"]))
+            plan = force_on_demand_plan(policy_plan, context, effective)
+            reason = "MANUAL_OVERRIDE_FORCE_ON_DEMAND"
         actions = self.actuator.ensure(plan, now_seconds)
         self._service_reclaims(now_seconds, demand, sum(capacity_by_pool.values()))
 
+        plan_section = explained["plan"]
+        if plan is not policy_plan:
+            plan_section = {
+                **explain_decision(context, plan, self.policy)["plan"],
+                "policyNodes": explained["plan"]["nodes"],
+            }
         self.decisions += 1
         record = DecisionRecord(
-            schema_version="1.0",
+            schema_version=SCHEMA_VERSION,
             decision_id=DecisionRecord.new_id(),
             tick=self.decisions,
             inputs={
-                "demandVcpu": round(demand, 3),
+                **context_inputs(context, state_before),
                 "forecastP90Vcpu": round(
                     forecast.at(self.config.policy.lead_time_seconds).vcpu_p90, 3
                 ),
-                "reclaimDeficitVcpu": round(self._reclaim_deficit(now_seconds), 3),
-                "capacityByPool": {p.value: round(v, 3) for p, v in capacity_by_pool.items()},
                 "drainingNodes": list(state.draining),
             },
-            constraints={"status": "EVALUATED_BY_POLICY"},
-            plan={
-                "nodes": {
-                    f"{pool.value}/{name}": count
-                    for (pool, name), count in plan.nodes.items()
-                },
-                "predictedCostPerHour": round(plan.predicted_cost_per_hour, 4),
-                "solverStatus": plan.solver_status,
-            },
-            reason="POLICY_DECISION",
-            solver={"name": "closed-form"},
+            constraints=explained["constraints"],
+            plan=plan_section,
+            reason=reason,
+            solver={"name": "closed-form" if "Hedged" in type(self.policy).__name__ else "rule"},
             action={
                 "launched": actions.get("launched", []),
                 "drained": actions.get("drained", []),
             },
         ).to_dict()
-
+        record["policy"] = policy_identity(self.policy)
+        record["configDigest"] = config_digest(self.config)
+        record["override"] = {
+            "forceOnDemand": self.override.force_on_demand,
+            "reason": self.override.reason,
+        }
+        if degraded:
+            record["inputs"]["degraded"] = degraded
+        if self.exporter is not None:
+            self.exporter.observe(record)
+            getter = getattr(self.actuator, "pending_reclaims", None)
+            names = {name for name, _, _ in getter(now_seconds)} if getter else set()
+            for name in sorted(names - self._seen_reclaims):
+                pool = next((p.value for p in Pool if name.startswith(p.value)), "unknown")
+                self.exporter.observe_reclaim(pool)
+            self._seen_reclaims = names
         with self.log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record) + "\n")
             handle.flush()
         return record
 
 
-def build_policy(name: str):
-    if name.lower() in {"p3", "hedge", "hedged"}:
-        return HedgedPolicy()
-    return build_baseline(name)
+def build_policy(name: str, config: Config | None = None):
+    key = name.lower()
+    if key in {"p3", "hedge", "hedged"}:
+        return build_hedged()
+    if key in {"p3plus", "p3+"}:
+        return build_hedged_plus()
+    if key in {"p3plus2", "p3+v2"}:
+        return build_hedged_plus_v2()
+    return build_baseline(key, config)
 
 
 def build_runtime(config_path: Path, policy_name: str, actuator, source, log_path: Path):

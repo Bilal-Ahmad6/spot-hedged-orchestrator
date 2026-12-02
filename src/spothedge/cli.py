@@ -17,7 +17,9 @@ from pathlib import Path
 from spothedge import __version__
 from spothedge.config import load_config
 
-CORE_DEPENDENCIES = ("simpy", "pulp", "numpy", "pandas", "yaml", "jsonschema", "matplotlib")
+# SimPy was removed when ADR-0001 was revised to a time-stepped engine; listing it
+# here made `doctor` (and the CI step that runs it) fail on a clean install.
+CORE_DEPENDENCIES = ("pulp", "numpy", "pandas", "yaml", "jsonschema", "matplotlib")
 OPTIONAL_DEPENDENCIES = ("kubernetes", "kopf")
 
 
@@ -122,6 +124,22 @@ def cmd_trace(args: argparse.Namespace) -> int:
 def cmd_sim(args: argparse.Namespace) -> int:
     from spothedge.simulate.runner import run_comparison, run_from_config
 
+    if args.action == "matrix":
+        from spothedge.simulate.matrix import run_matrix
+
+        out = (
+            Path(args.out) if args.out != "experiments/runs/smoke" else Path("experiments/runs/m5")
+        )
+        return run_matrix(
+            Path(args.matrix),
+            out_dir=out,
+            workers=args.workers,
+            slices=set(args.slices.split(",")) if args.slices else None,
+            limit=args.limit,
+            days=args.days,
+            dry_run=args.dry_run,
+        )
+
     if args.action == "compare":
         payload = run_comparison(
             Path(args.config),
@@ -160,13 +178,46 @@ def cmd_sim(args: argparse.Namespace) -> int:
 def cmd_verify(args: argparse.Namespace) -> int:
     from spothedge.verify import verify
 
-    return verify(Path(args.runs), Path(args.expected))
+    return verify(
+        config_path=Path(args.config),
+        expected_path=Path(args.expected),
+        out_dir=Path(args.out),
+        update=args.update,
+        full=args.full,
+    )
 
 
 def cmd_report(args: argparse.Namespace) -> int:
+    if args.action == "optimised":
+        from spothedge.report_optimised import build_optimised_report
+
+        runs = Path(
+            args.runs if args.runs != "experiments/runs/m5" else "experiments/runs/optimised"
+        )
+        out = Path(args.out if args.out != "report" else "report/optimised")
+        return build_optimised_report(runs, out)
     from spothedge.report import build_report
 
     return build_report(Path(args.runs), Path(args.out))
+
+
+def cmd_replay(args: argparse.Namespace) -> int:
+    """H5/A5: replay every record of a decision log and compare the plans."""
+
+    from spothedge.config import load_config
+    from spothedge.controller.replay import read_log, replay_log
+
+    records = read_log(Path(args.log))
+    if args.limit:
+        records = records[: args.limit]
+    report = replay_log(records, load_config(args.config))
+    print(
+        f"replayed {report['records']} records: {report['identical']} identical, "
+        f"{len(report['mismatches'])} mismatches"
+    )
+    for item in report["mismatches"][:10]:
+        print(f"  tick {item['tick']}: recorded {item['recorded']} replayed {item['replayed']}")
+    return 0 if not report["mismatches"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -201,7 +252,7 @@ def build_parser() -> argparse.ArgumentParser:
     trace.set_defaults(func=cmd_trace)
 
     sim = sub.add_parser("sim", help="discrete-event simulator")
-    sim.add_argument("action", choices=["run", "compare"])
+    sim.add_argument("action", choices=["run", "compare", "matrix"])
     sim.add_argument("--config", default="configs/base.yaml")
     sim.add_argument("--out", default="experiments/runs/smoke")
     sim.add_argument("--policy", default="p0", help="p0 | p1 | p2 | p3")
@@ -223,15 +274,42 @@ def build_parser() -> argparse.ArgumentParser:
     sim.add_argument(
         "--record-every", type=int, default=0, help="write one decision record every N ticks"
     )
+    sim.add_argument("--matrix", default="experiments/configs/primary.yaml", help="run-matrix spec")
+    sim.add_argument("--workers", type=int, default=None, help="parallel processes (matrix)")
+    sim.add_argument("--slices", default=None, help="comma-separated slice names (matrix)")
+    sim.add_argument("--limit", type=int, default=None, help="run at most N cells (matrix)")
+    sim.add_argument("--dry-run", action="store_true", help="count cells only (matrix)")
     sim.set_defaults(func=cmd_sim)
 
-    verify = sub.add_parser("verify", help="re-run fixed cells and diff results")
-    verify.add_argument("--runs", default="experiments/runs")
-    verify.add_argument("--expected", default="experiments/expected")
+    verify = sub.add_parser(
+        "verify", help="trace, fairness, determinism and regression checks (A1)"
+    )
+    verify.add_argument("--config", default="configs/base.yaml")
+    verify.add_argument("--expected", default="experiments/expected/verify_cells.json")
+    verify.add_argument("--out", default="experiments/runs/verify")
+    verify.add_argument(
+        "--update", action="store_true", help="rewrite the expected values from this run"
+    )
+    verify.add_argument(
+        "--full", action="store_true", help="also re-run the recorded 30-day baselines"
+    )
     verify.set_defaults(func=cmd_verify)
 
-    report = sub.add_parser("report", help="build figures and report artifacts")
-    report.add_argument("--runs", default="experiments/runs")
+    replay = sub.add_parser("replay", help="replay a decision log and check every plan (A5)")
+    replay.add_argument("--log", default="experiments/runs/controller/decisions.jsonl")
+    replay.add_argument("--config", default="configs/base.yaml")
+    replay.add_argument("--limit", type=int, default=0)
+    replay.set_defaults(func=cmd_replay)
+
+    report = sub.add_parser("report", help="build tables, verdicts and figures (a)-(f)")
+    report.add_argument(
+        "action",
+        nargs="?",
+        default="build",
+        choices=["build", "optimised"],
+        help="build: pre-registered M5 report; optimised: exploratory P3+ study",
+    )
+    report.add_argument("--runs", default="experiments/runs/m5")
     report.add_argument("--out", default="report")
     report.set_defaults(func=cmd_report)
 

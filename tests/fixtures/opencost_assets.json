@@ -1,0 +1,43 @@
+{
+  "code": 200,
+  "data": [
+    {
+      "cluster-one/Node/dataplane-worker": {
+        "type": "Node",
+        "properties": {"category": "Compute", "cluster": "cluster-one", "name": "dataplane-worker"},
+        "labels": {"spothedge.io/pool": "on-demand"},
+        "minutes": 1440,
+        "cpuCores": 8,
+        "cpuCost": 7.68,
+        "ramCost": 0.0,
+        "preemptible": 0,
+        "totalCost": 7.68
+      },
+      "cluster-one/Node/dataplane-worker2": {
+        "type": "Node",
+        "properties": {"category": "Compute", "cluster": "cluster-one", "name": "dataplane-worker2"},
+        "labels": {"label_spothedge_io_pool": "spot-a"},
+        "minutes": 1440,
+        "cpuCores": 8,
+        "cpuCost": 2.688,
+        "preemptible": 1,
+        "totalCost": 2.688
+      },
+      "cluster-one/Node/dataplane-worker3": {
+        "type": "Node",
+        "properties": {"category": "Compute", "cluster": "cluster-one", "name": "dataplane-worker3"},
+        "labels": {},
+        "minutes": 1440,
+        "cpuCores": 8,
+        "cpuCost": 2.5,
+        "ramCost": 0.188,
+        "preemptible": 1
+      },
+      "cluster-one/Disk/pvc-123": {
+        "type": "Disk",
+        "properties": {"category": "Storage", "name": "pvc-123"},
+        "totalCost": 0.5
+      }
+    }
+  ]
+}

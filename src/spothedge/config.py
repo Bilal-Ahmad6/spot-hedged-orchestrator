@@ -6,6 +6,7 @@ that a result can never come from parameters that are not written down.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -93,7 +94,26 @@ class PolicyConfig:
 class PriceConfig:
     on_demand_usd_per_vcpu_hour: float = 0.04
     spot_discount: float = 0.65
+    # Volatile-price sensitivity slice (docs/03 section 4): the *billed* spot price
+    # follows a sinusoid of +/- amplitude around the static price. Policies still
+    # see the static price, so this measures how fragile a price-taker is.
     volatile: bool = False
+    volatile_amplitude: float = 0.20
+    volatile_period_hours: float = 6.0
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.volatile_amplitude < 1:
+            raise ValueError("volatile amplitude must be in [0, 1)")
+        if self.volatile_period_hours <= 0:
+            raise ValueError("volatile period must be positive")
+
+    def spot_multiplier(self, t_seconds: float) -> float:
+        """Billed-price multiplier for spot capacity at time ``t``."""
+
+        if not self.volatile:
+            return 1.0
+        phase = 2.0 * math.pi * t_seconds / (self.volatile_period_hours * 3600.0)
+        return 1.0 + self.volatile_amplitude * math.sin(phase)
 
     def table(self) -> PriceTable:
         return PriceTable(
@@ -178,9 +198,7 @@ def _build(cls: type, values: dict[str, Any], section: str):
 
     normalized = {_snake(key): value for key, value in values.items()}
     if len(normalized) != len(values):
-        raise ValueError(
-            f"duplicate keys in {section!r} after normalisation: {sorted(values)}"
-        )
+        raise ValueError(f"duplicate keys in {section!r} after normalisation: {sorted(values)}")
     allowed = {f for f in cls.__dataclass_fields__}
     unknown = set(normalized) - allowed
     if unknown:
@@ -192,15 +210,18 @@ def parse_config(data: dict[str, Any]) -> Config:
     if not isinstance(data, dict):
         raise ValueError("config root must be a mapping")
 
-    instances = tuple(
-        InstanceType(
-            name=item["name"],
-            vcpu=int(item["vcpu"]),
-            system_overhead_vcpu=float(item.get("system_overhead_vcpu", 0.3)),
-            memory_gib=float(item.get("memory_gib", 0.0)),
+    instances = (
+        tuple(
+            InstanceType(
+                name=item["name"],
+                vcpu=int(item["vcpu"]),
+                system_overhead_vcpu=float(item.get("system_overhead_vcpu", 0.3)),
+                memory_gib=float(item.get("memory_gib", 0.0)),
+            )
+            for item in data.get("instances", [])
         )
-        for item in data.get("instances", [])
-    ) or DEFAULT_INSTANCES
+        or DEFAULT_INSTANCES
+    )
 
     names = [i.name for i in instances]
     if len(names) != len(set(names)):

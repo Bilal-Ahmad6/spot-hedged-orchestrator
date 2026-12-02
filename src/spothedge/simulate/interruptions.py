@@ -72,7 +72,11 @@ class InterruptionModel:
                     )
             return events
 
-        if self.config.peak_only and demand_vcpu < self.config.peak_threshold_vcpu:
+        # I3 is I2 restricted to the peak window. ``model="peak"`` must imply the
+        # restriction on its own; previously it only applied when ``peak_only`` was
+        # also set, which nothing did, so I3 silently replayed I2.
+        peak_restricted = self.config.peak_only or self.config.model == "peak"
+        if peak_restricted and demand_vcpu < self.config.peak_threshold_vcpu:
             return []
 
         probability = 1.0 - math.exp(-self.config.correlated_prob_per_hour * dt / 3600.0)
@@ -88,8 +92,6 @@ class InterruptionModel:
         for node in shuffled:
             if lost >= target:
                 break
-            events.append(
-                Interruption(node=node.node_id, pool=node.pool, notice_seconds=notice)
-            )
+            events.append(Interruption(node=node.node_id, pool=node.pool, notice_seconds=notice))
             lost += node.allocatable_vcpu
         return events

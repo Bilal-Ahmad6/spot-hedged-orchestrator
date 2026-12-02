@@ -38,9 +38,7 @@ def monthly(cost_usd: float, hours: float) -> float:
 def test_p0_continuous_cost_matches_proposal():
     """160 vCPU on-demand for a month = $4,672 exactly."""
 
-    config = flat_config(
-        instances=[{"name": "flat160", "vcpu": 160, "system_overhead_vcpu": 0.0}]
-    )
+    config = flat_config(instances=[{"name": "flat160", "vcpu": 160, "system_overhead_vcpu": 0.0}])
     demand = np.full(1440, 150.0)  # 150 < 160 so the SLO is satisfiable
     result, _ = simulate(config, demand, policy_name="p0")
 

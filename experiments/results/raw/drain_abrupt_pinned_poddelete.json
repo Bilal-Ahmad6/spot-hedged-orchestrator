@@ -1,0 +1,122 @@
+{
+  "test": "abrupt pod kill with per-pod pinning (0 s notice)",
+  "victim": {
+    "name": "svc-spot-777b96d65d-ln5dm",
+    "ip": "10.244.2.4",
+    "node": "dataplane-worker2"
+  },
+  "load": {
+    "mode": "pinned",
+    "requests": 11713,
+    "failures": 10,
+    "rps": 194.23,
+    "p95_ms": 313.54,
+    "mean_ms": 201.24,
+    "workers": 40
+  },
+  "settings": {
+    "rps": 200.0,
+    "seconds": 60.0,
+    "kill_at": 25.0,
+    "workers": 40,
+    "cpu_ms": 2,
+    "sleep_ms": 150,
+    "tier": "spot",
+    "kubeconfig": null,
+    "out": "experiments/results/raw/drain_abrupt_pinned.json"
+  },
+  "per_target": {
+    "10.244.3.3": {
+      "requests": 3530,
+      "failures": 0
+    },
+    "10.244.1.3": {
+      "requests": 3282,
+      "failures": 0
+    },
+    "10.244.2.4": {
+      "requests": 1484,
+      "failures": 10
+    },
+    "10.244.3.4": {
+      "requests": 3417,
+      "failures": 0
+    }
+  },
+  "clock_offset_s": 1.0105054378509521,
+  "analysis": {
+    "victim_targets": [
+      "10.244.2.4"
+    ],
+    "kill_time": 1794677985.5434892,
+    "in_flight_lost": 1,
+    "stale_endpoint_errors": 9,
+    "other_failures": 0,
+    "predicted_in_flight_littles_law": 11.9456064,
+    "prediction_error": -0.9162872133473274
+  },
+  "failure_records": [
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.2239115,
+      "ended": 1794677985.5434892,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.5698473,
+      "ended": 1794677985.574005,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.575828,
+      "ended": 1794677985.577517,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.5550337,
+      "ended": 1794677985.618838,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.6237848,
+      "ended": 1794677985.63134,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.6073422,
+      "ended": 1794677985.650748,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.587021,
+      "ended": 1794677985.6519184,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.5791006,
+      "ended": 1794677985.6767123,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.7217937,
+      "ended": 1794677985.7227042,
+      "kind": "URLError"
+    },
+    {
+      "target": "10.244.2.4",
+      "started": 1794677985.7896044,
+      "ended": 1794677985.791676,
+      "kind": "URLError"
+    }
+  ],
+  "analysis_note": "re-analysed with the final classifier (spothedge.dataplane, error-type aware, death inferred from failures)",
+  "method": "pod-delete"
+}

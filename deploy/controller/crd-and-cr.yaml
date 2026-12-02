@@ -23,6 +23,23 @@ spec:
             spec:
               type: object
               x-kubernetes-preserve-unknown-fields: true
+              properties:
+                manualOverride:
+                  description: >-
+                    Operator escape hatch (Proposal Tables 2 and 3). While
+                    forceOnDemand is true the controller replaces the policy's
+                    plan by an all-on-demand plan of at least the same capacity,
+                    drains every spot node, and records reason
+                    MANUAL_OVERRIDE_FORCE_ON_DEMAND in each decision. See
+                    docs/runbook.md section 5.
+                  type: object
+                  properties:
+                    forceOnDemand:
+                      type: boolean
+                      default: false
+                    reason:
+                      type: string
+                      maxLength: 256
             status:
               type: object
               x-kubernetes-preserve-unknown-fields: true
@@ -36,6 +53,9 @@ spec:
     deploymentOd: svc-od
     deploymentSpot: svc-spot
     service: checkout-api
+  manualOverride:
+    forceOnDemand: false   # kubectl patch ... to fail over to on-demand
+    reason: ""
   slo:
     p95LatencyMs: 150
     minAvailability: 0.999

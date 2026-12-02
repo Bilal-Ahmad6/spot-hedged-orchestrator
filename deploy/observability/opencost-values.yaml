@@ -1,0 +1,44 @@
+# Helm values for OpenCost in the kind cluster (Proposal Table 2).
+#
+#   helm repo add opencost https://opencost.github.io/opencost-helm-chart
+#   helm install opencost opencost/opencost --version 1.42.3 \
+#     --namespace opencost --create-namespace -f deploy/observability/opencost-values.yaml
+#
+# kind nodes have no cloud billing API, so OpenCost runs with custom pricing
+# set to the model prices of configs/base.yaml: $0.04 per on-demand vCPU-hour
+# and a 65 % spot discount. Nodes labelled spothedge.io/pool=spot-* are priced
+# as spot through the spot label below. With identical prices, the OpenCost
+# cross-check (scripts/opencost_crosscheck.py, 5 % tolerance) compares
+# *metering*, not price lists.
+opencost:
+  exporter:
+    defaultClusterId: kind-dataplane
+    extraEnv:
+      CONFIG_PATH: /tmp/custom-config
+  prometheus:
+    internal:
+      enabled: true
+      namespaceName: monitoring
+      serviceName: prometheus
+      port: 9090
+  customPricing:
+    enabled: true
+    provider: custom
+    costModel:
+      description: spothedge model prices (configs/base.yaml)
+      CPU: "0.04"          # USD per vCPU-hour, on-demand
+      spotCPU: "0.014"     # 0.04 x (1 - 0.65)
+      RAM: "0.0"           # the model prices vCPU only
+      spotRAM: "0.0"
+      GPU: "0.0"
+      storage: "0.0"
+      zoneNetworkEgress: "0.0"
+      regionNetworkEgress: "0.0"
+      internetNetworkEgress: "0.0"
+      spotLabel: spothedge.io/capacity-type
+      spotLabelValue: spot
+  ui:
+    enabled: true
+  metrics:
+    serviceMonitor:
+      enabled: false       # plain Prometheus scrapes opencost:9003 (prometheus.yaml)

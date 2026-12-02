@@ -38,18 +38,12 @@ def solve_milp(
     problem = pulp.LpProblem("hedged_allocation", pulp.LpMinimize)
     keys = [(pool, name) for pool in ALL_POOLS for name in ctx.catalogue]
     x = {
-        key: pulp.LpVariable(
-            f"x_{key[0].value}_{key[1]}", lowBound=0, cat=pulp.LpInteger
-        )
+        key: pulp.LpVariable(f"x_{key[0].value}_{key[1]}", lowBound=0, cat=pulp.LpInteger)
         for key in keys
     }
 
-    capacities = {
-        key: ctx.catalogue[key[1]].allocatable_vcpu for key in keys
-    }
-    prices = {
-        key: ctx.prices.usd_per_hour(key[0], ctx.catalogue[key[1]]) for key in keys
-    }
+    capacities = {key: ctx.catalogue[key[1]].allocatable_vcpu for key in keys}
+    prices = {key: ctx.prices.usd_per_hour(key[0], ctx.catalogue[key[1]]) for key in keys}
 
     problem += pulp.lpSum(prices[key] * x[key] for key in keys)
 

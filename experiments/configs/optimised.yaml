@@ -1,0 +1,135 @@
+# Optimisation study: P3+ (the post-hoc optimised hedge) against the
+# pre-registered P3 and the P1 baseline. docs/07-optimisations.md explains every
+# mechanism and reads these results.
+#
+# This matrix is EXPLORATORY. It was designed after the M5 results were known,
+# so it cannot change any pre-registered verdict (H1-H4 are judged on
+# experiments/configs/primary.yaml only). What it can show is whether the
+# misses of H1 and A3 are a property of the hedge idea or of P3's tuning.
+#
+# Seeds 1..n are shared with the primary matrix, so P1 and P3 cells here are
+# bit-identical to their primary counterparts; they are rerun so that every
+# paired comparison is self-contained in one results file.
+
+name: optimised
+baseConfig: configs/base.yaml
+
+referenceWorkload:
+  demandCsv: experiments/traces/demand_30d.csv
+  sha256: 7eb8f5f2ff455bcbe840af462fe170741bbef3551c893c48a2a4a89f94425148
+  days: 30
+  minVcpu: 40
+  meanVcpu: 70
+  peakVcpu: 160
+
+defaults:
+  discount: 0.65
+  headroomH: 0.15
+  policyQ: 0.1667
+  q: 0.1667
+  noticeSeconds: 120
+  abruptFraction: 0.0
+  leadTimeSeconds: 90
+  drainHeadroomVcpu: 8
+  volatile: false
+
+interruptionModels:
+  none:
+    model: none
+  independent:
+    model: independent
+    hazardPerNodeHour: 0.04
+  correlated:
+    model: correlated
+    correlatedProbPerHour: 0.02
+  peak:
+    model: peak
+    correlatedProbPerHour: 0.02
+    peakThresholdVcpu: 127.5
+
+# Day-block bootstraps of the reference trace (docs/07 section 6): same daily
+# shapes and envelope, different day-to-day sequence.
+traces:
+  azure: {demandCsv: experiments/traces/demand_30d.csv}
+  boot1: {bootstrapSeed: 1}
+  boot2: {bootstrapSeed: 2}
+  boot3: {bootstrapSeed: 3}
+  boot4: {bootstrapSeed: 4}
+
+# P3+ with one mechanism removed at a time (applied on top of P3_PLUS_OPTIONS).
+variants:
+  plus-full: {}
+  plus-no-window:
+    policyOptions: {lookahead: point}
+  plus-no-ramp:
+    policyOptions: {ramp_buffer: false}
+  plus-no-dynamic-drain:
+    policyOptions: {dynamic_drain_headroom: false}
+  plus-no-stress-floor:
+    policyOptions: {stress_q: null}
+  plus-no-mixed-shapes:
+    policyOptions: {mixed_shapes: false, make_before_break: false}
+  plus-no-make-before-break:
+    policyOptions: {make_before_break: false}
+
+slices:
+  # The headline comparison: the H1 and A3 questions asked of P3+.
+  # 3 policies x 3 models x 5 discounts x 10 seeds = 450
+  compare:
+    policies: [p1, p3, p3plus]
+    seeds: 10
+    grid:
+      interruption: [independent, correlated, peak]
+      discount: [0.40, 0.50, 0.65, 0.75, 0.80]
+
+  # Incremental cost per interruption (Proposal Table 7): each run is paired
+  # with the same policy and seed under no interruptions at all.
+  # 2 policies x 3 models x 10 seeds = 60
+  reclaim-cost:
+    policies: [p3, p3plus]
+    seeds: 10
+    grid:
+      interruption: [none, independent, correlated]
+
+  # Does the cheaper floor survive losses beyond the assumed q?
+  # 2 policies x 4 q x 3 notice x 5 seeds = 120
+  sensitivity:
+    policies: [p3, p3plus]
+    seeds: 5
+    fixed: {interruption: correlated}
+    grid:
+      q: [0.1667, 0.3333, 0.5, 1.0]
+      noticeSeconds: [0, 30, 120]
+
+  # Demand-trace uncertainty: 3 policies x 5 traces x 5 seeds = 75
+  traces:
+    policies: [p1, p3, p3plus]
+    seeds: 5
+    fixed: {interruption: correlated}
+    grid:
+      trace: [azure, boot1, boot2, boot3, boot4]
+
+  # Price-aware vs price-taker under a +/- 20 % spot price sinusoid.
+  # 2 policies x 3 discounts x 10 seeds = 60
+  volatile:
+    policies: [p3, p3plus]
+    seeds: 10
+    fixed: {interruption: independent, volatile: true}
+    grid:
+      discount: [0.50, 0.65, 0.80]
+
+  # Which P3+ mechanism buys what? 7 variants x 5 seeds = 35
+  ablation:
+    policies: [p3plus]
+    seeds: 5
+    fixed: {interruption: correlated}
+    grid:
+      variant: [plus-full, plus-no-window, plus-no-ramp, plus-no-dynamic-drain,
+                plus-no-stress-floor, plus-no-mixed-shapes, plus-no-make-before-break]
+
+exemplar:
+  policy: p3plus
+  interruption: correlated
+  discount: 0.65
+  q: 0.3333
+  seed: 3

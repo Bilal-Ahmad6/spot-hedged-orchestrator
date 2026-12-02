@@ -20,7 +20,6 @@ import sys
 import time
 from pathlib import Path
 
-
 KUBECONFIG: str | None = None
 
 
@@ -79,8 +78,14 @@ def main() -> int:
     started = time.time()
     if args.abrupt:
         pods = kubectl(
-            "get", "pods", "-l", "app=checkout", "--field-selector", f"spec.nodeName={node}",
-            "-o", "name",
+            "get",
+            "pods",
+            "-l",
+            "app=checkout",
+            "--field-selector",
+            f"spec.nodeName={node}",
+            "-o",
+            "name",
         ).stdout.split()
         for pod in pods:
             kubectl("delete", pod, "--grace-period=0", "--force")

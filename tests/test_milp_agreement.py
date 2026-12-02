@@ -35,9 +35,7 @@ def build(demand, q, discount, beta=0.65, share=0.85):
             "experiment": {"horizonDays": 1, "tickSeconds": 60},
         }
     )
-    forecast = Forecast(
-        points=(ForecastPoint(at_seconds=90, vcpu=demand, vcpu_p90=demand),)
-    )
+    forecast = Forecast(points=(ForecastPoint(at_seconds=90, vcpu=demand, vcpu_p90=demand),))
     ctx = DecisionContext(
         now_seconds=0,
         demand_vcpu=demand,

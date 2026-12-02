@@ -1,0 +1,106 @@
+{
+  "tier": "T3 data plane",
+  "hypothesis": "H4 / A4: in-flight loss is non-zero and predictable with 0 s notice; zero for a planned drain",
+  "cluster": "kind dataplane (1 control plane + on-demand, spot-a, spot-b workers), Kubernetes v1.37.0, kind v0.33.0, Docker Desktop 29.5.3 on a 4-core / 7.7 GB laptop",
+  "method": {
+    "load": "in-cluster generator on the on-demand node; 40 closed-loop workers, 200 rps target, 150 ms requests; each worker pinned to one pod IP from the headless Service (10 per pod)",
+    "kill": "docker kill of the kind node container hosting one spot pod: no SIGTERM, no drain - a spot VM reclaimed with 0 s notice",
+    "classification": "death time = earliest broken accepted connection on the victim (load-generator clock); in-flight = accepted connections open at that instant; URLError (never accepted) after the kill = stale/refused, reported but not loss"
+  },
+  "node_kill_runs": [
+    {
+      "file": "raw/drain_abrupt_node_kill_run1.json",
+      "victim_node": "dataplane-worker2",
+      "pinned_workers_on_victim": 10,
+      "requests": 11985,
+      "p95_ms": 162.41,
+      "in_flight_lost": 10,
+      "stale_or_refused": 0,
+      "littles_law_prediction": 7.84,
+      "kill_command_s": 1.216,
+      "death_after_command_s": 0.225
+    },
+    {
+      "file": "raw/drain_abrupt_node_kill_run2.json",
+      "victim_node": "dataplane-worker2",
+      "pinned_workers_on_victim": 10,
+      "requests": 11960,
+      "p95_ms": 207.02,
+      "in_flight_lost": 10,
+      "stale_or_refused": 0,
+      "littles_law_prediction": 8.65,
+      "kill_command_s": 1.48,
+      "death_after_command_s": 0.221
+    },
+    {
+      "file": "raw/drain_abrupt_node_kill_run3.json",
+      "victim_node": "dataplane-worker3",
+      "pinned_workers_on_victim": 10,
+      "requests": 11107,
+      "p95_ms": 225.15,
+      "in_flight_lost": 10,
+      "stale_or_refused": 0,
+      "littles_law_prediction": 8.94,
+      "kill_command_s": 2.1,
+      "death_after_command_s": 0.201
+    }
+  ],
+  "result": "3/3 runs lost exactly 10 in-flight requests = every request open on the reclaimed node. The count equals the 10 workers pinned to it (closed loop), so the loss is the full in-flight population. Little's law L = lambda_pod x W predicted 7.8-8.9 (under by 11-22 %), because the measured per-pod rate includes warm-up.",
+  "methodology_findings": [
+    "kubectl delete --grace-period=0 --force is NOT an abrupt kill: the container lived ~1.1 s and received SIGTERM, so uvicorn stopped accepting and finished its requests. Pinned result: 1 in-flight lost, 9 refused. This explains the inconclusive M4 abrupt test of 2026-11-13.",
+    "The kill command's own timing is not the death time: docker kill returned 1.2-4.0 s after it was issued while the node died well inside that window; the classifier therefore reads the death from the failures.",
+    "Host and pod clocks differed by 0.2-1.0 s; the offset is measured per run with its uncertainty (half the kubectl-exec round trip)."
+  ],
+  "pod_delete_control": {
+    "file": "raw/drain_abrupt_pinned_poddelete.json",
+    "in_flight_lost": 1,
+    "refused": 9
+  },
+  "limitations": [
+    "docker kill makes the kind node's connections reset promptly; a real reclaimed VM may leave peers waiting for a TCP timeout. The loss count is the same; detection time would be longer.",
+    "Closed-loop load caps in-flight requests at the number of pinned workers.",
+    "Laptop under memory pressure; latency figures from these runs are not calibration data."
+  ],
+  "graceful_drain_control_runs": [
+    {
+      "file": "raw/drain_pinned_graceful_run1.json",
+      "victim_node": "dataplane-worker2",
+      "drain_seconds": 14.465,
+      "requests": 8809,
+      "in_flight_lost": 0,
+      "refused_after_sigterm": 10,
+      "lost_requests_started_before_listener_close_ms": []
+    },
+    {
+      "file": "raw/drain_pinned_graceful_run2.json",
+      "victim_node": "dataplane-worker2",
+      "drain_seconds": 10.737,
+      "requests": 11954,
+      "in_flight_lost": 4,
+      "refused_after_sigterm": 6,
+      "lost_requests_started_before_listener_close_ms": [
+        56,
+        51,
+        99,
+        72
+      ]
+    },
+    {
+      "file": "raw/drain_pinned_graceful_run3.json",
+      "victim_node": "dataplane-worker3",
+      "drain_seconds": 14.064,
+      "requests": 11507,
+      "in_flight_lost": 1,
+      "refused_after_sigterm": 9,
+      "lost_requests_started_before_listener_close_ms": [
+        152
+      ]
+    }
+  ],
+  "graceful_result": "Same pinned load, kubectl drain (30 s grace, 5 s preStop, PDB): 0, 4 and 1 in-flight lost (mean 1.7 vs 10.0 with 0 s notice). Every lost request was accepted 50-150 ms before uvicorn closed its listener on SIGTERM and was reset at that instant (accept-queue race). Only clients still connecting after the pod left its endpoints can hit it: pinned clients ignore endpoint removal, Service-routed clients do not, which is why G4 (graceful drain through the Service) lost 0 of 3,000 requests.",
+  "verdict": {
+    "zero_notice": "PASS - loss is non-zero (10/10/10) and equals the open-request population; Little's law within 11-22 %.",
+    "planned_drain": "PASS for Service-routed clients (G4: 0/3,000). For clients that bypass the Service, a residual 0-4 requests are lost at the listener-close race; a fix would be for the app to keep accepting (with Connection: close) for a short window after SIGTERM."
+  },
+  "excluded_runs": "Two earlier drain attempts ran with both spot pods co-located on the drained node (and the API server timing out under host memory pressure); they are excluded and the harness now refuses co-located placement."
+}

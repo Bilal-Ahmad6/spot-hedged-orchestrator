@@ -108,17 +108,28 @@ class NodePool:
         return totals
 
     def capacity(self, t: float) -> float:
-        return sum(node.capacity_at(t) for node in self.nodes)
+        total = 0.0
+        for node in self.nodes:
+            total += node.capacity_at(t)
+        return total
 
     def counts(self, t: float) -> Counter[tuple[Pool, str]]:
-        counter: Counter[tuple[Pool, str]] = Counter()
+        tally: dict[tuple[Pool, str], int] = {}
         for node in self.nodes:
-            if not node.is_terminated(t):
-                counter[(node.pool, node.instance_type)] += 1
-        return counter
+            complete = node.drain_complete_at
+            if complete is not None and t >= complete:
+                continue
+            key = (node.pool, node.instance_type)
+            tally[key] = tally.get(key, 0) + 1
+        return Counter(tally)
 
     def ready_spot_nodes(self, t: float) -> list[SimNode]:
-        return [n for n in self.nodes if n.pool.is_spot and n.is_ready(t)]
+        on_demand = Pool.ON_DEMAND
+        return [
+            n
+            for n in self.nodes
+            if n.pool is not on_demand and t >= n.ready_at and n.drain_started_at is None
+        ]
 
     def ensure(
         self,
@@ -159,7 +170,7 @@ class NodePool:
                 ]
                 # Drain pending nodes first (no capacity to lose), then oldest ready.
                 candidates.sort(key=lambda n: (0 if n.ready_at > t else 1, n.launched_at))
-                for node in candidates[: -deficit]:
+                for node in candidates[:-deficit]:
                     self.drain(node, t, drain_seconds)
                     drained.append(node.node_id)
 

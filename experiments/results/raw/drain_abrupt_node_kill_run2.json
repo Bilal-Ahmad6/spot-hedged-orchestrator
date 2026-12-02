@@ -1,0 +1,131 @@
+{
+  "test": "abrupt pod kill with per-pod pinning (0 s notice)",
+  "victim": {
+    "name": "svc-spot-777b96d65d-5cgzs",
+    "ip": "10.244.2.2",
+    "node": "dataplane-worker2"
+  },
+  "load": {
+    "mode": "pinned",
+    "requests": 11960,
+    "failures": 10,
+    "rps": 198.71,
+    "p95_ms": 207.02,
+    "mean_ms": 167.86,
+    "workers": 40
+  },
+  "settings": {
+    "rps": 200.0,
+    "seconds": 60.0,
+    "kill_at": 25.0,
+    "workers": 40,
+    "cpu_ms": 2,
+    "sleep_ms": 150,
+    "tier": "spot",
+    "method": "node-kill",
+    "restore": true,
+    "kubeconfig": null,
+    "out": "experiments/results/raw/drain_abrupt_node_kill_run2.json"
+  },
+  "per_target": {
+    "10.244.3.4": {
+      "requests": 3499,
+      "failures": 0
+    },
+    "10.244.1.3": {
+      "requests": 3502,
+      "failures": 0
+    },
+    "10.244.3.3": {
+      "requests": 3670,
+      "failures": 0
+    },
+    "10.244.2.2": {
+      "requests": 1289,
+      "failures": 10
+    }
+  },
+  "method": "node-kill",
+  "victim_ips": [
+    "10.244.2.2"
+  ],
+  "kill_command_s": 1.48,
+  "death_after_command_s": 0.221,
+  "clock_offset_s": 0.3264198303222656,
+  "clock_uncertainty_s": 0.40014517307281494,
+  "issued_pod_clock": 1794678890.9761634,
+  "analysis": {
+    "victim_targets": [
+      "10.244.2.2"
+    ],
+    "kill_time": 1794678891.1970518,
+    "in_flight_lost": 10,
+    "stale_endpoint_errors": 0,
+    "other_failures": 0,
+    "predicted_in_flight_littles_law": 8.6548616,
+    "prediction_error": 0.15541997806180977
+  },
+  "failure_records": [
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.0760043,
+      "ended": 1794678891.1970518,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678890.9885,
+      "ended": 1794678891.2044613,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.0974953,
+      "ended": 1794678891.2061987,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678890.9981625,
+      "ended": 1794678891.2075546,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.1158085,
+      "ended": 1794678891.2085817,
+      "kind": "ConnectionResetError"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.040439,
+      "ended": 1794678891.2089422,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.0354316,
+      "ended": 1794678891.2101264,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.0033298,
+      "ended": 1794678891.2120733,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678891.0255947,
+      "ended": 1794678891.2316124,
+      "kind": "RemoteDisconnected"
+    },
+    {
+      "target": "10.244.2.2",
+      "started": 1794678890.9847746,
+      "ended": 1794678891.2325358,
+      "kind": "RemoteDisconnected"
+    }
+  ],
+  "analysis_note": "re-analysed with the final classifier (spothedge.dataplane, error-type aware, death inferred from failures)"
+}

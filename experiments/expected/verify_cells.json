@@ -1,0 +1,145 @@
+{
+  "generated_at_commit": "906594a",
+  "config": "configs\\base.yaml",
+  "demand_sha256": "7eb8f5f2ff455bcbe840af462fe170741bbef3551c893c48a2a4a89f94425148",
+  "tolerance": {
+    "relative": 1e-06
+  },
+  "cells": {
+    "p1-seed1-3d-correlated": {
+      "cell": {
+        "policy": "p1",
+        "seed": 1,
+        "days": 3,
+        "discount": 0.65,
+        "model": "correlated",
+        "q": 0.16666666666666666,
+        "correlated_prob_per_hour": 0.25,
+        "notice_seconds": 120
+      },
+      "metrics": {
+        "cost_usd": 316.51200000030263,
+        "availability": 0.9984263253645638,
+        "violation_seconds": 6840.0,
+        "lost_in_flight": 0.0,
+        "node_launches": 293,
+        "node_drains": 273,
+        "interruption_count": 0,
+        "p95_p95_ms": 54.80207819847111,
+        "mean_capacity_vcpu": 105.08004629629627
+      },
+      "inputs": {
+        "demand_sha256": "7eb8f5f2ff455bcbe840af462fe170741bbef3551c893c48a2a4a89f94425148",
+        "seed": 1,
+        "price": {
+          "on_demand_usd_per_vcpu_hour": 0.04,
+          "spot_discount": 0.65,
+          "volatile": false,
+          "volatile_amplitude": 0.2,
+          "volatile_period_hours": 6.0
+        },
+        "headroom_h": 0.15,
+        "interruptions": {
+          "model": "correlated",
+          "hazard_per_node_hour": 0.04,
+          "correlated_prob_per_hour": 0.25,
+          "correlated_q": 0.16666666666666666,
+          "peak_only": false,
+          "peak_threshold_vcpu": 130.0,
+          "abrupt_fraction": 0.0,
+          "notice_seconds": 120
+        }
+      }
+    },
+    "p2-seed1-3d-correlated": {
+      "cell": {
+        "policy": "p2",
+        "seed": 1,
+        "days": 3,
+        "discount": 0.65,
+        "model": "correlated",
+        "q": 0.16666666666666666,
+        "correlated_prob_per_hour": 0.25,
+        "notice_seconds": 120
+      },
+      "metrics": {
+        "cost_usd": 180.86444444465323,
+        "availability": 0.9993720394589373,
+        "violation_seconds": 1380.0,
+        "lost_in_flight": 0.0,
+        "node_launches": 517,
+        "node_drains": 468,
+        "interruption_count": 29,
+        "p95_p95_ms": 46.047204181468246,
+        "mean_capacity_vcpu": 109.77134259259259
+      },
+      "inputs": {
+        "demand_sha256": "7eb8f5f2ff455bcbe840af462fe170741bbef3551c893c48a2a4a89f94425148",
+        "seed": 1,
+        "price": {
+          "on_demand_usd_per_vcpu_hour": 0.04,
+          "spot_discount": 0.65,
+          "volatile": false,
+          "volatile_amplitude": 0.2,
+          "volatile_period_hours": 6.0
+        },
+        "headroom_h": 0.15,
+        "interruptions": {
+          "model": "correlated",
+          "hazard_per_node_hour": 0.04,
+          "correlated_prob_per_hour": 0.25,
+          "correlated_q": 0.16666666666666666,
+          "peak_only": false,
+          "peak_threshold_vcpu": 130.0,
+          "abrupt_fraction": 0.0,
+          "notice_seconds": 120
+        }
+      }
+    },
+    "p3-seed1-3d-correlated": {
+      "cell": {
+        "policy": "p3",
+        "seed": 1,
+        "days": 3,
+        "discount": 0.65,
+        "model": "correlated",
+        "q": 0.16666666666666666,
+        "correlated_prob_per_hour": 0.25,
+        "notice_seconds": 120
+      },
+      "metrics": {
+        "cost_usd": 219.6464000003759,
+        "availability": 0.9999496532952218,
+        "violation_seconds": 240.0,
+        "lost_in_flight": 0.0,
+        "node_launches": 1115,
+        "node_drains": 978,
+        "interruption_count": 83,
+        "p95_p95_ms": 46.000001275952236,
+        "mean_capacity_vcpu": 141.23208333333335
+      },
+      "inputs": {
+        "demand_sha256": "7eb8f5f2ff455bcbe840af462fe170741bbef3551c893c48a2a4a89f94425148",
+        "seed": 1,
+        "price": {
+          "on_demand_usd_per_vcpu_hour": 0.04,
+          "spot_discount": 0.65,
+          "volatile": false,
+          "volatile_amplitude": 0.2,
+          "volatile_period_hours": 6.0
+        },
+        "headroom_h": 0.15,
+        "interruptions": {
+          "model": "correlated",
+          "hazard_per_node_hour": 0.04,
+          "correlated_prob_per_hour": 0.25,
+          "correlated_q": 0.16666666666666666,
+          "peak_only": false,
+          "peak_threshold_vcpu": 130.0,
+          "abrupt_fraction": 0.0,
+          "notice_seconds": 120
+        }
+      }
+    }
+  }
+}

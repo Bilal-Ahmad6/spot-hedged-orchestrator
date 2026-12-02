@@ -1,4 +1,3 @@
-
 from spothedge.config import parse_config
 from spothedge.model.types import Forecast, ForecastPoint, Pool
 from spothedge.policy.base import DecisionContext

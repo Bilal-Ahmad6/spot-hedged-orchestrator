@@ -145,9 +145,7 @@ def build_trace(
     # minute's invocation count. Smoothing removes sampling noise while leaving
     # the diurnal and weekly structure intact.
     if smooth_minutes > 1:
-        invocations = invocations.rolling(
-            window=smooth_minutes, min_periods=1, center=True
-        ).mean()
+        invocations = invocations.rolling(window=smooth_minutes, min_periods=1, center=True).mean()
 
     tiled = _tile_to_days(invocations, days)
     percentiles = pd.Series(tiled).rank(pct=True, method="average").to_numpy(dtype=float)
@@ -206,3 +204,35 @@ def build_trace(
     meta_path = out.with_suffix(".meta.json")
     meta_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
+
+
+def day_block_bootstrap(values: np.ndarray, seed: int, weekend_days=(5, 6)) -> np.ndarray:
+    """A new trace of the same length built from whole days of ``values``.
+
+    Day ``d`` of the result is a uniformly drawn source day of the same kind
+    (weekday or weekend, by position ``d mod 7``), so the daily shape, the weekly
+    rhythm and the min/peak envelope are kept while the day-to-day sequence,
+    which is exactly what a seasonal-naive forecaster depends on, changes. This
+    is the multi-trace axis of the optimisation study (docs/07 section 6):
+    confidence intervals then cover demand variability as well as interruption
+    randomness. Deterministic in ``seed``; ``seed = 0`` returns ``values``.
+    """
+
+    values = np.asarray(values, dtype=float)
+    if seed == 0:
+        return values.copy()
+    days = len(values) // MINUTES_PER_DAY
+    if days < 7:
+        raise ValueError("day-block bootstrap needs at least one week of data")
+    rng = np.random.default_rng(seed)
+    kinds = {
+        kind: [d for d in range(days) if ((d % 7) in weekend_days) == kind]
+        for kind in (False, True)
+    }
+    blocks = []
+    for day in range(days):
+        pool = kinds[(day % 7) in weekend_days]
+        source = int(rng.choice(pool))
+        blocks.append(values[source * MINUTES_PER_DAY : (source + 1) * MINUTES_PER_DAY])
+    tail = values[days * MINUTES_PER_DAY :]
+    return np.concatenate([*blocks, tail])
