@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spot-Hedged Elastic Orchestrator — Demo Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d8e0ea;
+      --text: #0f172a;
+      --muted: #475569;
+      --od: #f97316;       /* on-demand = orange */
+      --spot: #2563eb;     /* spot = blue */
+      --slo: #dc2626;      /* SLO limit = red */
+      --ok: #15803d;
+      --warn: #b45309;
+      --explore-bg: #faf5ff;
+      --explore-border: #9333ea;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 16px;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .pill.official { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+    .pill.exploratory { background: #f3e8ff; color: #6b21a8; border-color: #c084fc; }
+    .pill.missing { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .pill.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .pill.bad { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    .layout {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi .value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+    .kpi .sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .scrub-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scrub-wrap input[type="range"] { width: 100%; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: -1px;
+      margin-right: 5px;
+    }
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: crosshair;
+    }
+    .explainer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .explainer-grid { grid-template-columns: 1fr; }
+    }
+    .subbox {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .subbox h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    dl.kv {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      font-size: 0.9rem;
+    }
+    dl.kv dt { color: var(--muted); }
+    dl.kv dd { margin: 0; font-weight: 600; text-align: right; word-break: break-word; }
+
+    .exploratory-box {
+      background: var(--explore-bg);
+      border: 2px dashed var(--explore-border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .missing-banner {
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #78350f;
+      font-size: 0.92rem;
+    }
+    .missing-banner code {
+      background: rgba(217, 119, 6, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    .marker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+    }
+    .regime-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .regime-grid { grid-template-columns: 1fr; }
+    }
+    details.ref-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+    }
+    details.ref-box summary {
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.86em; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Spot-Hedged Elastic Orchestrator</h1>
+      <div class="muted" style="color:#94a3b8;">Read-only demo &amp; viva dashboard (percentages first)</div>
+    </div>
+    <div class="header-meta">
+      <span id="logSourcePill" class="pill">Log: loading...</span>
+      <span id="tickCountPill" class="pill">0 ticks</span>
+      <span id="actionsPill" class="pill">Actions: off</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="main-col">
+      <!-- VIEW 1: LIVE / REPLAY TICK VIEW -->
+      <section class="card" aria-label="Live and replay tick view">
+        <div class="card-header">
+          <h2 class="card-title">1. Live / Replay Tick View</h2>
+          <div class="legend">
+            <span><span class="swatch" style="background:var(--od);"></span>On-Demand (vCPU)</span>
+            <span><span class="swatch" style="background:var(--spot);"></span>Spot (vCPU)</span>
+            <span><span class="swatch" style="background:#0f172a;"></span>Demand (vCPU)</span>
+            <span><span class="swatch" style="background:var(--slo);"></span>SLO Capacity Target / Limit</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="playBtn" type="button">Play</button>
+          <div class="scrub-wrap">
+            <label for="tickScrub" class="muted">Tick</label>
+            <input id="tickScrub" type="range" min="0" max="0" value="0" />
+            <span id="tickLabel" class="mono">0 / 0</span>
+          </div>
+          <label class="muted">
+            Window
+            <select id="windowSelect">
+              <option value="120" selected>120 ticks</option>
+              <option value="360">360 ticks</option>
+              <option value="1440">1440 ticks</option>
+              <option value="0">All</option>
+            </select>
+          </label>
+          <label class="muted">
+            Speed
+            <select id="speedSelect">
+              <option value="600">1x</option>
+              <option value="200" selected>3x</option>
+              <option value="60">10x</option>
+            </select>
+          </label>
+          <label class="muted" style="display:inline-flex;align-items:center;gap:5px;">
+            <input id="autoRefreshChk" type="checkbox" checked />
+            Auto-refresh
+          </label>
+        </div>
+
+        <div id="ticksMissing" class="missing-banner" style="display:none;"></div>
+
+        <svg id="capChart" class="chart" viewBox="0 0 960 250" role="img" aria-label="Demand vs Capacity by Pool"></svg>
+        <div style="height:10px;"></div>
+        <svg id="slackChart" class="chart" viewBox="0 0 960 140" role="img" aria-label="Eq. (1) Survival Slack per Tick"></svg>
+      </section>
+
+      <!-- VIEW 2: DECISION EXPLAINER -->
+      <section class="card" aria-label="Decision explainer">
+        <div class="card-header">
+          <h2 class="card-title">2. Decision Explainer (Click Any Tick Above)</h2>
+          <span id="reasonBadge" class="pill">—</span>
+        </div>
+        <p id="reasonPlain" style="margin:0 0 12px;font-weight:500;">Select a tick to inspect inputs, Eq. (1) survival terms, plan, and reason.</p>
+        <div class="explainer-grid">
+          <div class="subbox">
+            <h3>Inputs</h3>
+            <dl id="expInputs" class="kv"></dl>
+          </div>
+          <div class="subbox">
+            <h3>Eq. (1) Survival Terms</h3>
+            <dl id="expEq1" class="kv"></dl>
+          </div>
+          <div class="subbox">
+            <h3>Plan &amp; Actions</h3>
+            <dl id="expPlan" class="kv"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: POLICY COMPARISON (OFFICIAL vs EXPLORATORY) -->
+      <div class="grid-2">
+        <section class="card" aria-label="Official P1 vs P3 comparison">
+          <div class="card-header">
+            <h2 class="card-title">3a. Policy Comparison: P1 vs P3</h2>
+            <span class="pill official">OFFICIAL (PRE-REGISTERED)</span>
+          </div>
+          <div id="officialBody"></div>
+        </section>
+
+        <section class="exploratory-box" aria-label="Exploratory P3+ v2 panel">
+          <div class="card-header">
+            <h2 class="card-title">3b. P3+ v2 Comparison</h2>
+            <span class="pill exploratory">EXPLORATORY — SEPARATE RESULT SET</span>
+          </div>
+          <div id="exploratoryBody"></div>
+        </section>
+      </div>
+
+      <!-- VIEW 4 & VIEW 5: DISCOUNT SLIDER + REGIME VIEW -->
+      <div class="grid-2">
+        <section class="card" aria-label="Spot discount sensitivity">
+          <div class="card-header">
+            <h2 class="card-title">4. Spot Discount Sensitivity (40%–80%)</h2>
+            <span class="pill">Precomputed only</span>
+          </div>
+          <div class="controls" style="margin-bottom:10px;">
+            <label for="discountSlider" class="muted">Discount</label>
+            <input id="discountSlider" type="range" min="40" max="80" step="1" value="65" style="flex:1;" />
+            <strong id="discountVal" style="font-size:1.2rem;min-width:52px;text-align:right;">65%</strong>
+          </div>
+          <div class="marker-row">
+            <span class="pill missing">52.1% all-in break-even</span>
+            <span class="pill official">68.4% discount needed for 30% compute saving</span>
+          </div>
+          <div id="sweepBody" style="margin-top:12px;"></div>
+        </section>
+
+        <section class="card" aria-label="Regime view">
+          <div class="card-header">
+            <h2 class="card-title">5. Demand Regime Breakdown</h2>
+            <span class="muted">Low 43.7% · Normal 14.3% · Peak 5.9%</span>
+          </div>
+          <div id="regimeBody"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- SIDEBAR: VIEW 6 (RECLAIM DEMO) + COLLAPSED REFERENCE SCENARIO -->
+    <aside class="side-col">
+      <section class="card" aria-label="Reclaim demo panel">
+        <div class="card-header">
+          <h2 class="card-title">6. Reclaim Demo</h2>
+          <span id="reclaimModePill" class="pill">Read-only</span>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          Runs <span class="mono">scripts/inject_reclaim.py --pool spot-a --notice 60</span> when enabled.
+        </p>
+        <button id="reclaimBtn" type="button" style="width:100%;" disabled
+                title="Disabled: start server with --allow-actions to run scripts/inject_reclaim.py">
+          Inject Spot-A Reclaim (60s)
+        </button>
+        <div id="reclaimResult" class="subbox" style="margin-top:12px;">
+          <h3>Before / After &amp; Loss</h3>
+          <dl class="kv">
+            <dt>Before capacity</dt><dd id="recBefore">—</dd>
+            <dt>After capacity</dt><dd id="recAfter">—</dd>
+            <dt>Requests lost</dt><dd id="recLost">—</dd>
+          </dl>
+          <div id="recNote" class="muted" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <details class="ref-box">
+        <summary>Reference scenario (USD)</summary>
+        <p class="muted" style="margin:8px 0;">
+          Dollar figures are isolated here; main panels headline percentages.
+        </p>
+        <dl id="refUsdList" class="kv"></dl>
+      </details>
+
+      <section class="card" aria-label="Cluster validation summary">
+        <div class="card-header">
+          <h2 class="card-title">Cluster Evidence</h2>
+        </div>
+        <dl id="clusterEvidenceList" class="kv"></dl>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const state = {
+      ticks: [],
+      total: 0,
+      selectedIndex: 0,
+      playing: false,
+      timer: null,
+      sweepData: null,
+      summaryData: null,
+    };
+
+    function el(id) { return document.getElementById(id); }
+
+    function setKV(container, entries) {
+      container.innerHTML = "";
+      for (const [k, v] of entries) {
+        const dt = document.createElement("dt");
+        dt.textContent = k;
+        const dd = document.createElement("dd");
+        dd.textContent = v;
+        container.appendChild(dt);
+        container.appendChild(dd);
+      }
+    }
+
+    function fmtPct(v, digits = 1) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return `${Number(v).toFixed(digits)}%`;
+    }
+
+    function fmtNum(v, digits = 1) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Number(v).toFixed(digits);
+    }
+
+    function fmtUsd(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return `$${Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    }
+
+    function visibleSlice() {
+      const n = state.ticks.length;
+      if (!n) return { start: 0, items: [] };
+      const win = Number(el("windowSelect").value || 0);
+      if (!win || n <= win) return { start: 0, items: state.ticks };
+      const half = Math.floor(win / 2);
+      let start = Math.max(0, state.selectedIndex - half);
+      if (start + win > n) start = Math.max(0, n - win);
+      return { start, items: state.ticks.slice(start, start + win) };
+    }
+
+    function renderCharts() {
+      const capSvg = el("capChart");
+      const slackSvg = el("slackChart");
+      capSvg.innerHTML = "";
+      slackSvg.innerHTML = "";
+
+      const { start, items } = visibleSlice();
+      if (!items.length) return;
+
+      const W = 960, H1 = 250, H2 = 140;
+      const pad = { l: 54, r: 16, t: 16, b: 26 };
+      const pw = W - pad.l - pad.r;
+      const ph1 = H1 - pad.t - pad.b;
+      const ph2 = H2 - pad.t - pad.b;
+
+      const maxCap = Math.max(
+        10,
+        ...items.map(t => Math.max(t.derived.totalCapacityVcpu, t.derived.sloLimitVcpu, t.derived.demandVcpu))
+      ) * 1.1;
+
+      const xFor = (i) => pad.l + (items.length === 1 ? pw / 2 : (i / (items.length - 1)) * pw);
+      const yCap = (v) => pad.t + ph1 - (v / maxCap) * ph1;
+
+      // Grid lines (cap chart)
+      for (let g = 0; g <= 4; g++) {
+        const val = (maxCap * g) / 4;
+        const y = yCap(val);
+        capSvg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: "#e2e8f0" }));
+        const lbl = svgEl("text", { x: pad.l - 6, y: y + 4, "text-anchor": "end", "font-size": 11, fill: "#64748b" });
+        lbl.textContent = val.toFixed(0);
+        capSvg.appendChild(lbl);
+      }
+
+      // Stacked polygons: On-Demand (orange) at bottom, Spot (blue) stacked above
+      const basePts = items.map((_, i) => `${xFor(i).toFixed(1)},${yCap(0).toFixed(1)}`);
+      const odTopPts = items.map((t, i) => `${xFor(i).toFixed(1)},${yCap(t.derived.onDemandVcpu).toFixed(1)}`);
+      const totTopPts = items.map((t, i) => `${xFor(i).toFixed(1)},${yCap(t.derived.totalCapacityVcpu).toFixed(1)}`);
+
+      capSvg.appendChild(svgEl("polygon", {
+        points: [...odTopPts, ...basePts.slice().reverse()].join(" "),
+        fill: "#f97316", "fill-opacity": "0.78"
+      }));
+      capSvg.appendChild(svgEl("polygon", {
+        points: [...totTopPts, ...odTopPts.slice().reverse()].join(" "),
+        fill: "#2563eb", "fill-opacity": "0.62"
+      }));
+
+      // SLO limit line (red) + Demand line (dark slate)
+      const sloPts = items.map((t, i) => `${xFor(i).toFixed(1)},${yCap(t.derived.sloLimitVcpu).toFixed(1)}`).join(" ");
+      const demPts = items.map((t, i) => `${xFor(i).toFixed(1)},${yCap(t.derived.demandVcpu).toFixed(1)}`).join(" ");
+      capSvg.appendChild(svgEl("polyline", { points: sloPts, fill: "none", stroke: "#dc2626", "stroke-width": 2, "stroke-dasharray": "5,3" }));
+      capSvg.appendChild(svgEl("polyline", { points: demPts, fill: "none", stroke: "#0f172a", "stroke-width": 2.2 }));
+
+      // Selected marker on cap chart
+      const selLocal = state.selectedIndex - start;
+      if (selLocal >= 0 && selLocal < items.length) {
+        const sx = xFor(selLocal);
+        capSvg.appendChild(svgEl("line", { x1: sx, y1: pad.t, x2: sx, y2: H1 - pad.b, stroke: "#0f172a", "stroke-width": 1.5, "stroke-dasharray": "3,3" }));
+      }
+
+      // Axis label
+      const yAxisTitle = svgEl("text", { x: 10, y: 14, "font-size": 11, fill: "#475569", "font-weight": 600 });
+      yAxisTitle.textContent = "vCPU";
+      capSvg.appendChild(yAxisTitle);
+
+      // Slack chart
+      const slacks = items.map(t => t.derived.survivalSlackVcpu);
+      const minS = Math.min(-5, ...slacks);
+      const maxS = Math.max(10, ...slacks);
+      const spanS = Math.max(1, maxS - minS);
+      const ySlack = (v) => pad.t + ph2 - ((v - minS) / spanS) * ph2;
+
+      const zeroY = ySlack(0);
+      slackSvg.appendChild(svgEl("line", { x1: pad.l, y1: zeroY, x2: W - pad.r, y2: zeroY, stroke: "#dc2626", "stroke-width": 1.5, "stroke-dasharray": "4,3" }));
+      const zeroLbl = svgEl("text", { x: pad.l - 6, y: zeroY + 4, "text-anchor": "end", "font-size": 11, fill: "#dc2626" });
+      zeroLbl.textContent = "0";
+      slackSvg.appendChild(zeroLbl);
+
+      const slackPts = items.map((t, i) => `${xFor(i).toFixed(1)},${ySlack(t.derived.survivalSlackVcpu).toFixed(1)}`).join(" ");
+      slackSvg.appendChild(svgEl("polyline", { points: slackPts, fill: "none", stroke: "#15803d", "stroke-width": 2 }));
+
+      items.forEach((t, i) => {
+        if (t.derived.survivalSlackVcpu < 0) {
+          slackSvg.appendChild(svgEl("circle", { cx: xFor(i), cy: ySlack(t.derived.survivalSlackVcpu), r: 3, fill: "#dc2626" }));
+        }
+      });
+
+      if (selLocal >= 0 && selLocal < items.length) {
+        const sx = xFor(selLocal);
+        slackSvg.appendChild(svgEl("line", { x1: sx, y1: pad.t, x2: sx, y2: H2 - pad.b, stroke: "#0f172a", "stroke-width": 1.5, "stroke-dasharray": "3,3" }));
+      }
+      const sTitle = svgEl("text", { x: pad.l, y: 12, "font-size": 11, fill: "#475569", "font-weight": 600 });
+      sTitle.textContent = "Eq. (1) Survival Slack (vCPU) — red dashed line = 0";
+      slackSvg.appendChild(sTitle);
+
+      // Click handlers to scrub
+      const onSvgClick = (svg) => (evt) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((evt.clientX - rect.left) / rect.width) * W;
+        const frac = Math.min(1, Math.max(0, (relX - pad.l) / pw));
+        const localIdx = Math.round(frac * (items.length - 1));
+        selectTick(start + localIdx);
+      };
+      capSvg.onclick = onSvgClick(capSvg);
+      slackSvg.onclick = onSvgClick(slackSvg);
+    }
+
+    function renderExplainer() {
+      const t = state.ticks[state.selectedIndex];
+      if (!t) return;
+      const d = t.derived;
+      const c = t.constraints || {};
+      const p = t.plan || {};
+      const a = t.action || {};
+
+      const badge = el("reasonBadge");
+      badge.textContent = t.reason;
+      badge.className = "pill " + (t.reason.includes("DEGRADED") || t.reason.includes("BELOW") ? "bad" : "ok");
+      el("reasonPlain").textContent = t.reasonExplanation;
+
+      setKV(el("expInputs"), [
+        ["Tick / ID", `#${t.tick} (${t.decisionId || "—"})`],
+        ["Demand", `${fmtNum(d.demandVcpu, 2)} vCPU`],
+        ["Forecast P90", `${fmtNum(t.inputs.forecastP90Vcpu, 2)} vCPU`],
+        ["On-Demand ready", `${fmtNum(d.onDemandVcpu, 1)} vCPU`],
+        ["Spot-A / Spot-B", `${fmtNum(d.spotAVcpu, 1)} / ${fmtNum(d.spotBVcpu, 1)} vCPU`],
+        ["Reclaim deficit", `${fmtNum(t.inputs.reclaimDeficitVcpu, 1)} vCPU`],
+        ["Draining nodes", String((t.inputs.drainingNodes || []).length)],
+        ["Degraded", t.inputs.degraded ? String(t.inputs.degraded) : "none"],
+      ]);
+
+      const spotDisc = c.spotDiscount !== undefined ? `${(Number(c.spotDiscount) * 100).toFixed(1)}%` : "—";
+      const beDisc = c.breakEvenDiscount !== undefined ? `${(Number(c.breakEvenDiscount) * 100).toFixed(1)}%` : `${(d.lossFractionQ * 100).toFixed(1)}%`;
+      setKV(el("expEq1"), [
+        ["LHS: C_od + (1-q)C_s", `${fmtNum(d.survivalLhsVcpu, 2)} vCPU`],
+        ["RHS: D(1+h)", `${fmtNum(d.survivalRhsVcpu, 2)} vCPU`],
+        ["Survival slack", `${fmtNum(d.survivalSlackVcpu, 2)} vCPU${d.survivalSlackDerived ? " (derived)" : ""}`],
+        ["q / headroom h", `${d.lossFractionQ} / ${(d.headroomH * 100).toFixed(0)}%`],
+        ["Spot vs break-even", `${spotDisc} vs ${beDisc}`],
+        ["Status", String(c.status || "—")],
+      ]);
+
+      const nodesStr = Object.entries(p.nodes || {}).map(([k, v]) => `${k}: ${v}`).join(", ") || "—";
+      setKV(el("expPlan"), [
+        ["Spot share", fmtPct(d.spotSharePct, 1)],
+        ["Solver status", String(p.solverStatus || "—")],
+        ["Planned nodes", nodesStr],
+        ["Launched", String((a.launched || []).length)],
+        ["Drained", String((a.drained || []).length)],
+      ]);
+
+      renderReferenceBox();
+    }
+
+    function selectTick(idx) {
+      if (!state.ticks.length) return;
+      state.selectedIndex = Math.max(0, Math.min(state.ticks.length - 1, idx));
+      el("tickScrub").value = String(state.selectedIndex);
+      el("tickLabel").textContent = `${state.selectedIndex + 1} / ${state.ticks.length}`;
+      renderCharts();
+      renderExplainer();
+    }
+
+    function renderOfficialAndExploratory(summary) {
+      const off = summary.official || {};
+      const offEl = el("officialBody");
+      if (!off.available) {
+        offEl.innerHTML = `<div class="missing-banner">Official comparison files missing: <code>${(off.missing || []).join(", ")}</code></div>`;
+      } else {
+        const p1 = off.p1 || {};
+        const p3 = off.p3 || {};
+        const missingNote = (off.missing && off.missing.length)
+          ? `<div class="muted" style="margin-top:8px;">Note: using <code>${off.source}</code> (missing: <code>${off.missing.join(", ")}</code>)</div>`
+          : "";
+        offEl.innerHTML = `
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="label">P3 Saving vs P1</div>
+              <div class="value" style="color:var(--ok);">-${fmtPct(off.costSavingVsP1Pct, 2)}</div>
+              <div class="sub">${off.costSavingCiPp !== null ? `± ${off.costSavingCiPp} pp (20 seeds)` : "single run"}</div>
+            </div>
+            <div class="kpi">
+              <div class="label">P3 Availability</div>
+              <div class="value">${fmtPct(p3.availabilityPct, 3)}</div>
+              <div class="sub">vs P1 ${fmtPct(p1.availabilityPct, 3)}</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Violation Min</div>
+              <div class="value" style="color:var(--warn);">${fmtNum(p3.violationMinutes, 1)} min</div>
+              <div class="sub">Budget ${off.budgetMinutes} min (P1: ${fmtNum(p1.violationMinutes, 0)} min)</div>
+            </div>
+          </div>
+          ${missingNote}
+        `;
+      }
+
+      const exp = summary.exploratory || {};
+      const expEl = el("exploratoryBody");
+      if (!exp.available) {
+        expEl.innerHTML = `
+          <div class="missing-banner">
+            <strong>File missing:</strong> exploratory P3+ v2 result file not found.<br/>
+            Checked: <code>${(exp.missing || []).join("</code>, <code>")}</code>
+          </div>
+        `;
+      } else {
+        const d = exp.data || {};
+        const saving = d.savingVsP1Pct ?? d.costSavingVsP1Pct ?? "—";
+        const avail = d.availabilityPct ?? "—";
+        const viol = d.violationMinutes ?? "—";
+        expEl.innerHTML = `
+          <div class="kpi-row">
+            <div class="kpi"><div class="label">Saving vs P1</div><div class="value">${saving}%</div></div>
+            <div class="kpi"><div class="label">Availability</div><div class="value">${avail}%</div></div>
+            <div class="kpi"><div class="label">Violation Min</div><div class="value">${viol} min</div><div class="sub">Budget ${exp.budgetMinutes} min</div></div>
+          </div>
+        `;
+      }
+    }
+
+    function renderSweep(sweep, selectedDiscount) {
+      state.sweepData = sweep;
+      const body = el("sweepBody");
+      el("discountVal").textContent = `${selectedDiscount}%`;
+      if (!sweep || !sweep.available || !sweep.points || !sweep.points.length) {
+        body.innerHTML = `
+          <div class="missing-banner">
+            <strong>File missing:</strong> precomputed discount sensitivity data not present (no new modelling performed).<br/>
+            Missing: <code>${((sweep && sweep.missing) || []).join("</code>, <code>")}</code>
+          </div>
+        `;
+        return;
+      }
+      // Nearest precomputed point only
+      let best = sweep.points[0];
+      for (const pt of sweep.points) {
+        if (Math.abs(pt.discountPct - selectedDiscount) < Math.abs(best.discountPct - selectedDiscount)) {
+          best = pt;
+        }
+      }
+      body.innerHTML = `
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="label">Precomputed Point</div>
+            <div class="value">${best.discountPct}%</div>
+            <div class="sub">Nearest precomputed discount</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Compute Saving vs P1</div>
+            <div class="value">${fmtPct(best.computeSavingPct, 1)}</div>
+          </div>
+          <div class="kpi">
+            <div class="label">All-in Saving vs P1</div>
+            <div class="value">${best.allInSavingPct !== null && best.allInSavingPct !== undefined ? fmtPct(best.allInSavingPct, 1) : "file missing"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRegimes(regimes) {
+      const body = el("regimeBody");
+      if (!regimes || !regimes.available || !regimes.regimes || !regimes.regimes.length) {
+        body.innerHTML = `
+          <div class="missing-banner">
+            <strong>File missing:</strong> <code>${(regimes && regimes.missing) || "experiments/results/a2_regimes.json"}</code> not found.
+          </div>
+        `;
+        return;
+      }
+      const cards = regimes.regimes.map(r => `
+        <div class="subbox">
+          <h3 style="text-transform:capitalize;">${r.name} (${fmtPct(r.sharePct, 1)})</h3>
+          <dl class="kv">
+            <dt>P3 Capacity</dt><dd>${fmtNum(r.p3CapacityVcpu, 1)} vCPU</dd>
+            <dt>P3 OD / Spot</dt><dd>${fmtNum(r.p3OnDemandVcpu, 1)} / ${fmtNum(r.p3SpotVcpu, 1)}</dd>
+            <dt>P1 Capacity</dt><dd>${fmtNum(r.p1CapacityVcpu, 1)} vCPU</dd>
+            <dt>Cost/h vs P1</dt><dd>${r.costChangePctVsP1 !== null && r.costChangePctVsP1 !== undefined ? `${Number(r.costChangePctVsP1).toFixed(1)}%` : "—"}</dd>
+          </dl>
+        </div>
+      `).join("");
+      body.innerHTML = `<div class="regime-grid">${cards}</div>`;
+    }
+
+    function renderReferenceBox() {
+      const ref = (state.summaryData && state.summaryData.referenceScenario) || {};
+      const spend = ref.spendReport || {};
+      const tick = state.ticks[state.selectedIndex];
+      const predCph = tick && tick.plan ? tick.plan.predictedCostPerHour : null;
+      const actualUsd = spend.actual_spend_usd ? spend.actual_spend_usd.total : null;
+      const modelledUsd = spend.modelled_cluster_spend ? spend.modelled_cluster_spend.total_usd : null;
+
+      setKV(el("refUsdList"), [
+        ["P0 static monthly", fmtUsd(ref.p0MonthlyUsd)],
+        ["P1 on-demand monthly", fmtUsd(ref.p1MonthlyUsd)],
+        ["P2 70/30 monthly", fmtUsd(ref.p2MonthlyUsd)],
+        ["P3 hedged monthly", fmtUsd(ref.p3MonthlyUsd)],
+        ["Selected tick plan/h", fmtUsd(predCph)],
+        ["Cluster actual spend", fmtUsd(actualUsd)],
+        ["Cluster modelled spend", fmtUsd(modelledUsd)],
+      ]);
+    }
+
+    function renderClusterEvidence(summary) {
+      const ev = summary.clusterEvidence || {};
+      const g3 = ev.g3Soak;
+      const g4 = ev.g4Drain;
+      const h4 = ev.h4Abrupt;
+      const milp = ev.milpGap;
+      const g4Drain = g4 && g4.measurements ? g4.measurements.find(m => (m.case || "").includes("graceful")) : null;
+      setKV(el("clusterEvidenceList"), [
+        ["G3 KWOK soak", g3 ? `${g3.records}/${g3.ticks} ticks (${g3.passed ? "PASS" : "FAIL"})` : "missing"],
+        ["G4 graceful drain", g4Drain ? `${g4Drain.failures}/${g4Drain.requests} lost, p95 ${g4Drain.p95_ms} ms` : "missing"],
+        ["H4 abrupt kill", h4 && h4.result ? `${(h4.result.observed_losses || []).join("/")} lost` : "missing"],
+        ["MILP gap (4 / 8+2)", milp && milp.packings ? `${milp.packings["single-4"]?.mean_ratio}x / ${milp.packings["mixed-8+2"]?.mean_ratio}x` : "missing"],
+      ]);
+    }
+
+    async function fetchTicks(incremental = false) {
+      const after = incremental ? state.total : 0;
+      const res = await fetch(`/api/ticks?after=${after}`);
+      const data = await res.json();
+      if (!data.available) {
+        el("ticksMissing").style.display = "block";
+        el("ticksMissing").innerHTML = `<strong>Decision log file missing:</strong> <code>${data.missing}</code>`;
+        el("logSourcePill").textContent = "Log: missing";
+        el("logSourcePill").className = "pill missing";
+        return;
+      }
+      el("ticksMissing").style.display = "none";
+      el("logSourcePill").textContent = `Log: ${data.source}${data.fallbackUsed ? " (fallback)" : ""}`;
+      el("logSourcePill").className = "pill ok";
+
+      if (!incremental) {
+        state.ticks = data.ticks;
+      } else if (data.ticks.length) {
+        state.ticks.push(...data.ticks);
+      }
+      state.total = data.total;
+      el("tickCountPill").textContent = `${state.ticks.length} ticks`;
+      const scrub = el("tickScrub");
+      scrub.max = String(Math.max(0, state.ticks.length - 1));
+      if (!incremental && state.ticks.length) {
+        selectTick(0);
+      } else if (incremental && data.ticks.length) {
+        renderCharts();
+        el("tickLabel").textContent = `${state.selectedIndex + 1} / ${state.ticks.length}`;
+      }
+    }
+
+    async function init() {
+      const [sumRes, regRes, swpRes] = await Promise.all([
+        fetch("/api/summary"),
+        fetch("/api/regimes"),
+        fetch("/api/sweep"),
+      ]);
+      const summary = await sumRes.json();
+      const regimes = await regRes.json();
+      const sweep = await swpRes.json();
+      state.summaryData = summary;
+
+      const allow = Boolean(summary.allowActions);
+      el("actionsPill").textContent = `Actions: ${allow ? "enabled" : "off"}`;
+      el("actionsPill").className = "pill " + (allow ? "ok" : "");
+      el("reclaimModePill").textContent = allow ? "Actions enabled" : "Read-only";
+      const btn = el("reclaimBtn");
+      btn.disabled = !allow;
+      btn.title = allow
+        ? "Run scripts/inject_reclaim.py --pool spot-a --notice 60"
+        : "Disabled: start server with --allow-actions to run scripts/inject_reclaim.py";
+
+      renderOfficialAndExploratory(summary);
+      renderSweep(sweep, Number(el("discountSlider").value));
+      renderRegimes(regimes);
+      renderClusterEvidence(summary);
+      await fetchTicks(false);
+      renderReferenceBox();
+    }
+
+    el("tickScrub").addEventListener("input", (e) => selectTick(Number(e.target.value)));
+    el("windowSelect").addEventListener("change", () => renderCharts());
+    el("discountSlider").addEventListener("input", (e) => renderSweep(state.sweepData, Number(e.target.value)));
+
+    el("playBtn").addEventListener("click", () => {
+      state.playing = !state.playing;
+      el("playBtn").textContent = state.playing ? "Pause" : "Play";
+      if (state.playing) {
+        const step = () => {
+          if (!state.playing) return;
+          const next = state.selectedIndex + 1;
+          if (next >= state.ticks.length) {
+            state.playing = false;
+            el("playBtn").textContent = "Play";
+            return;
+          }
+          selectTick(next);
+          state.timer = setTimeout(step, Number(el("speedSelect").value || 200));
+        };
+        step();
+      } else if (state.timer) {
+        clearTimeout(state.timer);
+      }
+    });
+
+    el("reclaimBtn").addEventListener("click", async () => {
+      el("recNote").textContent = "Running inject_reclaim.py...";
+      const res = await fetch("/api/actions/reclaim", { method: "POST" });
+      const data = await res.json();
+      el("recBefore").textContent = data.beforeCapacityVcpu !== null && data.beforeCapacityVcpu !== undefined ? `${data.beforeCapacityVcpu} vCPU` : "—";
+      el("recAfter").textContent = data.afterCapacityVcpu !== null && data.afterCapacityVcpu !== undefined ? `${data.afterCapacityVcpu} vCPU` : "—";
+      el("recLost").textContent = data.requestsLostPct !== null && data.requestsLostPct !== undefined ? `${data.requestsLostPct}%` : "0 (see G4)";
+      el("recNote").textContent = data.ok ? (data.stdout || "Reclaim injected.") : (data.error || data.stderr || "Action failed.");
+    });
+
+    setInterval(() => {
+      if (el("autoRefreshChk").checked) {
+        fetchTicks(true).catch(() => {});
+      }
+    }, 2500);
+
+    init().catch((err) => {
+      el("ticksMissing").style.display = "block";
+      el("ticksMissing").textContent = `Dashboard initialization failed: ${err}`;
+    });
+  </script>
+</body>
+</html>
