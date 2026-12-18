@@ -17,6 +17,8 @@ This folder contains the research, the plan, and the working implementation. Liv
 | [docs/06-observability.md](docs/06-observability.md) | Metric definitions, failure taxonomy, evaluation methodology and how to reproduce every number |
 | [docs/07-optimisations.md](docs/07-optimisations.md) | P3+: the post-hoc optimisations (lead-time provisioning, stress floor, mixed shapes...), their maths and measured effect - exploratory, the pre-registered verdicts stand |
 | [docs/runbook.md](docs/runbook.md) | Operator runbook: deploy, read decision logs, manual on-demand override, fail-static, teardown |
+| [docs/08-final-delivery.md](docs/08-final-delivery.md) | Final Deliverable 3: implementation evidence map, live T3 workload/elasticity and operational-feasibility results, economic validation, demo script, limitations |
+| [docs/viva-qa.md](docs/viva-qa.md) | Viva / demo question-and-answer bank with evidence-backed answers |
 
 ## The plan in one page
 
@@ -73,7 +75,7 @@ python scripts/inject_reclaim.py --pool spot-a --notice 60
 | p95 threshold | **Settled: p95 ≤ 150 ms** at ingress, 1-minute windows (`configs/base.yaml`) |
 | Cloud spend | **Laptop-only so far**; the optional ≤ US$50 AWS run (T4) is designed but not attempted |
 | Provider model | **AWS** as the modelled provider; Azure Retail Prices API as the free price anchor |
-| Scope ceiling | **Tier 3** (core + controller + data plane); M0–M5 done |
+| Scope ceiling | **Tier 3** (core + controller + data plane); M0–M6 done, M7 freeze in progress |
 
 ## Where to start
 

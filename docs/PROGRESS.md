@@ -1,6 +1,6 @@
 # Progress
 
-> Last updated: 2026-11-29 | Milestone: **M5 complete; Phase 1 tuning done, P3+ v2 frozen** | Gate: **G3 and G5 passed**
+> Last updated: 2026-12-18 | Milestone: **M6 complete; M7 in progress** | Gate: **G6 evidenced; final submission in preparation**
 > This document is updated **with** the work it describes, never in a separate commit.
 
 ## Snapshot
@@ -15,8 +15,8 @@ Scope ladder target: **Tier 3** (see [docs/04-timeline.md](04-timeline.md#3-scop
 | M3 Controller + cluster | CRD, kopf, KWOK, reclaim | **done** | **G3 ✅** | controller runtime + KWOK actuator; replayable decision records (A5: 1,000/1,000 identical); manual on-demand override; fail-static; 2 h KWOK soak: 719/719 records, 3/3 reclaims drained, fail-static held 37 ticks, 682/682 replays identical, 0 errors (`experiments/results/g3_soak_summary.json`) |
 | M4 Data plane | kind, load generator, drain | **done** | **G4 ✅** | p95 24 ms; graceful drain **0 / 3,000** failed; abrupt node kill **10 / 10 / 10** in flight lost (Little's law 7.8–8.9); teardown + spend report |
 | M5 Matrix | 2,820 runs, ablation, figures | **done** | **G5 ✅** | `make matrix && make report` regenerates the summary and all six figures; every failed run has a dominant cause. Generated output is not committed |
-| M6 Report + demo | report, runbook, viva | **started** | G6 | runbook (`docs/runbook.md`), lifecycle designs (docs/02 §13), optimisation study (docs/07) |
-| M7 Freeze | tag, archive, clean-clone check | not started | G7 | — |
+| M6 Report + demo | report, runbook, viva | **done** | **G6 ✅** | `docs/08-final-delivery.md`: live T3 elasticity (0 failures, p95 ≤ 47 ms), graceful drain + rolling update (0 / 3,000 each), assumptions, economics validation, demo script; runbook, UI |
+| M7 Freeze | tag, archive, clean-clone check | **in progress** | G7 | commit/push, LICENSE, evidence archive, clean-clone check |
 
 ## Baseline results (30 days = 720 h, 15 % headroom everywhere)
 
@@ -36,18 +36,24 @@ P3's churn (11.5 k launches) is its weakest number; it is reported rather than h
 
 ## Now / Next / Blocked
 
-- **Now:** Phase 2: write docs/08 (pre-registration of P3+ v2; the file does not exist yet) and
-  run P3+ v2 on fresh seeds and fresh bootstraps. The pre-registered P3 verdicts stand
-  regardless: H1 FAIL (26.15 %), H2 PASS (30 % reached at a 68.4 % discount), H3/A3 FAIL,
-  H4 PASS, H5 PASS.
-- **Next:** run the observability stack on kind with live OpenCost (written and lint-clean, not
-  yet run; give Docker 6–8 GB first); M6 report write-up; then M7 freeze. Open a PR to `main`
-  for the commits on `m5-evaluation` / `phase1-optimisation`.
+- **Now:** Final Deliverable 3 submission: evidence is in `docs/08-final-delivery.md`,
+  `experiments/results/t3_elasticity.{json,md}`, `t3_ops_feasibility.{json,md}`,
+  `t3_assumptions.{json,md}`, `controller_final_demo.log`; `docs/viva-qa.md` has the
+  Q&A bank. M5 matrix/report regeneration was started in the background and can be
+  resumed with `make matrix && make report`. Pre-registered P3 verdicts stand: H1 FAIL
+  (26.15 %), H2 PASS (30 % reached at a 68.4 % discount), H3/A3 FAIL, H4 PASS, H5 PASS.
+- **Next:** tag `v1.0`, clean-clone check, final submission; optional Phase 2
+  (`docs/08` pre-registration + confirmatory P3+ v2 on fresh seeds) and live observability
+  stack / live AWS T4 if time permits.
 - **Blocked:** nothing.
 
 ## Journal
 
 Newest first.
+
+- **2026-12-18** — **Final Deliverable 3 live evidence collected.** Clean kind `dataplane` cluster (1 control plane + on-demand/spot-a/spot-b workers, labels incl. `spothedge.io/capacity-type`), fresh app deployment. `scripts/elasticity_experiment.py`: low/normal/peak (20/100/250 rps, 30 s each, manual pod scale 3→4→6) — **0 failures** in all three, p95 **47.25 / 24.36 / 19.51 ms**, CPU 0.46→1.92 cores (30→64 % of pod limit), pod RSS ~43.6 MiB; modelled cost $0.372/h ($271.56/mo), $5.16/$1.03/$0.41 per million requests. `scripts/ops_feasibility.py`: graceful drain and rolling restart of `svc-spot`, **3,000 requests / 0 failures each** (drain 31.6 s, rollout 8.8 s). `measure_assumptions.py`: image 49.49 MiB, request 83 B, response 2 B body / 154 B wire, startup 4.40 s; `kubectl top` unavailable (no metrics-server) so pod memory came from `/proc/1/status` RSS. Fresh KWOK controller demo: 12 ticks, 3 replacement nodes launched after reclaim, capacity 77.7 vCPU constant. Evidence: `docs/08-final-delivery.md`, `experiments/results/t3_elasticity.{json,md}`, `t3_ops_feasibility.{json,md}`, `t3_assumptions.{json,md}`, `controller_final_demo.log`, `controller_final_decisions.jsonl`. 143 tests pass, ruff clean, `verify.py` PASSED.
+- **2026-12-18** — **Rabia's handover docs pulled** (`d212092`, `ef73a72`): `docs/HANDOVER.md`, `audit.md` (154/154 number checks), `generated-economics.md`, `diagrams.md`, `aws-price-claims.md`. The underlying A2 report draft/scripts/results they reference are local-only and not in git.
+- **2026-12-18** — **M5 matrix/report regeneration started locally** on the current code (2,820 cells, resumable; `report/` is gitignored). The final evidence package uses the committed G2/G3/G4/H4 results plus the live T3 runs above.
 
 - **2026-11-29** — **P0 monthly figure corrected in this file.** The baseline table said
   $5,138.40; $5,068.80 × 730/720 = **$5,139.20**, which the JSON, the spend report and the
@@ -111,8 +117,11 @@ Newest first.
 |---|---|---|
 | Environment | `python -m spothedge doctor` | ok — all deps, config parses |
 | Lint | `python -m ruff check src tests` | clean |
-| Tests | `python -m pytest` | **133 passed** |
+| Tests | `python -m pytest` | **143 passed** |
 | Verify | `make verify` / `make verify-full` | trace, fairness, determinism, regression; 30-day baselines reproduce exactly |
+| T3 live elasticity | `scripts/elasticity_experiment.py` | low/normal/peak 20/100/250 rps: **0 failures**, p95 47.25/24.36/19.51 ms, 3→4→6 pods |
+| T3 live ops | `scripts/ops_feasibility.py` | graceful drain + rolling restart: **3,000 requests, 0 failures** each |
+| T3 assumptions | `scripts/measure_assumptions.py` | image 49.49 MiB, response 2 B body / 154 B wire, startup 4.40 s; pod RSS 43.6 MiB |
 | G5 | `make report` on `experiments/runs/m5` | six figures + summary from one command; every failed run classified |
 | Golden: continuous P0 | `pytest tests/golden` | **$4,672.00**/month (proposal, exact) |
 | Golden: discrete P0 | `pytest tests/golden` | **$5,139.20**/month (11 × 16 vCPU) |
@@ -158,6 +167,15 @@ Newest first.
   than through kopf, whose timer does not fire against the CRD on this Windows
   build. The kopf operator is still the deployment path; this is a test-harness
   substitution, not a change to the policy.
+- **T3 live workload demo uses manual pod scaling** (3 → 4 → 6 pods) because
+  metrics-server is not installed on the local kind cluster; `kubectl top` was
+  unavailable, so pod memory was measured from `/proc/1/status` (RSS) and node CPU
+  from `docker stats`. Automatic node-level scaling is demonstrated on KWOK and in
+  the simulator.
+- **Live T3 measurements vs A2 assumptions:** pod RSS 43.6 MiB (A2 requested
+  512 MiB), HTTP response 2 B body / 154 B wire (A2 egress estimate used 2 KB),
+  kind start-up 4.40 s (A2 AWS lead time 90 s). Actual cloud spend remains $0.00;
+  the live topology's modelled cost is $0.372/h ($271.56/month).
 
 ## Asks
 

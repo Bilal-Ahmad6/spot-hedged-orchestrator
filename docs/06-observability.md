@@ -212,9 +212,9 @@ markers.
 | Test | Harness | Measures | Status |
 |---|---|---|---|
 | Graceful drain | `scripts/drain_test.py`; in-cluster load through the Service | failures during a 30 s-notice drain with PDB and preStop | done (G4): 3,000 requests, 0 failures |
-| Abrupt loss, pinned | `scripts/abrupt_loss_test.py`; load generator `PIN_HOST=checkout-headless`, each worker pinned to one pod IP | in-flight loss vs Little's law `L = λ_pod × W`; stale-endpoint errors reported separately | harness complete and smoke-tested locally; kind run pending Docker |
-| Cost cross-check | `scripts/opencost_crosscheck.py` | ledger vs OpenCost `/assets` per pool | offline-tested against recorded shapes; live run pending OpenCost deployment |
-| Teardown + spend | `scripts/teardown.py` | exit workflow; spend report separating money paid from modelled spend | plan mode + spend report done; `--yes` run pending a live cluster |
+| Abrupt loss, pinned | `scripts/abrupt_loss_test.py`; load generator `PIN_HOST=checkout-headless`, each worker pinned to one pod IP | in-flight loss vs Little's law `L = lambda_pod x W`; stale-endpoint errors reported separately | done (H4): 10 / 10 / 10 in-flight lost vs 7.8-8.9 predicted (`h4_abrupt_summary.json`) |
+| Cost cross-check | `scripts/opencost_crosscheck.py` | ledger vs OpenCost `/assets` per pool | offline-tested against recorded shapes; live OpenCost not run in the final local demo |
+| Teardown + spend | `scripts/teardown.py` | exit workflow; spend report separating money paid from modelled spend | done: `--yes` teardown + `spend_report.md` ($0.00 actual, $1.82 modelled) |
 
 **Why pinning.** Through the Service, kube-proxy spread ~20 in-flight requests
 across four pods and dropped the dead endpoint fast, so the killed pod held a
@@ -277,7 +277,12 @@ make matrix-optimised   # exploratory P3+ study, 800 cells (~1 h)
 make report-optimised   # report/optimised/summary.md, figures (g)-(h)
 make replay LOG=...     # A5: replay a controller decision log
 make spend-report    # experiments/results/spend_report.md (teardown plan mode)
+python scripts/elasticity_experiment.py --kubeconfig .tmp/kind.kubeconfig  # T3 low/normal/peak
+python scripts/ops_feasibility.py --kubeconfig .tmp/kind.kubeconfig        # T3 drain + rolling update
 ```
+
+The final deliverable evidence map, live tables, demo script and limitations are
+in `docs/08-final-delivery.md`.
 
 Every matrix row carries its resolved parameters, the trace hash and the
 monthly-normalised metrics; `manifest.json` records the spec hash, git commit and

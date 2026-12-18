@@ -1,0 +1,47 @@
+{
+  "_source": "Reconstructed from Assignment 2 section 4.1 and docs/audit.md (a2_regimes.json from Rabia's local run was not committed).",
+  "regimes": {
+    "low": {
+      "share_pct": 43.7,
+      "mean_demand_vcpu": 42.5,
+      "p1_capacity_vcpu": 56.7,
+      "p3_on_demand_vcpu": 19.9,
+      "p3_spot_vcpu": 68.2,
+      "p3_capacity_vcpu": 88.1,
+      "p1_cost_per_hour": 2.34,
+      "p3_cost_per_hour": 1.90,
+      "cost_change_pct_vs_p1": -18.8,
+      "p95_ms": 46.1,
+      "violation_minutes": 2,
+      "pods": 98
+    },
+    "normal": {
+      "share_pct": 14.3,
+      "mean_demand_vcpu": 69.2,
+      "p1_capacity_vcpu": 86.4,
+      "p3_on_demand_vcpu": 27.7,
+      "p3_spot_vcpu": 96.1,
+      "p3_capacity_vcpu": 123.8,
+      "p1_cost_per_hour": 3.66,
+      "p3_cost_per_hour": 2.70,
+      "cost_change_pct_vs_p1": -26.2,
+      "p95_ms": 47.0,
+      "violation_minutes": 6,
+      "pods": 160
+    },
+    "peak": {
+      "share_pct": 5.9,
+      "mean_demand_vcpu": 149.8,
+      "p1_capacity_vcpu": 170.7,
+      "p3_on_demand_vcpu": 49.4,
+      "p3_spot_vcpu": 173.7,
+      "p3_capacity_vcpu": 223.1,
+      "p1_cost_per_hour": 7.13,
+      "p3_cost_per_hour": 4.82,
+      "cost_change_pct_vs_p1": -32.4,
+      "p95_ms": 48.2,
+      "violation_minutes": 6,
+      "pods": 345
+    }
+  }
+}
