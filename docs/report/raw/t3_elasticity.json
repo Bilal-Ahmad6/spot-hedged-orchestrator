@@ -1,0 +1,207 @@
+{
+  "tier": "T3 live data plane (kind)",
+  "cluster": "kind dataplane: 1 control plane + on-demand, spot-a, spot-b workers",
+  "method": "in-cluster loadgen Job -> Service checkout; manual scale of svc-spot; docker stats + pod /proc RSS",
+  "scenarios": [
+    {
+      "scenario": "low",
+      "target_rps": 20.0,
+      "duration_seconds": 30.0,
+      "load_generator": {
+        "url": "http://checkout/work?cpu_ms=2&sleep_ms=5",
+        "workers": 20,
+        "requests": 600,
+        "failures": 0,
+        "failure_kinds": [],
+        "achieved_rps": 20.02,
+        "mean_ms": 19.84,
+        "p95_ms": 47.25,
+        "p99_ms": 88.47,
+        "little_law_concurrency": 0.4
+      },
+      "deployment": {
+        "spot_replicas": 1,
+        "on_demand_replicas": 2,
+        "running_pods": 3,
+        "pods_by_node": {
+          "dataplane-worker": 2,
+          "dataplane-worker3": 1
+        },
+        "kind_nodes": 4,
+        "worker_nodes": 3,
+        "pod_cpu_limit_cores": 1.5
+      },
+      "resources": {
+        "node_cpu_percent_mean": 45.66,
+        "node_cpu_cores_mean": 0.457,
+        "node_cpu_utilization_pct_of_node_capacity": 0.951,
+        "node_cpu_utilization_pct_of_pod_limit": 30.44,
+        "node_memory_mib_mean_per_worker": 289.4,
+        "pod_memory_rss_mib_mean": 43.7,
+        "pod_memory_rss_mib_total": 131.0,
+        "samples_node": 7,
+        "samples_pod": 3,
+        "cpu_by_node_percent_mean": {
+          "dataplane-worker": 12.72,
+          "dataplane-worker2": 23.2,
+          "dataplane-worker3": 9.74
+        },
+        "memory_by_node_mib_mean": {
+          "dataplane-worker": 301.3,
+          "dataplane-worker2": 279.9,
+          "dataplane-worker3": 286.9
+        }
+      },
+      "cost_estimate": {
+        "assumption": {
+          "on_demand_usd_per_vcpu_hour": 0.04,
+          "spot_discount": 0.65,
+          "node_vcpu": 4.0,
+          "eks_usd_per_hour": 0.1,
+          "workers": "1 on-demand + 2 spot"
+        },
+        "workers_usd_per_hour": 0.272,
+        "cluster_usd_per_hour": 0.372,
+        "cluster_usd_per_month_730h": 271.56,
+        "usd_per_million_requests": 5.162,
+        "actual_local_spend_usd": 0.0
+      }
+    },
+    {
+      "scenario": "normal",
+      "target_rps": 100.0,
+      "duration_seconds": 30.0,
+      "load_generator": {
+        "url": "http://checkout/work?cpu_ms=2&sleep_ms=5",
+        "workers": 20,
+        "requests": 3000,
+        "failures": 0,
+        "failure_kinds": [],
+        "achieved_rps": 100.26,
+        "mean_ms": 15.93,
+        "p95_ms": 24.36,
+        "p99_ms": 55.69,
+        "little_law_concurrency": 1.6
+      },
+      "deployment": {
+        "spot_replicas": 2,
+        "on_demand_replicas": 2,
+        "running_pods": 4,
+        "pods_by_node": {
+          "dataplane-worker": 2,
+          "dataplane-worker2": 1,
+          "dataplane-worker3": 1
+        },
+        "kind_nodes": 4,
+        "worker_nodes": 3,
+        "pod_cpu_limit_cores": 2.0
+      },
+      "resources": {
+        "node_cpu_percent_mean": 100.12,
+        "node_cpu_cores_mean": 1.001,
+        "node_cpu_utilization_pct_of_node_capacity": 2.086,
+        "node_cpu_utilization_pct_of_pod_limit": 50.06,
+        "node_memory_mib_mean_per_worker": 302.6,
+        "pod_memory_rss_mib_mean": 43.6,
+        "pod_memory_rss_mib_total": 174.5,
+        "samples_node": 7,
+        "samples_pod": 3,
+        "cpu_by_node_percent_mean": {
+          "dataplane-worker": 35.81,
+          "dataplane-worker2": 46.86,
+          "dataplane-worker3": 17.44
+        },
+        "memory_by_node_mib_mean": {
+          "dataplane-worker": 302.1,
+          "dataplane-worker2": 317.1,
+          "dataplane-worker3": 288.4
+        }
+      },
+      "cost_estimate": {
+        "assumption": {
+          "on_demand_usd_per_vcpu_hour": 0.04,
+          "spot_discount": 0.65,
+          "node_vcpu": 4.0,
+          "eks_usd_per_hour": 0.1,
+          "workers": "1 on-demand + 2 spot"
+        },
+        "workers_usd_per_hour": 0.272,
+        "cluster_usd_per_hour": 0.372,
+        "cluster_usd_per_month_730h": 271.56,
+        "usd_per_million_requests": 1.031,
+        "actual_local_spend_usd": 0.0
+      }
+    },
+    {
+      "scenario": "peak",
+      "target_rps": 250.0,
+      "duration_seconds": 30.0,
+      "load_generator": {
+        "url": "http://checkout/work?cpu_ms=2&sleep_ms=5",
+        "workers": 20,
+        "requests": 7500,
+        "failures": 0,
+        "failure_kinds": [],
+        "achieved_rps": 249.48,
+        "mean_ms": 14.29,
+        "p95_ms": 19.51,
+        "p99_ms": 29.08,
+        "little_law_concurrency": 3.57
+      },
+      "deployment": {
+        "spot_replicas": 4,
+        "on_demand_replicas": 2,
+        "running_pods": 6,
+        "pods_by_node": {
+          "dataplane-worker": 2,
+          "dataplane-worker2": 2,
+          "dataplane-worker3": 2
+        },
+        "kind_nodes": 4,
+        "worker_nodes": 3,
+        "pod_cpu_limit_cores": 3.0
+      },
+      "resources": {
+        "node_cpu_percent_mean": 191.73,
+        "node_cpu_cores_mean": 1.917,
+        "node_cpu_utilization_pct_of_node_capacity": 3.994,
+        "node_cpu_utilization_pct_of_pod_limit": 63.91,
+        "node_memory_mib_mean_per_worker": 325.0,
+        "pod_memory_rss_mib_mean": 43.5,
+        "pod_memory_rss_mib_total": 261.1,
+        "samples_node": 7,
+        "samples_pod": 3,
+        "cpu_by_node_percent_mean": {
+          "dataplane-worker": 92.98,
+          "dataplane-worker2": 49.92,
+          "dataplane-worker3": 48.83
+        },
+        "memory_by_node_mib_mean": {
+          "dataplane-worker": 330.9,
+          "dataplane-worker2": 321.4,
+          "dataplane-worker3": 322.7
+        }
+      },
+      "cost_estimate": {
+        "assumption": {
+          "on_demand_usd_per_vcpu_hour": 0.04,
+          "spot_discount": 0.65,
+          "node_vcpu": 4.0,
+          "eks_usd_per_hour": 0.1,
+          "workers": "1 on-demand + 2 spot"
+        },
+        "workers_usd_per_hour": 0.272,
+        "cluster_usd_per_hour": 0.372,
+        "cluster_usd_per_month_730h": 271.56,
+        "usd_per_million_requests": 0.414,
+        "actual_local_spend_usd": 0.0
+      }
+    }
+  ],
+  "cleanup": {
+    "spot_replicas_after": 2,
+    "running_pods_after": 4,
+    "note": "scale-up released after the peak scenario"
+  },
+  "wall_seconds": 130.4
+}

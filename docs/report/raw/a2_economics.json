@@ -1,0 +1,30 @@
+{
+  "_source": "Reconstructed from docs/generated-economics.md and docs/audit.md (a2_economics.json from Rabia's local run was not committed).",
+  "discount_sensitivity": [
+    {
+      "discount_pct": 40,
+      "compute_saving_pct": -2.7,
+      "all_in_saving_pct": -8.36
+    },
+    {
+      "discount_pct": 50,
+      "compute_saving_pct": 8.8,
+      "all_in_saving_pct": -1.26
+    },
+    {
+      "discount_pct": 65,
+      "compute_saving_pct": 26.2,
+      "all_in_saving_pct": 7.3
+    },
+    {
+      "discount_pct": 75,
+      "compute_saving_pct": 37.7,
+      "all_in_saving_pct": 12.98
+    },
+    {
+      "discount_pct": 80,
+      "compute_saving_pct": 43.5,
+      "all_in_saving_pct": 15.81
+    }
+  ]
+}
