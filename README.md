@@ -21,6 +21,47 @@ This folder contains the research, the plan, and the working implementation. Liv
 | [docs/viva-qa.md](docs/viva-qa.md) | Viva / demo question-and-answer bank with evidence-backed answers |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Final submission checklist, demo sequence, numbers to quote and qualification |
 | [docs/report/final-report.md](docs/report/final-report.md) | **Comprehensive final report** (HTML: `docs/report/final-report.html`): all matrix stats/figures, live evidence, charts, screenshots, animated GIFs, raw JSON appendix |
+| [docs/report/main.tex](docs/report/main.tex) | **Deliverable 3 LaTeX report** (rubric-mapped; figures from `docs/figures/`) |
+| [demo/index.html](demo/index.html) | **Animated evidence dashboard** for the live demonstration (single file, works offline) |
+| [evidence/](evidence/) | Timestamped Deliverable 3 evidence: fresh simulator/controller runs (`d3_20261218T194052Z/`) and the live kind/KWOK runs with provenance (`live_t3_20261218/`) |
+
+## Deliverable 3 runbook
+
+Everything below runs from the repository root. On Windows use `.venv\Scripts\python.exe`
+for `python`.
+
+**1. Checks** (2 min): `python -m spothedge doctor`, `python -m pytest`, `python verify.py`.
+
+**2. Regenerate the evidence, figures and dashboard** (~3 min, no Docker needed):
+
+```bash
+python scripts/d3_evidence.py                                   # -> evidence/d3_<UTC stamp>/
+python scripts/a2_regimes.py   --out evidence/d3_<stamp>/a2_regimes_rerun.json
+python scripts/a2_economics.py --regimes evidence/d3_<stamp>/a2_regimes_rerun.json \
+    --out evidence/d3_<stamp>/a2_economics_rerun.json --tables evidence/d3_<stamp>/a2_economics_tables.md
+python scripts/d3_reprice.py   --run evidence/d3_<stamp>        # re-price at the published anchor
+python scripts/d3_figures.py   --run evidence/d3_<stamp>        # docs/figures/* + demo/index.html
+```
+
+**3. Open the demo dashboard**: double-click `demo/index.html` (or
+`start demo\index.html` on Windows). Keys `1`-`5` select Low / Normal / Peak / Spot
+interruption failover / Rolling policy update, `T` toggles the live kind tier and the
+cloud-scale tier, and space pauses. Deep links such as `demo/index.html#failover` or
+`demo/index.html#peak/cloud` open a fixed view.
+
+**4. Live clusters** (Docker Desktop running): follow
+[docs/08-final-delivery.md](docs/08-final-delivery.md) §8. In short:
+`kind create cluster --config deploy/kind/cluster.yaml --kubeconfig .tmp/kind.kubeconfig`,
+`docker build -t spothedge-app:dev deploy/kind/app`,
+`kind load docker-image spothedge-app:dev --name dataplane`,
+`kubectl --kubeconfig .tmp/kind.kubeconfig apply -f deploy/kind/app.yaml`, then
+`python scripts/elasticity_experiment.py` and `python scripts/ops_feasibility.py`.
+
+**5. Report**: `cd docs/report && latexmk -pdf main.tex` (or upload `docs/report/` and
+`docs/figures/` to Overleaf with the folder layout kept; `main.tex` reads `../figures/`).
+
+Repository state for Deliverable 3: synced to `origin/main` at `f71ff3e` (`v1.0`); the
+D3 artefacts are committed on top and tagged `d3-final`.
 
 ## The plan in one page
 

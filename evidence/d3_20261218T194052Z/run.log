@@ -1,0 +1,58 @@
+2026-12-18T19:40:52.867+00:00 d3 evidence run -> evidence\d3_20261218T194052Z
+2026-12-18T19:40:52.916+00:00 git f71ff3e94c6c200fa93555bedbd4ca25a4903373 (v1.0)
+2026-12-18T19:40:52.936+00:00 regimes: running P1 on-demand HPA+CA (30 days, 43,200 ticks)
+2026-12-18T19:40:57.896+00:00 regimes: P1 on-demand HPA+CA $2,667.01/month, availability 0.99745, violation 1224 min
+2026-12-18T19:40:57.896+00:00 regimes: running P3 hedged (30 days, 43,200 ticks)
+2026-12-18T19:41:07.475+00:00 regimes: P3 hedged $1,969.17/month, availability 0.99978, violation 59 min
+2026-12-18T19:41:07.475+00:00 regimes: running P3+ v2 (exploratory) (30 days, 43,200 ticks)
+2026-12-18T19:41:17.051+00:00 regimes: P3+ v2 (exploratory) $1,832.42/month, availability 0.99998, violation 8 min
+2026-12-18T19:41:17.067+00:00 failover: P3 under correlated reclaims (I2, q=1/3, 120 s notice)
+2026-12-18T19:41:24.993+00:00 failover: largest event at t=1540440s lost 55.5 vCPU (15 nodes); rescheduled +60s, recovered +120s
+2026-12-18T19:41:24.993+00:00 failover: P2 fixed-ratio (un-hedged) on the same seed
+2026-12-18T19:41:30.630+00:00 policy update: P3 -> P3+ v2 scheduled at day 14.5
+2026-12-18T19:41:34.389+00:00 policy update: P3-hedged -> P3+v2-hedged-confirmatory at t=1252800s
+2026-12-18T19:41:39.349+00:00 policy update: counterfactual P3 run (no update), same seed
+2026-12-18T19:41:48.034+00:00 controller tick  1 [steady          ] demand  70.0 OD  6 spot 22 +28/-0 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.035+00:00 controller tick  2 [steady          ] demand  70.0 OD  6 spot 22 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.035+00:00 controller tick  3 [steady          ] demand  70.0 OD  6 spot 22 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.036+00:00 controller tick  4 [steady          ] demand  70.0 OD  6 spot 22 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.036+00:00 controller: injected 120 s reclaim notice on 4 node(s) of spot-a
+2026-12-18T19:41:48.037+00:00 controller tick  5 [reclaim-notice  ] demand  70.0 OD  7 spot 26 +5/-0 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.037+00:00 controller tick  6 [reclaim-recovery] demand  70.0 OD  6 spot 22 +0/-5 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.039+00:00 controller tick  7 [reclaim-recovery] demand  70.0 OD  6 spot 22 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.039+00:00 controller tick  8 [reclaim-recovery] demand  70.0 OD  6 spot 22 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.039+00:00 controller: demand step 70 -> 140 vCPU (peak)
+2026-12-18T19:41:48.040+00:00 controller tick  9 [demand-spike    ] demand 140.0 OD 10 spot 36 +18/-0 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.040+00:00 controller tick 10 [spike-hold      ] demand 140.0 OD 11 spot 40 +5/-0 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.041+00:00 controller tick 11 [spike-hold      ] demand 140.0 OD 12 spot 44 +5/-0 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.041+00:00 controller: operator override forceOnDemand=true (failover to on-demand)
+2026-12-18T19:41:48.041+00:00 controller tick 12 [operator-failover] demand 140.0 OD 59 spot  0 +47/-44 MANUAL_OVERRIDE_FORCE_ON_DEMAND
+2026-12-18T19:41:48.042+00:00 controller tick 13 [failover-hold   ] demand 140.0 OD 59 spot  0 +0/-0 MANUAL_OVERRIDE_FORCE_ON_DEMAND
+2026-12-18T19:41:48.042+00:00 controller tick 14 [failover-hold   ] demand 140.0 OD 59 spot  0 +0/-0 MANUAL_OVERRIDE_FORCE_ON_DEMAND
+2026-12-18T19:41:48.042+00:00 controller: override released; demand back to 70 vCPU
+2026-12-18T19:41:48.043+00:00 controller tick 15 [failover-release] demand  70.0 OD 59 spot  0 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.044+00:00 controller tick 16 [steady-after    ] demand  70.0 OD 59 spot  0 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.045+00:00 controller tick 17 [steady-after    ] demand  70.0 OD 59 spot  0 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.045+00:00 controller tick 18 [steady-after    ] demand  70.0 OD 59 spot  0 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.046+00:00 controller tick 19 [steady-after    ] demand  70.0 OD 59 spot  0 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.046+00:00 controller tick 20 [steady-after    ] demand  70.0 OD 59 spot  0 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.047+00:00 controller tick 21 [steady-after    ] demand  70.0 OD 10 spot 34 +34/-49 COST_MIN_SUBJECT_TO_SURVIVAL
+2026-12-18T19:41:48.048+00:00 controller tick 22 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.048+00:00 controller tick 23 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.049+00:00 controller tick 24 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.049+00:00 controller tick 25 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.050+00:00 controller tick 26 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.050+00:00 controller tick 27 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.051+00:00 controller tick 28 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.051+00:00 controller tick 29 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.052+00:00 controller tick 30 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.052+00:00 controller tick 31 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.053+00:00 controller tick 32 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.053+00:00 controller tick 33 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.054+00:00 controller tick 34 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.055+00:00 controller tick 35 [steady-after    ] demand  70.0 OD 10 spot 34 +0/-0 HOLD_WITHIN_BAND
+2026-12-18T19:41:48.056+00:00 wrote elasticity_regimes.json
+2026-12-18T19:41:48.058+00:00 wrote failover_timeline.json
+2026-12-18T19:41:48.066+00:00 wrote policy_update_timeline.json
+2026-12-18T19:41:48.067+00:00 wrote controller_ops_summary.json
+2026-12-18T19:41:48.067+00:00 done in 55.1s

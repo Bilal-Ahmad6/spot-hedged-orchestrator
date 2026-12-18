@@ -1,0 +1,25 @@
+{
+  "generated_utc": "20261218T194052Z",
+  "git_commit": "f71ff3e94c6c200fa93555bedbd4ca25a4903373",
+  "git_describe": "v1.0",
+  "python": "3.13.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "command": "python scripts/d3_evidence.py ",
+  "files": {
+    "a2_economics_rerun.json": "e94f28ece6909cad07ecd1c6433163ebbd2a0c8b47dd5a1219a2e27978236ac6",
+    "a2_economics_tables.md": "08002024855598a78f0fc2736896d216552cf006ad55c24ef80c994b73debcd3",
+    "a2_regimes_rerun.json": "6b0fbdfac3f8722366844f5db0edb3a38bbfc366d9ac718bc828c0e85d144a17",
+    "controller_ops.jsonl": "45ee52748d797a1a1ac5a5d9583b356a242cf215b3dcf6d8ee827f9a24e3da9a",
+    "controller_ops_summary.json": "e74526d6df4da0cdc01b0e6601350cf1cadf91fbf633183884d79b02b376d964",
+    "elasticity_regimes.json": "95e01d16f09360972c9e8a5f3afd20bf9dec64427f44981f0c52f832ce69e14e",
+    "failover_timeline.json": "54915f619410bcbb66f5d2126819438a99c2081e064d8788898dfdf1e668e295",
+    "policy_update_timeline.json": "a0c9999168cdcab5ce14a6cf82a64732c4a8e6e12ddbc4f4ee724cea722e080f",
+    "reprice_published.json": "f920d656868156b247a508348f2637b2439fdccc2160a1ce1cfc0405351904f8",
+    "run.log": "4da0dedd690b141517ac7d38179692bc402c8000712d521510df5fa2233bd5e9"
+  },
+  "follow_up_commands": [
+    "python scripts/a2_regimes.py --out evidence/d3_20261218T194052Z/a2_regimes_rerun.json",
+    "python scripts/a2_economics.py --regimes .../a2_regimes_rerun.json --out .../a2_economics_rerun.json --tables .../a2_economics_tables.md",
+    "python scripts/d3_reprice.py --run evidence/d3_20261218T194052Z"
+  ]
+}

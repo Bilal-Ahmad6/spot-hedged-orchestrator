@@ -1,0 +1,78 @@
+{
+  "anchor": {
+    "source": "https://prices.azure.com/api/retail/prices",
+    "region": "eastus",
+    "fetchedAt": "2026-11-12T07:51:53Z",
+    "sku": "Standard_D4s_v5",
+    "on_demand_usd_per_hour": 0.192,
+    "spot_usd_per_hour": 0.040531,
+    "on_demand_usd_per_vcpu_hour": 0.048,
+    "implied_spot_discount": 0.7889010416666666
+  },
+  "model": {
+    "p1": {
+      "monthly_usd": 2667.0090370425924,
+      "availability": 0.9974546037540054,
+      "violation_minutes": 1224.0,
+      "cost_per_hour_usd": {
+        "low": 2.344530281357524,
+        "normal": 3.6579173411136274,
+        "peak": 7.133061224490975
+      },
+      "cost_per_million_requests_usd": {
+        "low": 0.7662903677185453,
+        "normal": 0.7379948691027944,
+        "peak": 0.6617679705401502
+      }
+    },
+    "p3": {
+      "monthly_usd": 1969.1727468855179,
+      "availability": 0.9997775495327631,
+      "violation_minutes": 59.0,
+      "cost_per_hour_usd": {
+        "low": 1.9013923947499878,
+        "normal": 2.6983122908863724,
+        "peak": 4.819533228605845
+      },
+      "cost_per_million_requests_usd": {
+        "low": 0.6213529181215224,
+        "normal": 0.5415584834957811,
+        "peak": 0.4469331656361152
+      }
+    },
+    "saving_pct": 26.165501521168256
+  },
+  "published": {
+    "p1": {
+      "monthly_usd": 3200.4108444778376,
+      "availability": 0.9974546037540054,
+      "violation_minutes": 1224.0,
+      "cost_per_hour_usd": {
+        "low": 2.813436337662856,
+        "normal": 4.389500809372228,
+        "peak": 8.559673469442611
+      },
+      "cost_per_million_requests_usd": {
+        "low": 0.9195484412733105,
+        "normal": 0.8855938429305912,
+        "peak": 0.7941215646531383
+      }
+    },
+    "p3": {
+      "monthly_usd": 1849.0386717891838,
+      "availability": 0.9997775495327631,
+      "violation_minutes": 59.0,
+      "cost_per_hour_usd": {
+        "low": 1.7885573713843204,
+        "normal": 2.533044433771474,
+        "peak": 4.517013782055976
+      },
+      "cost_per_million_requests_usd": {
+        "low": 0.5844797449521376,
+        "normal": 0.5083887831716051,
+        "peak": 0.4188794169638335
+      }
+    },
+    "saving_pct": 42.22495918048723
+  }
+}

@@ -10,6 +10,18 @@ charts, dashboard screenshot, two animated GIFs, and raw JSON copies.
 **Viva / demo Q&A:** `docs/viva-qa.md`
 **Assignment 2 PDF:** `Assignment2Cloud_AminaBilalMahnoorRabia.pdf` (separate file)
 
+## Deliverable 3 package (tag `d3-final`)
+
+- **LaTeX report:** `docs/report/main.tex` (figures from `docs/figures/fig01-fig08`,
+  each as PDF, SVG and 300-DPI PNG). Compile with `latexmk -pdf main.tex` or on Overleaf.
+- **Animated demo dashboard:** `demo/index.html`, a single offline file with the evidence embedded.
+- **Fresh evidence:** `evidence/d3_20261218T194052Z/`, with timestamped `run.log` and
+  `manifest.json` (commit, SHA-256 of every file): regimes, failover timeline, policy
+  hot-swap, controller operations, regenerated A2 economics, and a re-run at published prices.
+- **Live evidence with provenance:** `evidence/live_t3_20261218/`, byte-identical copies of
+  the live kind/KWOK runs committed on 2026-12-18.
+- **Generators:** `scripts/d3_evidence.py`, `scripts/d3_reprice.py`, `scripts/d3_figures.py`.
+
 ## What to submit / present
 
 1. **Working prototype and source code:** repository `main` — simulator, controller

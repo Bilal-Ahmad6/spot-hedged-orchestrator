@@ -1,0 +1,428 @@
+{
+  "customer": {
+    "p1": {
+      "label": "Cloud, on-demand autoscaling (P1)",
+      "compute": 2798.4090370425924,
+      "compute_nodes": 2667.0090370425924,
+      "eks": 73.0,
+      "monitoring_node": 58.4,
+      "storage": 29.017185185185184,
+      "ebs_node_roots": 19.867185185185186,
+      "network": 892.738660579556,
+      "egress": 662.2559872760788,
+      "egress_gb": 7358.399858623098,
+      "alb": 104.72579830347719,
+      "alb_lcu": 15.119999709499519,
+      "nat": 125.75687500000001,
+      "nat_gb": 604.5972222222222,
+      "operations": 625.0,
+      "fte": 0.25,
+      "other": 0.0,
+      "vendor_fee": 0.0,
+      "compute_saving_vs_p1": 0.0,
+      "total": 4345.164882807334,
+      "requests_per_month": 3679199929.311549,
+      "cost_per_million_requests": 1.1810080904248115,
+      "launches_per_month": 2772.986111111111
+    },
+    "p3": {
+      "label": "Cloud + orchestrator, P3 (official)",
+      "compute": 2100.572746885518,
+      "compute_nodes": 1969.1727468855179,
+      "eks": 73.0,
+      "monitoring_node": 58.4,
+      "storage": 65.18137037037036,
+      "ebs_node_roots": 56.03137037037036,
+      "network": 972.710160579556,
+      "egress": 662.2559872760788,
+      "egress_gb": 7358.399858623098,
+      "alb": 104.72579830347719,
+      "alb_lcu": 15.119999709499519,
+      "nat": 205.72837499999997,
+      "nat_gb": 2381.7416666666663,
+      "operations": 750.0,
+      "fte": 0.3,
+      "other": 139.5672580314149,
+      "vendor_fee": 139.5672580314149,
+      "compute_saving_vs_p1": 697.8362901570745,
+      "total": 4028.0315358668595,
+      "requests_per_month": 3679199929.311549,
+      "cost_per_million_requests": 1.094811810517887,
+      "launches_per_month": 11658.708333333332
+    },
+    "p3plus2": {
+      "label": "Cloud + orchestrator, P3+ v2 (exploratory)",
+      "compute": 1963.8182419774178,
+      "compute_nodes": 1832.4182419774177,
+      "eks": 73.0,
+      "monitoring_node": 58.4,
+      "storage": 45.374864197530876,
+      "ebs_node_roots": 36.22486419753088,
+      "network": 996.407785579556,
+      "egress": 662.2559872760788,
+      "egress_gb": 7358.399858623098,
+      "alb": 104.72579830347719,
+      "alb_lcu": 15.119999709499519,
+      "nat": 229.42600000000002,
+      "nat_gb": 2908.355555555556,
+      "operations": 750.0,
+      "fte": 0.3,
+      "other": 166.91815901303494,
+      "vendor_fee": 166.91815901303494,
+      "compute_saving_vs_p1": 834.5907950651747,
+      "total": 3922.5190507675397,
+      "requests_per_month": 3679199929.311549,
+      "cost_per_million_requests": 1.0661337046452706,
+      "launches_per_month": 14291.777777777777
+    },
+    "private": {
+      "label": "Private cluster sized for peak (non-cloud)",
+      "servers": 4,
+      "installed_vcpu": 256,
+      "capex_upfront": 56000,
+      "compute": 2000.0,
+      "storage": 0.0,
+      "network": 366.66666666666663,
+      "operations": 1250.0,
+      "other": 0.0,
+      "total": 3616.6666666666665,
+      "requests_per_month": 3679199929.311549,
+      "cost_per_million_requests": 0.9830035703831448,
+      "hours": 730
+    },
+    "regime_cost_per_million_requests": {
+      "p1": {
+        "low": 1.3854086174430933,
+        "normal": 1.193042831239124,
+        "peak": 0.9831739682323437
+      },
+      "p3": {
+        "low": 1.4110199735065614,
+        "normal": 1.105128654647142,
+        "peak": 0.8170226739833575
+      },
+      "p3plus2": {
+        "low": 1.3693712736086268,
+        "normal": 1.091231930807518,
+        "peak": 0.7838549816032669
+      },
+      "private": {
+        "low": 1.6190182957214778,
+        "normal": 0.9942075647412003,
+        "peak": 0.45935367880858424
+      }
+    },
+    "migration_one_time": 1350.0,
+    "net_saving_vs_p1": {
+      "p3": 317.13334694047444,
+      "p3plus2": 422.6458320397942
+    },
+    "payback_months": {
+      "p3": 4.25688440848005,
+      "p3plus2": 3.194163759960824
+    },
+    "net_saving_vs_private": {
+      "p1": -728.4982161406674,
+      "p3": -411.36486920019297,
+      "p3plus2": -305.8523841008732
+    },
+    "discount_sensitivity": [
+      {
+        "discount": 0.4,
+        "p3_node_cost": 2740.064012319764,
+        "compute_saving": -73.0549752771717,
+        "compute_saving_pct": -0.027392098887741793,
+        "fee": 49,
+        "customer_net_saving": -363.19066046235685,
+        "vendor_break_even_customers": null,
+        "advice": "turn spot off (below break-even)"
+      },
+      {
+        "discount": 0.5,
+        "p3_node_cost": 2431.707506150298,
+        "compute_saving": 235.30153089229452,
+        "compute_saving_pct": 0.08822674675044108,
+        "fee": 49,
+        "customer_net_saving": -54.83415429289062,
+        "vendor_break_even_customers": null,
+        "advice": "hedge"
+      },
+      {
+        "discount": 0.65,
+        "p3_node_cost": 1969.1727468960976,
+        "compute_saving": 697.8362901464948,
+        "compute_saving_pct": 0.2616550152077157,
+        "fee": 139.56725802929896,
+        "customer_net_saving": 317.1333469320107,
+        "vendor_break_even_customers": 56,
+        "advice": "hedge"
+      },
+      {
+        "discount": 0.75,
+        "p3_node_cost": 1660.8162407266316,
+        "compute_saving": 1006.1927963159608,
+        "compute_saving_pct": 0.37727386084589853,
+        "fee": 201.23855926319217,
+        "customer_net_saving": 563.8185518675834,
+        "vendor_break_even_customers": 32,
+        "advice": "hedge"
+      },
+      {
+        "discount": 0.8,
+        "p3_node_cost": 1506.637987641898,
+        "compute_saving": 1160.3710494006943,
+        "compute_saving_pct": 0.4350832836649901,
+        "fee": 232.07420988013888,
+        "customer_net_saving": 687.1611543353704,
+        "vendor_break_even_customers": 27,
+        "advice": "hedge"
+      }
+    ],
+    "total_cost_break_even_discount": 0.5214420887078185,
+    "private_sensitivity": {
+      "base": {
+        "total": 3616.6666666666665,
+        "capex_upfront": 56000,
+        "p3_minus_private": 411.36486920019297
+      },
+      "24x7 on-call (1.0 FTE)": {
+        "total": 4866.666666666666,
+        "capex_upfront": 56000,
+        "p3_minus_private": -838.6351307998066
+      },
+      "server capex -30 %": {
+        "total": 3316.6666666666665,
+        "capex_upfront": 41600.0,
+        "p3_minus_private": 711.364869200193
+      },
+      "server capex +30 %": {
+        "total": 3916.6666666666665,
+        "capex_upfront": 70400.0,
+        "p3_minus_private": 111.36486920019297
+      },
+      "36-month refresh": {
+        "total": 4005.555555555555,
+        "capex_upfront": 56000,
+        "p3_minus_private": 22.475980311304284
+      }
+    },
+    "net_saving_vs_p1_recommended_pricing": 253.02516144832816
+  },
+  "vendor": {
+    "fee_per_reference_customer": 139.5672580314149,
+    "scenarios": {
+      "low": {
+        "customers": 10,
+        "fee_per_customer": 139.5672580314149,
+        "revenue": 1395.672580314149,
+        "compute": 540.2,
+        "hosting_vcpu": 16,
+        "storage": 4.8,
+        "network": 116.775,
+        "operations": 4250.0,
+        "fte": 1.7,
+        "other": 141.87017740942446,
+        "cost": 5053.645177409424,
+        "profit": -3657.972597095275,
+        "margin": -2.6209389284354283,
+        "cost_per_customer": 505.3645177409424
+      },
+      "normal": {
+        "customers": 40,
+        "fee_per_customer": 139.5672580314149,
+        "revenue": 5582.690321256596,
+        "compute": 657.0,
+        "hosting_vcpu": 20,
+        "storage": 19.2,
+        "network": 122.17500000000001,
+        "operations": 5750.0,
+        "fte": 2.3,
+        "other": 267.4807096376978,
+        "cost": 6815.855709637698,
+        "profit": -1233.1653883811023,
+        "margin": -0.2208908818899938,
+        "cost_per_customer": 170.39639274094245
+      },
+      "peak": {
+        "customers": 120,
+        "fee_per_customer": 139.5672580314149,
+        "revenue": 16748.070963769787,
+        "compute": 1007.4,
+        "hosting_vcpu": 32,
+        "storage": 57.6,
+        "network": 136.57500000000002,
+        "operations": 9750.0,
+        "fte": 3.9,
+        "other": 602.4421289130936,
+        "cost": 11554.017128913094,
+        "profit": 5194.053834856693,
+        "margin": 0.3101284826230265,
+        "cost_per_customer": 96.28347607427578
+      }
+    },
+    "recommended": {
+      "fee_per_reference_customer": 203.67544352356117,
+      "scenarios": {
+        "low": {
+          "customers": 10,
+          "fee_per_customer": 203.67544352356117,
+          "revenue": 2036.7544352356117,
+          "compute": 540.2,
+          "hosting_vcpu": 16,
+          "storage": 4.8,
+          "network": 116.775,
+          "operations": 4250.0,
+          "fte": 1.7,
+          "other": 161.10263305706835,
+          "cost": 5072.877633057068,
+          "profit": -3036.1231978214564,
+          "margin": -1.4906672818759508,
+          "cost_per_customer": 507.2877633057068
+        },
+        "normal": {
+          "customers": 40,
+          "fee_per_customer": 203.67544352356117,
+          "revenue": 8147.017740942447,
+          "compute": 657.0,
+          "hosting_vcpu": 20,
+          "storage": 19.2,
+          "network": 122.17500000000001,
+          "operations": 5750.0,
+          "fte": 2.3,
+          "other": 344.4105322282734,
+          "cost": 6892.785532228273,
+          "profit": 1254.2322087141738,
+          "margin": 0.15394985608182613,
+          "cost_per_customer": 172.31963830570683
+        },
+        "peak": {
+          "customers": 120,
+          "fee_per_customer": 203.67544352356117,
+          "revenue": 24441.05322282734,
+          "compute": 1007.4,
+          "hosting_vcpu": 32,
+          "storage": 57.6,
+          "network": 136.57500000000002,
+          "operations": 9750.0,
+          "fte": 3.9,
+          "other": 833.2315966848201,
+          "cost": 11784.80659668482,
+          "profit": 12656.24662614252,
+          "margin": 0.5178273829182573,
+          "cost_per_customer": 98.20672163904017
+        }
+      },
+      "break_even_customers": 32,
+      "payback_months_normal": 10.153123888482463,
+      "break_even_by_customer_size": {
+        "0.5x": 49,
+        "1.0x": 32,
+        "2.0x": 19
+      }
+    },
+    "break_even_customers": 56,
+    "initial_investment": 12734.375,
+    "payback_months_normal": null,
+    "break_even_by_fte_cost": {
+      "0.5x": 24,
+      "1.0x": 56,
+      "1.5x": 115
+    },
+    "break_even_by_customer_size": {
+      "0.5x": 361,
+      "1.0x": 56,
+      "2.0x": 21
+    }
+  },
+  "termination": {
+    "customer_exit": 410.5979407484774,
+    "customer_exit_transition_premium": 160.5979407484774,
+    "vendor_exit_per_customer": 125.0,
+    "migration_second_cluster": 550.364977778143,
+    "migration_overlap_capacity": 175.36497777814304,
+    "decision_log_mb_per_month": 135.78
+  },
+  "cloud_provider": {
+    "scenarios": {
+      "low": {
+        "utilisation": 0.5,
+        "with_spot": {
+          "on_demand_vcpu": 5000.0,
+          "spot_vcpu": 1250.0,
+          "idle_vcpu": 3750.0,
+          "revenue_on_demand": 146000.0,
+          "revenue_spot": 12774.999999999998,
+          "revenue": 158775.0,
+          "cost": 69715.0,
+          "profit": 89060.0,
+          "margin": 0.5609195402298851
+        },
+        "without_spot": {
+          "on_demand_vcpu": 5125.0,
+          "spot_vcpu": 0.0,
+          "idle_vcpu": 4875.0,
+          "revenue_on_demand": 149650.0,
+          "revenue_spot": 0.0,
+          "revenue": 149650.0,
+          "cost": 68072.5,
+          "profit": 81577.5,
+          "margin": 0.5451219512195122
+        },
+        "spot_gain": 7482.5
+      },
+      "normal": {
+        "utilisation": 0.6,
+        "with_spot": {
+          "on_demand_vcpu": 6000.0,
+          "spot_vcpu": 1000.0,
+          "idle_vcpu": 3000.0,
+          "revenue_on_demand": 175200.0,
+          "revenue_spot": 10219.999999999998,
+          "revenue": 185420.0,
+          "cost": 70810.0,
+          "profit": 114610.0,
+          "margin": 0.6181102362204725
+        },
+        "without_spot": {
+          "on_demand_vcpu": 6100.0,
+          "spot_vcpu": 0.0,
+          "idle_vcpu": 3900.0,
+          "revenue_on_demand": 178120.0,
+          "revenue_spot": 0.0,
+          "revenue": 178120.0,
+          "cost": 69496.0,
+          "profit": 108624.0,
+          "margin": 0.6098360655737705
+        },
+        "spot_gain": 5986.0
+      },
+      "peak": {
+        "utilisation": 0.75,
+        "with_spot": {
+          "on_demand_vcpu": 7500.0,
+          "spot_vcpu": 625.0,
+          "idle_vcpu": 1875.0,
+          "revenue_on_demand": 219000.0,
+          "revenue_spot": 6387.499999999999,
+          "revenue": 225387.5,
+          "cost": 72452.5,
+          "profit": 152935.0,
+          "margin": 0.6785425101214575
+        },
+        "without_spot": {
+          "on_demand_vcpu": 7562.5,
+          "spot_vcpu": 0.0,
+          "idle_vcpu": 2437.5,
+          "revenue_on_demand": 220825.0,
+          "revenue_spot": 0.0,
+          "revenue": 220825.0,
+          "cost": 71631.25,
+          "profit": 149193.75,
+          "margin": 0.6756198347107438
+        },
+        "spot_gain": 3741.25
+      }
+    },
+    "break_even_displacement": 0.3157894736842105
+  }
+}

@@ -1,0 +1,2280 @@
+{
+  "experiment": "workload & elasticity, low / normal / peak (T1 simulator, 30-day trace)",
+  "setting": {
+    "trace": "experiments/traces/demand_30d.csv",
+    "discount": 0.65,
+    "on_demand_usd_per_vcpu_hour": 0.04,
+    "interruption_model": "independent (I1), 120 s notice",
+    "seed": 7,
+    "requests_per_vcpu_second": 20.0,
+    "node_shape": "c6i.xlarge, 4 vCPU (3.7 allocatable), 8 GiB",
+    "memory_note": "memory utilisation is derived: pods x measured live pod RSS (43.6 MiB, kind) / billed node memory (2 GiB per vCPU)"
+  },
+  "policies": {
+    "p1": {
+      "label": "P1 on-demand HPA+CA",
+      "monthly_usd": 2667.0090370425924,
+      "cost_by_pool_30d_usd": {
+        "on-demand": 2630.474666672146,
+        "spot-a": 0.0,
+        "spot-b": 0.0
+      },
+      "availability": 0.9974546037540054,
+      "violation_minutes": 1224.0,
+      "interruptions": 0,
+      "node_launches": 2735,
+      "regimes": {
+        "low": {
+          "minutes": 18873,
+          "share_of_month": 0.436875,
+          "demand_band_vcpu": [
+            0.0,
+            50.0
+          ],
+          "mean_demand_vcpu": 42.501217427012136,
+          "requests_offered": 962550571.8,
+          "requests_processed": 962392365.96,
+          "throughput_rps_mean": 849.8846376304774,
+          "throughput_rps_max": 999.8480000000001,
+          "cpu_utilisation_of_ready_pct": 76.61252422437794,
+          "memory_utilisation_derived_pct": 3.1579453705222673,
+          "pods_mean": 85.58543951677,
+          "od_nodes_mean": 7.367032268319822,
+          "spot_nodes_mean": 0.0,
+          "od_nodes_max": 21,
+          "spot_nodes_max": 0,
+          "nodes_mean": 7.367032268319822,
+          "on_demand_vcpu_mean": 56.67229375298046,
+          "spot_vcpu_mean": 0.0,
+          "spot_share_of_ready_capacity": 0.0,
+          "p95_mean_ms": 52.063516050042736,
+          "p95_p95_ms": 51.204321400705986,
+          "availability": 0.9998356389319846,
+          "violation_minutes": 104,
+          "cost_per_hour_usd": 2.344530281357524,
+          "cost_per_million_requests_usd": 0.7662903677185453
+        },
+        "normal": {
+          "minutes": 6178,
+          "share_of_month": 0.14300925925925925,
+          "demand_band_vcpu": [
+            60.0,
+            80.0
+          ],
+          "mean_demand_vcpu": 69.21114970864357,
+          "requests_offered": 513103779.47999996,
+          "requests_processed": 510360669.6,
+          "throughput_rps_mean": 1376.8227840725153,
+          "throughput_rps_max": 1598.6480000000001,
+          "cpu_utilisation_of_ready_pct": 82.31833187991371,
+          "memory_utilisation_derived_pct": 3.279726844881455,
+          "pods_mean": 138.92586597604404,
+          "od_nodes_mean": 11.48300420848171,
+          "spot_nodes_mean": 0.0,
+          "od_nodes_max": 24,
+          "spot_nodes_max": 0,
+          "nodes_mean": 11.48300420848171,
+          "on_demand_vcpu_mean": 86.40003237293625,
+          "spot_vcpu_mean": 0.0,
+          "spot_share_of_ready_capacity": 0.0,
+          "p95_mean_ms": 117.17228870274613,
+          "p95_p95_ms": 1000.0,
+          "availability": 0.994653888765388,
+          "violation_minutes": 464,
+          "cost_per_hour_usd": 3.6579173411136274,
+          "cost_per_million_requests_usd": 0.7379948691027944
+        },
+        "peak": {
+          "minutes": 2548,
+          "share_of_month": 0.05898148148148148,
+          "demand_band_vcpu": [
+            140.0,
+            160.0
+          ],
+          "mean_demand_vcpu": 149.79797001569858,
+          "requests_offered": 458022273.12,
+          "requests_processed": 457739490.0,
+          "throughput_rps_mean": 2994.109693877551,
+          "throughput_rps_max": 3199.916,
+          "cpu_utilisation_of_ready_pct": 88.0719390497607,
+          "memory_utilisation_derived_pct": 3.5928495305921007,
+          "pods_mean": 300.0945839874411,
+          "od_nodes_mean": 22.290816326530614,
+          "spot_nodes_mean": 0.0,
+          "od_nodes_max": 24,
+          "spot_nodes_max": 0,
+          "nodes_mean": 22.290816326530614,
+          "on_demand_vcpu_mean": 170.69038461538457,
+          "spot_vcpu_mean": 0.0,
+          "spot_share_of_ready_capacity": 0.0,
+          "p95_mean_ms": 52.64923553988697,
+          "p95_p95_ms": 48.48487472601909,
+          "availability": 0.9993825996319486,
+          "violation_minutes": 16,
+          "cost_per_hour_usd": 7.133061224490975,
+          "cost_per_million_requests_usd": 0.6617679705401502
+        }
+      },
+      "hourly_first_72h": [
+        {
+          "hour": 0,
+          "demand_vcpu": 40.061,
+          "od_vcpu": 46.2,
+          "spot_vcpu": 0.0,
+          "od_nodes": 6.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 1.92
+        },
+        {
+          "hour": 1,
+          "demand_vcpu": 41.294,
+          "od_vcpu": 47.227,
+          "spot_vcpu": 0.0,
+          "od_nodes": 6.2,
+          "spot_nodes": 0.0,
+          "cost_usd": 1.984
+        },
+        {
+          "hour": 2,
+          "demand_vcpu": 102.899,
+          "od_vcpu": 120.633,
+          "spot_vcpu": 0.0,
+          "od_nodes": 16.067,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.141
+        },
+        {
+          "hour": 3,
+          "demand_vcpu": 80.153,
+          "od_vcpu": 110.367,
+          "spot_vcpu": 0.0,
+          "od_nodes": 14.467,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.576
+        },
+        {
+          "hour": 4,
+          "demand_vcpu": 62.336,
+          "od_vcpu": 78.797,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.367,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.303
+        },
+        {
+          "hour": 5,
+          "demand_vcpu": 41.661,
+          "od_vcpu": 55.44,
+          "spot_vcpu": 0.0,
+          "od_nodes": 7.2,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.297
+        },
+        {
+          "hour": 6,
+          "demand_vcpu": 61.163,
+          "od_vcpu": 71.097,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.567,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.054
+        },
+        {
+          "hour": 7,
+          "demand_vcpu": 83.341,
+          "od_vcpu": 107.8,
+          "spot_vcpu": 0.0,
+          "od_nodes": 14.067,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.473
+        },
+        {
+          "hour": 8,
+          "demand_vcpu": 52.964,
+          "od_vcpu": 69.043,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.033,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.876
+        },
+        {
+          "hour": 9,
+          "demand_vcpu": 52.237,
+          "od_vcpu": 64.167,
+          "spot_vcpu": 0.0,
+          "od_nodes": 8.533,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.724
+        },
+        {
+          "hour": 10,
+          "demand_vcpu": 49.044,
+          "od_vcpu": 66.99,
+          "spot_vcpu": 0.0,
+          "od_nodes": 8.7,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.77
+        },
+        {
+          "hour": 11,
+          "demand_vcpu": 64.473,
+          "od_vcpu": 82.133,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.867,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.463
+        },
+        {
+          "hour": 12,
+          "demand_vcpu": 49.733,
+          "od_vcpu": 64.937,
+          "spot_vcpu": 0.0,
+          "od_nodes": 8.567,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.72
+        },
+        {
+          "hour": 13,
+          "demand_vcpu": 40.03,
+          "od_vcpu": 53.9,
+          "spot_vcpu": 0.0,
+          "od_nodes": 7.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.24
+        },
+        {
+          "hour": 14,
+          "demand_vcpu": 40.239,
+          "od_vcpu": 53.9,
+          "spot_vcpu": 0.0,
+          "od_nodes": 7.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.24
+        },
+        {
+          "hour": 15,
+          "demand_vcpu": 50.214,
+          "od_vcpu": 65.193,
+          "spot_vcpu": 0.0,
+          "od_nodes": 8.7,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.77
+        },
+        {
+          "hour": 16,
+          "demand_vcpu": 55.584,
+          "od_vcpu": 73.15,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.867,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.129
+        },
+        {
+          "hour": 17,
+          "demand_vcpu": 52.312,
+          "od_vcpu": 67.503,
+          "spot_vcpu": 0.0,
+          "od_nodes": 8.9,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.823
+        },
+        {
+          "hour": 18,
+          "demand_vcpu": 68.635,
+          "od_vcpu": 83.417,
+          "spot_vcpu": 0.0,
+          "od_nodes": 11.133,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.548
+        },
+        {
+          "hour": 19,
+          "demand_vcpu": 58.865,
+          "od_vcpu": 77.513,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.267,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.257
+        },
+        {
+          "hour": 20,
+          "demand_vcpu": 56.367,
+          "od_vcpu": 67.888,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.117,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.892
+        },
+        {
+          "hour": 21,
+          "demand_vcpu": 53.577,
+          "od_vcpu": 73.663,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.633,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.047
+        },
+        {
+          "hour": 22,
+          "demand_vcpu": 43.277,
+          "od_vcpu": 54.927,
+          "spot_vcpu": 0.0,
+          "od_nodes": 7.2,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.304
+        },
+        {
+          "hour": 23,
+          "demand_vcpu": 42.134,
+          "od_vcpu": 57.493,
+          "spot_vcpu": 0.0,
+          "od_nodes": 7.467,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.382
+        },
+        {
+          "hour": 24,
+          "demand_vcpu": 71.015,
+          "od_vcpu": 79.823,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.767,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.445
+        },
+        {
+          "hour": 25,
+          "demand_vcpu": 102.722,
+          "od_vcpu": 125.767,
+          "spot_vcpu": 0.0,
+          "od_nodes": 16.333,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.212
+        },
+        {
+          "hour": 26,
+          "demand_vcpu": 76.659,
+          "od_vcpu": 96.763,
+          "spot_vcpu": 0.0,
+          "od_nodes": 12.767,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.057
+        },
+        {
+          "hour": 27,
+          "demand_vcpu": 94.905,
+          "od_vcpu": 111.65,
+          "spot_vcpu": 0.0,
+          "od_nodes": 14.767,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.718
+        },
+        {
+          "hour": 28,
+          "demand_vcpu": 61.232,
+          "od_vcpu": 83.93,
+          "spot_vcpu": 0.0,
+          "od_nodes": 11.167,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.527
+        },
+        {
+          "hour": 29,
+          "demand_vcpu": 56.425,
+          "od_vcpu": 72.508,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.55,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.024
+        },
+        {
+          "hour": 30,
+          "demand_vcpu": 90.567,
+          "od_vcpu": 107.03,
+          "spot_vcpu": 0.0,
+          "od_nodes": 14.233,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.548
+        },
+        {
+          "hour": 31,
+          "demand_vcpu": 73.863,
+          "od_vcpu": 96.763,
+          "spot_vcpu": 0.0,
+          "od_nodes": 12.7,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.032
+        },
+        {
+          "hour": 32,
+          "demand_vcpu": 49.156,
+          "od_vcpu": 71.097,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.233,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.94
+        },
+        {
+          "hour": 33,
+          "demand_vcpu": 41.362,
+          "od_vcpu": 53.643,
+          "spot_vcpu": 0.0,
+          "od_nodes": 6.967,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.222
+        },
+        {
+          "hour": 34,
+          "demand_vcpu": 46.695,
+          "od_vcpu": 53.643,
+          "spot_vcpu": 0.0,
+          "od_nodes": 7.1,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.272
+        },
+        {
+          "hour": 35,
+          "demand_vcpu": 84.223,
+          "od_vcpu": 96.763,
+          "spot_vcpu": 0.0,
+          "od_nodes": 12.767,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.085
+        },
+        {
+          "hour": 36,
+          "demand_vcpu": 100.449,
+          "od_vcpu": 120.12,
+          "spot_vcpu": 0.0,
+          "od_nodes": 15.667,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.006
+        },
+        {
+          "hour": 37,
+          "demand_vcpu": 86.539,
+          "od_vcpu": 107.03,
+          "spot_vcpu": 0.0,
+          "od_nodes": 14.133,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.494
+        },
+        {
+          "hour": 38,
+          "demand_vcpu": 106.246,
+          "od_vcpu": 126.537,
+          "spot_vcpu": 0.0,
+          "od_nodes": 16.733,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.34
+        },
+        {
+          "hour": 39,
+          "demand_vcpu": 141.659,
+          "od_vcpu": 154.0,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.4
+        },
+        {
+          "hour": 40,
+          "demand_vcpu": 130.795,
+          "od_vcpu": 155.54,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.3,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.496
+        },
+        {
+          "hour": 41,
+          "demand_vcpu": 134.423,
+          "od_vcpu": 161.7,
+          "spot_vcpu": 0.0,
+          "od_nodes": 21.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.709
+        },
+        {
+          "hour": 42,
+          "demand_vcpu": 131.854,
+          "od_vcpu": 154.0,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.4
+        },
+        {
+          "hour": 43,
+          "demand_vcpu": 127.6,
+          "od_vcpu": 154.0,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.4
+        },
+        {
+          "hour": 44,
+          "demand_vcpu": 86.688,
+          "od_vcpu": 106.645,
+          "spot_vcpu": 0.0,
+          "od_nodes": 14.183,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.5
+        },
+        {
+          "hour": 45,
+          "demand_vcpu": 119.654,
+          "od_vcpu": 140.91,
+          "spot_vcpu": 0.0,
+          "od_nodes": 18.433,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.892
+        },
+        {
+          "hour": 46,
+          "demand_vcpu": 127.117,
+          "od_vcpu": 154.385,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.117,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.427
+        },
+        {
+          "hour": 47,
+          "demand_vcpu": 122.339,
+          "od_vcpu": 149.38,
+          "spot_vcpu": 0.0,
+          "od_nodes": 19.4,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.19
+        },
+        {
+          "hour": 48,
+          "demand_vcpu": 86.476,
+          "od_vcpu": 104.463,
+          "spot_vcpu": 0.0,
+          "od_nodes": 13.833,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.412
+        },
+        {
+          "hour": 49,
+          "demand_vcpu": 107.544,
+          "od_vcpu": 136.29,
+          "spot_vcpu": 0.0,
+          "od_nodes": 17.7,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.643
+        },
+        {
+          "hour": 50,
+          "demand_vcpu": 56.755,
+          "od_vcpu": 74.947,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.833,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.125
+        },
+        {
+          "hour": 51,
+          "demand_vcpu": 69.173,
+          "od_vcpu": 81.107,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.833,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.46
+        },
+        {
+          "hour": 52,
+          "demand_vcpu": 56.986,
+          "od_vcpu": 75.717,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.9,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.132
+        },
+        {
+          "hour": 53,
+          "demand_vcpu": 69.675,
+          "od_vcpu": 80.593,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.533,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.371
+        },
+        {
+          "hour": 54,
+          "demand_vcpu": 68.569,
+          "od_vcpu": 83.16,
+          "spot_vcpu": 0.0,
+          "od_nodes": 10.933,
+          "spot_nodes": 0.0,
+          "cost_usd": 3.492
+        },
+        {
+          "hour": 55,
+          "demand_vcpu": 54.237,
+          "od_vcpu": 70.07,
+          "spot_vcpu": 0.0,
+          "od_nodes": 9.233,
+          "spot_nodes": 0.0,
+          "cost_usd": 2.933
+        },
+        {
+          "hour": 56,
+          "demand_vcpu": 80.006,
+          "od_vcpu": 96.507,
+          "spot_vcpu": 0.0,
+          "od_nodes": 12.8,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.089
+        },
+        {
+          "hour": 57,
+          "demand_vcpu": 108.188,
+          "od_vcpu": 136.803,
+          "spot_vcpu": 0.0,
+          "od_nodes": 17.9,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.7
+        },
+        {
+          "hour": 58,
+          "demand_vcpu": 108.696,
+          "od_vcpu": 132.44,
+          "spot_vcpu": 0.0,
+          "od_nodes": 17.4,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.547
+        },
+        {
+          "hour": 59,
+          "demand_vcpu": 99.733,
+          "od_vcpu": 114.987,
+          "spot_vcpu": 0.0,
+          "od_nodes": 15.2,
+          "spot_nodes": 0.0,
+          "cost_usd": 4.857
+        },
+        {
+          "hour": 60,
+          "demand_vcpu": 107.817,
+          "od_vcpu": 133.723,
+          "spot_vcpu": 0.0,
+          "od_nodes": 17.5,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.579
+        },
+        {
+          "hour": 61,
+          "demand_vcpu": 137.542,
+          "od_vcpu": 155.54,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.333,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.507
+        },
+        {
+          "hour": 62,
+          "demand_vcpu": 120.018,
+          "od_vcpu": 153.23,
+          "spot_vcpu": 0.0,
+          "od_nodes": 19.9,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.357
+        },
+        {
+          "hour": 63,
+          "demand_vcpu": 131.715,
+          "od_vcpu": 149.893,
+          "spot_vcpu": 0.0,
+          "od_nodes": 19.533,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.251
+        },
+        {
+          "hour": 64,
+          "demand_vcpu": 145.231,
+          "od_vcpu": 175.945,
+          "spot_vcpu": 0.0,
+          "od_nodes": 22.95,
+          "spot_nodes": 0.0,
+          "cost_usd": 7.344
+        },
+        {
+          "hour": 65,
+          "demand_vcpu": 124.692,
+          "od_vcpu": 154.257,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.167,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.432
+        },
+        {
+          "hour": 66,
+          "demand_vcpu": 150.513,
+          "od_vcpu": 177.485,
+          "spot_vcpu": 0.0,
+          "od_nodes": 23.15,
+          "spot_nodes": 0.0,
+          "cost_usd": 7.408
+        },
+        {
+          "hour": 67,
+          "demand_vcpu": 145.145,
+          "od_vcpu": 184.8,
+          "spot_vcpu": 0.0,
+          "od_nodes": 24.0,
+          "spot_nodes": 0.0,
+          "cost_usd": 7.68
+        },
+        {
+          "hour": 68,
+          "demand_vcpu": 137.342,
+          "od_vcpu": 172.865,
+          "spot_vcpu": 0.0,
+          "od_nodes": 22.45,
+          "spot_nodes": 0.0,
+          "cost_usd": 7.173
+        },
+        {
+          "hour": 69,
+          "demand_vcpu": 129.092,
+          "od_vcpu": 154.77,
+          "spot_vcpu": 0.0,
+          "od_nodes": 20.2,
+          "spot_nodes": 0.0,
+          "cost_usd": 6.453
+        },
+        {
+          "hour": 70,
+          "demand_vcpu": 119.618,
+          "od_vcpu": 143.605,
+          "spot_vcpu": 0.0,
+          "od_nodes": 18.717,
+          "spot_nodes": 0.0,
+          "cost_usd": 5.979
+        },
+        {
+          "hour": 71,
+          "demand_vcpu": 151.683,
+          "od_vcpu": 175.56,
+          "spot_vcpu": 0.0,
+          "od_nodes": 22.9,
+          "spot_nodes": 0.0,
+          "cost_usd": 7.317
+        }
+      ]
+    },
+    "p3": {
+      "label": "P3 hedged",
+      "monthly_usd": 1969.1727468855179,
+      "cost_by_pool_30d_usd": {
+        "on-demand": 877.7342222166232,
+        "spot-a": 532.0874222163952,
+        "spot-b": 532.3761333275164
+      },
+      "availability": 0.9997775495327631,
+      "violation_minutes": 59.0,
+      "interruptions": 761,
+      "node_launches": 11499,
+      "regimes": {
+        "low": {
+          "minutes": 18873,
+          "share_of_month": 0.436875,
+          "demand_band_vcpu": [
+            0.0,
+            50.0
+          ],
+          "mean_demand_vcpu": 42.501217427012136,
+          "requests_offered": 962550571.8,
+          "requests_processed": 962549559.72,
+          "throughput_rps_mean": 850.0234547766651,
+          "throughput_rps_max": 999.8480000000001,
+          "cpu_utilisation_of_ready_pct": 50.77192132159255,
+          "memory_utilisation_derived_pct": 1.9899566452466586,
+          "pods_mean": 85.58543951677,
+          "od_nodes_mean": 5.454352779102422,
+          "spot_nodes_mean": 18.634716261325703,
+          "od_nodes_max": 15,
+          "spot_nodes_max": 54,
+          "nodes_mean": 24.089069040428125,
+          "on_demand_vcpu_mean": 19.938986912520534,
+          "spot_vcpu_mean": 68.16955438986912,
+          "spot_share_of_ready_capacity": 0.7736997274294932,
+          "p95_mean_ms": 46.10939443945974,
+          "p95_p95_ms": 46.00000047330727,
+          "availability": 0.9999989485435575,
+          "violation_minutes": 2,
+          "cost_per_hour_usd": 1.9013923947499878,
+          "cost_per_million_requests_usd": 0.6213529181215224
+        },
+        "normal": {
+          "minutes": 6178,
+          "share_of_month": 0.14300925925925925,
+          "demand_band_vcpu": [
+            60.0,
+            80.0
+          ],
+          "mean_demand_vcpu": 69.21114970864357,
+          "requests_offered": 513103779.47999996,
+          "requests_processed": 513030874.2,
+          "throughput_rps_mean": 1384.0263143412108,
+          "throughput_rps_max": 1598.6480000000001,
+          "cpu_utilisation_of_ready_pct": 58.05313765108101,
+          "memory_utilisation_derived_pct": 2.22972673057252,
+          "pods_mean": 138.92586597604404,
+          "od_nodes_mean": 7.6485917772741985,
+          "spot_nodes_mean": 26.55924247329233,
+          "od_nodes_max": 16,
+          "spot_nodes_max": 56,
+          "nodes_mean": 34.20783425056653,
+          "on_demand_vcpu_mean": 27.67753318225963,
+          "spot_vcpu_mean": 96.11914859177729,
+          "spot_share_of_ready_capacity": 0.7764275036646073,
+          "p95_mean_ms": 46.95857833830873,
+          "p95_p95_ms": 46.00005862491083,
+          "availability": 0.9998579131884902,
+          "violation_minutes": 6,
+          "cost_per_hour_usd": 2.6983122908863724,
+          "cost_per_million_requests_usd": 0.5415584834957811
+        },
+        "peak": {
+          "minutes": 2548,
+          "share_of_month": 0.05898148148148148,
+          "demand_band_vcpu": [
+            140.0,
+            160.0
+          ],
+          "mean_demand_vcpu": 149.79797001569858,
+          "requests_offered": 458022273.12,
+          "requests_processed": 457942097.03999996,
+          "throughput_rps_mean": 2995.4349623233907,
+          "throughput_rps_max": 3199.916,
+          "cpu_utilisation_of_ready_pct": 67.4203832795965,
+          "memory_utilisation_derived_pct": 2.6218202635733285,
+          "pods_mean": 300.0945839874411,
+          "od_nodes_mean": 13.524332810047095,
+          "spot_nodes_mean": 47.565934065934066,
+          "od_nodes_max": 17,
+          "spot_nodes_max": 60,
+          "nodes_mean": 61.090266875981165,
+          "on_demand_vcpu_mean": 49.41271585557301,
+          "spot_vcpu_mean": 173.70105965463114,
+          "spot_share_of_ready_capacity": 0.7785313087792146,
+          "p95_mean_ms": 48.247341216445996,
+          "p95_p95_ms": 46.0000000006466,
+          "availability": 0.9998249515695953,
+          "violation_minutes": 6,
+          "cost_per_hour_usd": 4.819533228605845,
+          "cost_per_million_requests_usd": 0.4469331656361152
+        }
+      },
+      "hourly_first_72h": [
+        {
+          "hour": 0,
+          "demand_vcpu": 40.061,
+          "od_vcpu": 14.8,
+          "spot_vcpu": 49.272,
+          "od_nodes": 4.0,
+          "spot_nodes": 13.417,
+          "cost_usd": 1.389
+        },
+        {
+          "hour": 1,
+          "demand_vcpu": 41.294,
+          "od_vcpu": 15.108,
+          "spot_vcpu": 52.417,
+          "od_nodes": 4.117,
+          "spot_nodes": 14.233,
+          "cost_usd": 1.456
+        },
+        {
+          "hour": 2,
+          "demand_vcpu": 102.899,
+          "od_vcpu": 33.3,
+          "spot_vcpu": 115.933,
+          "od_nodes": 9.2,
+          "spot_nodes": 32.133,
+          "cost_usd": 3.27
+        },
+        {
+          "hour": 3,
+          "demand_vcpu": 80.153,
+          "od_vcpu": 29.97,
+          "spot_vcpu": 105.327,
+          "od_nodes": 8.167,
+          "spot_nodes": 28.6,
+          "cost_usd": 2.883
+        },
+        {
+          "hour": 4,
+          "demand_vcpu": 62.336,
+          "od_vcpu": 23.495,
+          "spot_vcpu": 79.303,
+          "od_nodes": 6.45,
+          "spot_nodes": 21.733,
+          "cost_usd": 2.238
+        },
+        {
+          "hour": 5,
+          "demand_vcpu": 41.661,
+          "od_vcpu": 16.65,
+          "spot_vcpu": 56.24,
+          "od_nodes": 4.533,
+          "spot_nodes": 15.267,
+          "cost_usd": 1.57
+        },
+        {
+          "hour": 6,
+          "demand_vcpu": 61.163,
+          "od_vcpu": 21.028,
+          "spot_vcpu": 73.445,
+          "od_nodes": 5.95,
+          "spot_nodes": 20.65,
+          "cost_usd": 2.099
+        },
+        {
+          "hour": 7,
+          "demand_vcpu": 83.341,
+          "od_vcpu": 29.23,
+          "spot_vcpu": 104.957,
+          "od_nodes": 7.967,
+          "spot_nodes": 28.567,
+          "cost_usd": 2.851
+        },
+        {
+          "hour": 8,
+          "demand_vcpu": 52.964,
+          "od_vcpu": 20.288,
+          "spot_vcpu": 69.93,
+          "od_nodes": 5.583,
+          "spot_nodes": 19.1,
+          "cost_usd": 1.95
+        },
+        {
+          "hour": 9,
+          "demand_vcpu": 52.237,
+          "od_vcpu": 18.932,
+          "spot_vcpu": 65.243,
+          "od_nodes": 5.267,
+          "spot_nodes": 18.133,
+          "cost_usd": 1.851
+        },
+        {
+          "hour": 10,
+          "demand_vcpu": 49.044,
+          "od_vcpu": 19.363,
+          "spot_vcpu": 65.058,
+          "od_nodes": 5.25,
+          "spot_nodes": 17.683,
+          "cost_usd": 1.817
+        },
+        {
+          "hour": 11,
+          "demand_vcpu": 64.473,
+          "od_vcpu": 22.817,
+          "spot_vcpu": 80.783,
+          "od_nodes": 6.3,
+          "spot_nodes": 22.367,
+          "cost_usd": 2.253
+        },
+        {
+          "hour": 12,
+          "demand_vcpu": 49.733,
+          "od_vcpu": 19.548,
+          "spot_vcpu": 65.983,
+          "od_nodes": 5.35,
+          "spot_nodes": 18.1,
+          "cost_usd": 1.856
+        },
+        {
+          "hour": 13,
+          "demand_vcpu": 40.03,
+          "od_vcpu": 15.293,
+          "spot_vcpu": 52.787,
+          "od_nodes": 4.133,
+          "spot_nodes": 14.267,
+          "cost_usd": 1.457
+        },
+        {
+          "hour": 14,
+          "demand_vcpu": 40.239,
+          "od_vcpu": 14.8,
+          "spot_vcpu": 51.8,
+          "od_nodes": 4.017,
+          "spot_nodes": 14.067,
+          "cost_usd": 1.43
+        },
+        {
+          "hour": 15,
+          "demand_vcpu": 50.214,
+          "od_vcpu": 18.747,
+          "spot_vcpu": 64.503,
+          "od_nodes": 5.183,
+          "spot_nodes": 17.833,
+          "cost_usd": 1.819
+        },
+        {
+          "hour": 16,
+          "demand_vcpu": 55.584,
+          "od_vcpu": 21.213,
+          "spot_vcpu": 71.287,
+          "od_nodes": 5.9,
+          "spot_nodes": 19.867,
+          "cost_usd": 2.042
+        },
+        {
+          "hour": 17,
+          "demand_vcpu": 52.312,
+          "od_vcpu": 20.227,
+          "spot_vcpu": 70.115,
+          "od_nodes": 5.633,
+          "spot_nodes": 19.283,
+          "cost_usd": 1.965
+        },
+        {
+          "hour": 18,
+          "demand_vcpu": 68.635,
+          "od_vcpu": 23.803,
+          "spot_vcpu": 83.127,
+          "od_nodes": 6.567,
+          "spot_nodes": 23.033,
+          "cost_usd": 2.328
+        },
+        {
+          "hour": 19,
+          "demand_vcpu": 58.865,
+          "od_vcpu": 22.138,
+          "spot_vcpu": 77.453,
+          "od_nodes": 6.117,
+          "spot_nodes": 21.433,
+          "cost_usd": 2.153
+        },
+        {
+          "hour": 20,
+          "demand_vcpu": 56.367,
+          "od_vcpu": 20.72,
+          "spot_vcpu": 69.807,
+          "od_nodes": 5.767,
+          "spot_nodes": 19.467,
+          "cost_usd": 2.004
+        },
+        {
+          "hour": 21,
+          "demand_vcpu": 53.577,
+          "od_vcpu": 22.015,
+          "spot_vcpu": 76.22,
+          "od_nodes": 6.05,
+          "spot_nodes": 20.9,
+          "cost_usd": 2.112
+        },
+        {
+          "hour": 22,
+          "demand_vcpu": 43.277,
+          "od_vcpu": 16.403,
+          "spot_vcpu": 57.042,
+          "od_nodes": 4.517,
+          "spot_nodes": 15.783,
+          "cost_usd": 1.597
+        },
+        {
+          "hour": 23,
+          "demand_vcpu": 42.134,
+          "od_vcpu": 16.157,
+          "spot_vcpu": 56.61,
+          "od_nodes": 4.383,
+          "spot_nodes": 15.333,
+          "cost_usd": 1.553
+        },
+        {
+          "hour": 24,
+          "demand_vcpu": 71.015,
+          "od_vcpu": 24.358,
+          "spot_vcpu": 83.003,
+          "od_nodes": 6.85,
+          "spot_nodes": 23.3,
+          "cost_usd": 2.401
+        },
+        {
+          "hour": 25,
+          "demand_vcpu": 102.722,
+          "od_vcpu": 37.432,
+          "spot_vcpu": 130.795,
+          "od_nodes": 10.167,
+          "spot_nodes": 35.517,
+          "cost_usd": 3.601
+        },
+        {
+          "hour": 26,
+          "demand_vcpu": 76.659,
+          "od_vcpu": 35.027,
+          "spot_vcpu": 121.977,
+          "od_nodes": 9.617,
+          "spot_nodes": 33.533,
+          "cost_usd": 3.395
+        },
+        {
+          "hour": 27,
+          "demand_vcpu": 94.905,
+          "od_vcpu": 33.053,
+          "spot_vcpu": 117.537,
+          "od_nodes": 9.067,
+          "spot_nodes": 32.3,
+          "cost_usd": 3.251
+        },
+        {
+          "hour": 28,
+          "demand_vcpu": 61.232,
+          "od_vcpu": 28.367,
+          "spot_vcpu": 100.763,
+          "od_nodes": 7.817,
+          "spot_nodes": 27.767,
+          "cost_usd": 2.778
+        },
+        {
+          "hour": 29,
+          "demand_vcpu": 56.425,
+          "od_vcpu": 26.887,
+          "spot_vcpu": 90.65,
+          "od_nodes": 7.333,
+          "spot_nodes": 24.733,
+          "cost_usd": 2.538
+        },
+        {
+          "hour": 30,
+          "demand_vcpu": 90.567,
+          "od_vcpu": 33.917,
+          "spot_vcpu": 119.51,
+          "od_nodes": 9.417,
+          "spot_nodes": 33.2,
+          "cost_usd": 3.362
+        },
+        {
+          "hour": 31,
+          "demand_vcpu": 73.863,
+          "od_vcpu": 31.882,
+          "spot_vcpu": 110.075,
+          "od_nodes": 8.717,
+          "spot_nodes": 30.083,
+          "cost_usd": 3.055
+        },
+        {
+          "hour": 32,
+          "demand_vcpu": 49.156,
+          "od_vcpu": 23.248,
+          "spot_vcpu": 79.057,
+          "od_nodes": 6.317,
+          "spot_nodes": 21.367,
+          "cost_usd": 2.188
+        },
+        {
+          "hour": 33,
+          "demand_vcpu": 41.362,
+          "od_vcpu": 18.623,
+          "spot_vcpu": 62.16,
+          "od_nodes": 5.133,
+          "spot_nodes": 17.067,
+          "cost_usd": 1.773
+        },
+        {
+          "hour": 34,
+          "demand_vcpu": 46.695,
+          "od_vcpu": 19.178,
+          "spot_vcpu": 64.318,
+          "od_nodes": 5.283,
+          "spot_nodes": 17.717,
+          "cost_usd": 1.826
+        },
+        {
+          "hour": 35,
+          "demand_vcpu": 84.223,
+          "od_vcpu": 30.34,
+          "spot_vcpu": 102.12,
+          "od_nodes": 8.333,
+          "spot_nodes": 28.233,
+          "cost_usd": 2.908
+        },
+        {
+          "hour": 36,
+          "demand_vcpu": 100.449,
+          "od_vcpu": 34.472,
+          "spot_vcpu": 120.743,
+          "od_nodes": 9.383,
+          "spot_nodes": 32.9,
+          "cost_usd": 3.336
+        },
+        {
+          "hour": 37,
+          "demand_vcpu": 86.539,
+          "od_vcpu": 32.128,
+          "spot_vcpu": 113.22,
+          "od_nodes": 8.817,
+          "spot_nodes": 30.967,
+          "cost_usd": 3.13
+        },
+        {
+          "hour": 38,
+          "demand_vcpu": 106.246,
+          "od_vcpu": 37.062,
+          "spot_vcpu": 130.302,
+          "od_nodes": 10.217,
+          "spot_nodes": 36.05,
+          "cost_usd": 3.641
+        },
+        {
+          "hour": 39,
+          "demand_vcpu": 141.659,
+          "od_vcpu": 47.052,
+          "spot_vcpu": 165.698,
+          "od_nodes": 12.817,
+          "spot_nodes": 45.35,
+          "cost_usd": 4.582
+        },
+        {
+          "hour": 40,
+          "demand_vcpu": 130.795,
+          "od_vcpu": 44.585,
+          "spot_vcpu": 155.338,
+          "od_nodes": 12.25,
+          "spot_nodes": 42.783,
+          "cost_usd": 4.333
+        },
+        {
+          "hour": 41,
+          "demand_vcpu": 134.423,
+          "od_vcpu": 47.483,
+          "spot_vcpu": 165.082,
+          "od_nodes": 12.9,
+          "spot_nodes": 44.917,
+          "cost_usd": 4.563
+        },
+        {
+          "hour": 42,
+          "demand_vcpu": 131.854,
+          "od_vcpu": 46.805,
+          "spot_vcpu": 162.553,
+          "od_nodes": 12.75,
+          "spot_nodes": 44.467,
+          "cost_usd": 4.514
+        },
+        {
+          "hour": 43,
+          "demand_vcpu": 127.6,
+          "od_vcpu": 44.955,
+          "spot_vcpu": 155.03,
+          "od_nodes": 12.283,
+          "spot_nodes": 42.3,
+          "cost_usd": 4.324
+        },
+        {
+          "hour": 44,
+          "demand_vcpu": 86.688,
+          "od_vcpu": 35.458,
+          "spot_vcpu": 125.677,
+          "od_nodes": 9.717,
+          "spot_nodes": 34.433,
+          "cost_usd": 3.456
+        },
+        {
+          "hour": 45,
+          "demand_vcpu": 119.654,
+          "od_vcpu": 40.7,
+          "spot_vcpu": 142.882,
+          "od_nodes": 11.1,
+          "spot_nodes": 38.85,
+          "cost_usd": 3.945
+        },
+        {
+          "hour": 46,
+          "demand_vcpu": 127.117,
+          "od_vcpu": 42.858,
+          "spot_vcpu": 151.022,
+          "od_nodes": 11.65,
+          "spot_nodes": 41.15,
+          "cost_usd": 4.164
+        },
+        {
+          "hour": 47,
+          "demand_vcpu": 122.339,
+          "od_vcpu": 43.722,
+          "spot_vcpu": 153.303,
+          "od_nodes": 11.883,
+          "spot_nodes": 41.633,
+          "cost_usd": 4.217
+        },
+        {
+          "hour": 48,
+          "demand_vcpu": 86.476,
+          "od_vcpu": 34.78,
+          "spot_vcpu": 121.792,
+          "od_nodes": 9.567,
+          "spot_nodes": 33.55,
+          "cost_usd": 3.394
+        },
+        {
+          "hour": 49,
+          "demand_vcpu": 107.544,
+          "od_vcpu": 38.542,
+          "spot_vcpu": 136.962,
+          "od_nodes": 10.45,
+          "spot_nodes": 37.15,
+          "cost_usd": 3.741
+        },
+        {
+          "hour": 50,
+          "demand_vcpu": 56.755,
+          "od_vcpu": 24.913,
+          "spot_vcpu": 85.285,
+          "od_nodes": 6.9,
+          "spot_nodes": 23.517,
+          "cost_usd": 2.395
+        },
+        {
+          "hour": 51,
+          "demand_vcpu": 69.173,
+          "od_vcpu": 26.27,
+          "spot_vcpu": 93.857,
+          "od_nodes": 7.267,
+          "spot_nodes": 26.1,
+          "cost_usd": 2.606
+        },
+        {
+          "hour": 52,
+          "demand_vcpu": 56.986,
+          "od_vcpu": 24.42,
+          "spot_vcpu": 85.778,
+          "od_nodes": 6.833,
+          "spot_nodes": 23.85,
+          "cost_usd": 2.407
+        },
+        {
+          "hour": 53,
+          "demand_vcpu": 69.675,
+          "od_vcpu": 28.675,
+          "spot_vcpu": 98.358,
+          "od_nodes": 7.783,
+          "spot_nodes": 26.75,
+          "cost_usd": 2.731
+        },
+        {
+          "hour": 54,
+          "demand_vcpu": 68.569,
+          "od_vcpu": 29.23,
+          "spot_vcpu": 104.772,
+          "od_nodes": 8.067,
+          "spot_nodes": 28.983,
+          "cost_usd": 2.901
+        },
+        {
+          "hour": 55,
+          "demand_vcpu": 54.237,
+          "od_vcpu": 25.345,
+          "spot_vcpu": 88.307,
+          "od_nodes": 7.017,
+          "spot_nodes": 24.333,
+          "cost_usd": 2.459
+        },
+        {
+          "hour": 56,
+          "demand_vcpu": 80.006,
+          "od_vcpu": 27.688,
+          "spot_vcpu": 95.83,
+          "od_nodes": 7.65,
+          "spot_nodes": 26.633,
+          "cost_usd": 2.7
+        },
+        {
+          "hour": 57,
+          "demand_vcpu": 108.188,
+          "od_vcpu": 38.542,
+          "spot_vcpu": 132.583,
+          "od_nodes": 10.483,
+          "spot_nodes": 35.967,
+          "cost_usd": 3.686
+        },
+        {
+          "hour": 58,
+          "demand_vcpu": 108.696,
+          "od_vcpu": 41.44,
+          "spot_vcpu": 142.018,
+          "od_nodes": 11.267,
+          "spot_nodes": 38.617,
+          "cost_usd": 3.961
+        },
+        {
+          "hour": 59,
+          "demand_vcpu": 99.733,
+          "od_vcpu": 34.163,
+          "spot_vcpu": 121.052,
+          "od_nodes": 9.4,
+          "spot_nodes": 33.183,
+          "cost_usd": 3.347
+        },
+        {
+          "hour": 60,
+          "demand_vcpu": 107.817,
+          "od_vcpu": 39.282,
+          "spot_vcpu": 135.543,
+          "od_nodes": 10.65,
+          "spot_nodes": 36.767,
+          "cost_usd": 3.752
+        },
+        {
+          "hour": 61,
+          "demand_vcpu": 137.542,
+          "od_vcpu": 46.127,
+          "spot_vcpu": 162.8,
+          "od_nodes": 12.633,
+          "spot_nodes": 44.733,
+          "cost_usd": 4.52
+        },
+        {
+          "hour": 62,
+          "demand_vcpu": 120.018,
+          "od_vcpu": 44.4,
+          "spot_vcpu": 157.003,
+          "od_nodes": 12.033,
+          "spot_nodes": 42.667,
+          "cost_usd": 4.301
+        },
+        {
+          "hour": 63,
+          "demand_vcpu": 131.715,
+          "od_vcpu": 43.845,
+          "spot_vcpu": 154.783,
+          "od_nodes": 11.95,
+          "spot_nodes": 42.3,
+          "cost_usd": 4.271
+        },
+        {
+          "hour": 64,
+          "demand_vcpu": 145.231,
+          "od_vcpu": 48.532,
+          "spot_vcpu": 169.83,
+          "od_nodes": 13.183,
+          "spot_nodes": 46.267,
+          "cost_usd": 4.693
+        },
+        {
+          "hour": 65,
+          "demand_vcpu": 124.692,
+          "od_vcpu": 43.043,
+          "spot_vcpu": 149.357,
+          "od_nodes": 11.7,
+          "spot_nodes": 40.633,
+          "cost_usd": 4.131
+        },
+        {
+          "hour": 66,
+          "demand_vcpu": 150.513,
+          "od_vcpu": 48.902,
+          "spot_vcpu": 170.015,
+          "od_nodes": 13.283,
+          "spot_nodes": 46.25,
+          "cost_usd": 4.71
+        },
+        {
+          "hour": 67,
+          "demand_vcpu": 145.145,
+          "od_vcpu": 47.545,
+          "spot_vcpu": 167.672,
+          "od_nodes": 12.917,
+          "spot_nodes": 45.55,
+          "cost_usd": 4.612
+        },
+        {
+          "hour": 68,
+          "demand_vcpu": 137.342,
+          "od_vcpu": 47.298,
+          "spot_vcpu": 166.377,
+          "od_nodes": 12.95,
+          "spot_nodes": 45.6,
+          "cost_usd": 4.615
+        },
+        {
+          "hour": 69,
+          "demand_vcpu": 129.092,
+          "od_vcpu": 49.642,
+          "spot_vcpu": 174.517,
+          "od_nodes": 13.517,
+          "spot_nodes": 47.5,
+          "cost_usd": 4.795
+        },
+        {
+          "hour": 70,
+          "demand_vcpu": 119.618,
+          "od_vcpu": 41.748,
+          "spot_vcpu": 146.89,
+          "od_nodes": 11.383,
+          "spot_nodes": 40.033,
+          "cost_usd": 4.049
+        },
+        {
+          "hour": 71,
+          "demand_vcpu": 151.683,
+          "od_vcpu": 49.58,
+          "spot_vcpu": 174.578,
+          "od_nodes": 13.567,
+          "spot_nodes": 47.817,
+          "cost_usd": 4.834
+        }
+      ]
+    },
+    "p3plus2": {
+      "label": "P3+ v2 (exploratory)",
+      "monthly_usd": 1832.4182419774177,
+      "cost_by_pool_30d_usd": {
+        "on-demand": 632.5573333328873,
+        "spot-a": 587.4544666657607,
+        "spot-b": 587.3048222213218
+      },
+      "availability": 0.9999801779427409,
+      "violation_minutes": 8.0,
+      "interruptions": 511,
+      "node_launches": 14096,
+      "regimes": {
+        "low": {
+          "minutes": 18873,
+          "share_of_month": 0.436875,
+          "demand_band_vcpu": [
+            0.0,
+            50.0
+          ],
+          "mean_demand_vcpu": 42.501217427012136,
+          "requests_offered": 962550571.8,
+          "requests_processed": 962550571.8,
+          "throughput_rps_mean": 850.0243485402427,
+          "throughput_rps_max": 999.8480000000001,
+          "cpu_utilisation_of_ready_pct": 49.90404527676506,
+          "memory_utilisation_derived_pct": 1.9922600919382787,
+          "pods_mean": 85.58543951677,
+          "od_nodes_mean": 3.437450325862343,
+          "spot_nodes_mean": 12.861071371800985,
+          "od_nodes_max": 8,
+          "spot_nodes_max": 32,
+          "nodes_mean": 16.29852169766333,
+          "on_demand_vcpu_mean": 14.135744184814286,
+          "spot_vcpu_mean": 75.5946325438457,
+          "spot_share_of_ready_capacity": 0.8424642278326765,
+          "p95_mean_ms": 46.000013610619085,
+          "p95_p95_ms": 46.00000009103016,
+          "availability": 1.0,
+          "violation_minutes": 0,
+          "cost_per_hour_usd": 1.731146434946856,
+          "cost_per_million_requests_usd": 0.5657179238844993
+        },
+        "normal": {
+          "minutes": 6178,
+          "share_of_month": 0.14300925925925925,
+          "demand_band_vcpu": [
+            60.0,
+            80.0
+          ],
+          "mean_demand_vcpu": 69.21114970864357,
+          "requests_offered": 513103779.47999996,
+          "requests_processed": 513103779.47999996,
+          "throughput_rps_mean": 1384.2229941728715,
+          "throughput_rps_max": 1598.6480000000001,
+          "cpu_utilisation_of_ready_pct": 53.57937784175076,
+          "memory_utilisation_derived_pct": 2.1002153018719305,
+          "pods_mean": 138.92586597604404,
+          "od_nodes_mean": 4.20670119779864,
+          "spot_nodes_mean": 18.51748138556167,
+          "od_nodes_max": 8,
+          "spot_nodes_max": 36,
+          "nodes_mean": 22.72418258336031,
+          "on_demand_vcpu_mean": 20.692797021689866,
+          "spot_vcpu_mean": 112.63904176108775,
+          "spot_share_of_ready_capacity": 0.8448022827060663,
+          "p95_mean_ms": 46.01264213669953,
+          "p95_p95_ms": 46.00000001919168,
+          "availability": 1.0,
+          "violation_minutes": 0,
+          "cost_per_hour_usd": 2.586264810620164,
+          "cost_per_million_requests_usd": 0.5189965019098757
+        },
+        "peak": {
+          "minutes": 2548,
+          "share_of_month": 0.05898148148148148,
+          "demand_band_vcpu": [
+            140.0,
+            160.0
+          ],
+          "mean_demand_vcpu": 149.79797001569858,
+          "requests_offered": 458022273.12,
+          "requests_processed": 458022273.12,
+          "throughput_rps_mean": 2995.959400313972,
+          "throughput_rps_max": 3199.916,
+          "cpu_utilisation_of_ready_pct": 64.85045776284724,
+          "memory_utilisation_derived_pct": 2.6147153126790657,
+          "pods_mean": 300.0945839874411,
+          "od_nodes_mean": 6.251177394034537,
+          "spot_nodes_mean": 29.107927786499214,
+          "od_nodes_max": 10,
+          "spot_nodes_max": 36,
+          "nodes_mean": 35.35910518053375,
+          "on_demand_vcpu_mean": 36.002080062794356,
+          "spot_vcpu_mean": 196.0526687598117,
+          "spot_share_of_ready_capacity": 0.844855232459319,
+          "p95_mean_ms": 46.000034171608405,
+          "p95_p95_ms": 46.000000000001,
+          "availability": 1.0,
+          "violation_minutes": 0,
+          "cost_per_hour_usd": 4.419007326014281,
+          "cost_per_million_requests_usd": 0.40971918206746283
+        }
+      },
+      "hourly_first_72h": [
+        {
+          "hour": 0,
+          "demand_vcpu": 40.061,
+          "od_vcpu": 11.1,
+          "spot_vcpu": 56.487,
+          "od_nodes": 3.0,
+          "spot_nodes": 12.033,
+          "cost_usd": 1.328
+        },
+        {
+          "hour": 1,
+          "demand_vcpu": 41.294,
+          "od_vcpu": 11.242,
+          "spot_vcpu": 58.068,
+          "od_nodes": 3.117,
+          "spot_nodes": 12.283,
+          "cost_usd": 1.36
+        },
+        {
+          "hour": 2,
+          "demand_vcpu": 102.899,
+          "od_vcpu": 24.083,
+          "spot_vcpu": 133.333,
+          "od_nodes": 5.333,
+          "spot_nodes": 21.3,
+          "cost_usd": 3.063
+        },
+        {
+          "hour": 3,
+          "demand_vcpu": 80.153,
+          "od_vcpu": 21.34,
+          "spot_vcpu": 119.627,
+          "od_nodes": 4.383,
+          "spot_nodes": 18.767,
+          "cost_usd": 2.684
+        },
+        {
+          "hour": 4,
+          "demand_vcpu": 62.336,
+          "od_vcpu": 18.443,
+          "spot_vcpu": 93.123,
+          "od_nodes": 4.15,
+          "spot_nodes": 15.8,
+          "cost_usd": 2.199
+        },
+        {
+          "hour": 5,
+          "demand_vcpu": 41.661,
+          "od_vcpu": 11.772,
+          "spot_vcpu": 64.083,
+          "od_nodes": 3.017,
+          "spot_nodes": 12.3,
+          "cost_usd": 1.454
+        },
+        {
+          "hour": 6,
+          "demand_vcpu": 61.163,
+          "od_vcpu": 15.192,
+          "spot_vcpu": 85.08,
+          "od_nodes": 3.75,
+          "spot_nodes": 14.233,
+          "cost_usd": 1.971
+        },
+        {
+          "hour": 7,
+          "demand_vcpu": 83.341,
+          "od_vcpu": 21.508,
+          "spot_vcpu": 117.315,
+          "od_nodes": 3.683,
+          "spot_nodes": 18.45,
+          "cost_usd": 2.643
+        },
+        {
+          "hour": 8,
+          "demand_vcpu": 52.964,
+          "od_vcpu": 15.43,
+          "spot_vcpu": 78.593,
+          "od_nodes": 4.0,
+          "spot_nodes": 14.733,
+          "cost_usd": 1.849
+        },
+        {
+          "hour": 9,
+          "demand_vcpu": 52.237,
+          "od_vcpu": 14.168,
+          "spot_vcpu": 74.775,
+          "od_nodes": 3.383,
+          "spot_nodes": 13.583,
+          "cost_usd": 1.762
+        },
+        {
+          "hour": 10,
+          "demand_vcpu": 49.044,
+          "od_vcpu": 14.538,
+          "spot_vcpu": 74.843,
+          "od_nodes": 3.417,
+          "spot_nodes": 13.233,
+          "cost_usd": 1.733
+        },
+        {
+          "hour": 11,
+          "demand_vcpu": 64.473,
+          "od_vcpu": 16.748,
+          "spot_vcpu": 95.212,
+          "od_nodes": 3.783,
+          "spot_nodes": 15.75,
+          "cost_usd": 2.166
+        },
+        {
+          "hour": 12,
+          "demand_vcpu": 49.733,
+          "od_vcpu": 14.508,
+          "spot_vcpu": 76.413,
+          "od_nodes": 3.65,
+          "spot_nodes": 13.633,
+          "cost_usd": 1.781
+        },
+        {
+          "hour": 13,
+          "demand_vcpu": 40.03,
+          "od_vcpu": 11.242,
+          "spot_vcpu": 57.003,
+          "od_nodes": 3.083,
+          "spot_nodes": 11.9,
+          "cost_usd": 1.334
+        },
+        {
+          "hour": 14,
+          "demand_vcpu": 40.239,
+          "od_vcpu": 11.1,
+          "spot_vcpu": 56.4,
+          "od_nodes": 3.0,
+          "spot_nodes": 12.067,
+          "cost_usd": 1.327
+        },
+        {
+          "hour": 15,
+          "demand_vcpu": 50.214,
+          "od_vcpu": 13.652,
+          "spot_vcpu": 76.592,
+          "od_nodes": 3.55,
+          "spot_nodes": 15.017,
+          "cost_usd": 1.781
+        },
+        {
+          "hour": 16,
+          "demand_vcpu": 55.584,
+          "od_vcpu": 18.132,
+          "spot_vcpu": 90.988,
+          "od_nodes": 4.017,
+          "spot_nodes": 15.583,
+          "cost_usd": 2.185
+        },
+        {
+          "hour": 17,
+          "demand_vcpu": 52.312,
+          "od_vcpu": 14.408,
+          "spot_vcpu": 76.863,
+          "od_nodes": 3.483,
+          "spot_nodes": 14.033,
+          "cost_usd": 1.778
+        },
+        {
+          "hour": 18,
+          "demand_vcpu": 68.635,
+          "od_vcpu": 18.07,
+          "spot_vcpu": 100.58,
+          "od_nodes": 3.333,
+          "spot_nodes": 18.267,
+          "cost_usd": 2.325
+        },
+        {
+          "hour": 19,
+          "demand_vcpu": 58.865,
+          "od_vcpu": 18.713,
+          "spot_vcpu": 99.457,
+          "od_nodes": 4.3,
+          "spot_nodes": 16.633,
+          "cost_usd": 2.31
+        },
+        {
+          "hour": 20,
+          "demand_vcpu": 56.367,
+          "od_vcpu": 16.507,
+          "spot_vcpu": 87.407,
+          "od_nodes": 3.7,
+          "spot_nodes": 14.533,
+          "cost_usd": 2.057
+        },
+        {
+          "hour": 21,
+          "demand_vcpu": 53.577,
+          "od_vcpu": 15.878,
+          "spot_vcpu": 82.7,
+          "od_nodes": 3.65,
+          "spot_nodes": 13.267,
+          "cost_usd": 1.892
+        },
+        {
+          "hour": 22,
+          "demand_vcpu": 43.277,
+          "od_vcpu": 11.698,
+          "spot_vcpu": 63.915,
+          "od_nodes": 3.183,
+          "spot_nodes": 11.617,
+          "cost_usd": 1.492
+        },
+        {
+          "hour": 23,
+          "demand_vcpu": 42.134,
+          "od_vcpu": 12.512,
+          "spot_vcpu": 61.678,
+          "od_nodes": 3.183,
+          "spot_nodes": 12.55,
+          "cost_usd": 1.447
+        },
+        {
+          "hour": 24,
+          "demand_vcpu": 71.015,
+          "od_vcpu": 18.353,
+          "spot_vcpu": 97.973,
+          "od_nodes": 4.533,
+          "spot_nodes": 16.533,
+          "cost_usd": 2.332
+        },
+        {
+          "hour": 25,
+          "demand_vcpu": 102.722,
+          "od_vcpu": 27.1,
+          "spot_vcpu": 147.45,
+          "od_nodes": 4.083,
+          "spot_nodes": 23.0,
+          "cost_usd": 3.298
+        },
+        {
+          "hour": 26,
+          "demand_vcpu": 76.659,
+          "od_vcpu": 25.203,
+          "spot_vcpu": 141.2,
+          "od_nodes": 4.983,
+          "spot_nodes": 22.567,
+          "cost_usd": 3.183
+        },
+        {
+          "hour": 27,
+          "demand_vcpu": 94.905,
+          "od_vcpu": 24.87,
+          "spot_vcpu": 132.472,
+          "od_nodes": 4.4,
+          "spot_nodes": 21.583,
+          "cost_usd": 3.056
+        },
+        {
+          "hour": 28,
+          "demand_vcpu": 61.232,
+          "od_vcpu": 22.573,
+          "spot_vcpu": 116.253,
+          "od_nodes": 4.067,
+          "spot_nodes": 18.067,
+          "cost_usd": 2.705
+        },
+        {
+          "hour": 29,
+          "demand_vcpu": 56.425,
+          "od_vcpu": 19.102,
+          "spot_vcpu": 98.697,
+          "od_nodes": 4.05,
+          "spot_nodes": 15.6,
+          "cost_usd": 2.265
+        },
+        {
+          "hour": 30,
+          "demand_vcpu": 90.567,
+          "od_vcpu": 26.81,
+          "spot_vcpu": 143.51,
+          "od_nodes": 4.7,
+          "spot_nodes": 23.3,
+          "cost_usd": 3.36
+        },
+        {
+          "hour": 31,
+          "demand_vcpu": 73.863,
+          "od_vcpu": 23.225,
+          "spot_vcpu": 126.92,
+          "od_nodes": 4.417,
+          "spot_nodes": 20.0,
+          "cost_usd": 2.853
+        },
+        {
+          "hour": 32,
+          "demand_vcpu": 49.156,
+          "od_vcpu": 15.765,
+          "spot_vcpu": 88.473,
+          "od_nodes": 3.583,
+          "spot_nodes": 13.0,
+          "cost_usd": 1.958
+        },
+        {
+          "hour": 33,
+          "demand_vcpu": 41.362,
+          "od_vcpu": 13.928,
+          "spot_vcpu": 68.043,
+          "od_nodes": 4.117,
+          "spot_nodes": 11.333,
+          "cost_usd": 1.645
+        },
+        {
+          "hour": 34,
+          "demand_vcpu": 46.695,
+          "od_vcpu": 15.103,
+          "spot_vcpu": 75.847,
+          "od_nodes": 3.867,
+          "spot_nodes": 13.2,
+          "cost_usd": 1.8
+        },
+        {
+          "hour": 35,
+          "demand_vcpu": 84.223,
+          "od_vcpu": 22.103,
+          "spot_vcpu": 119.032,
+          "od_nodes": 3.9,
+          "spot_nodes": 19.35,
+          "cost_usd": 2.722
+        },
+        {
+          "hour": 36,
+          "demand_vcpu": 100.449,
+          "od_vcpu": 23.837,
+          "spot_vcpu": 134.917,
+          "od_nodes": 3.467,
+          "spot_nodes": 20.233,
+          "cost_usd": 2.98
+        },
+        {
+          "hour": 37,
+          "demand_vcpu": 86.539,
+          "od_vcpu": 22.478,
+          "spot_vcpu": 126.472,
+          "od_nodes": 4.65,
+          "spot_nodes": 20.367,
+          "cost_usd": 2.836
+        },
+        {
+          "hour": 38,
+          "demand_vcpu": 106.246,
+          "od_vcpu": 26.472,
+          "spot_vcpu": 148.302,
+          "od_nodes": 5.25,
+          "spot_nodes": 22.533,
+          "cost_usd": 3.362
+        },
+        {
+          "hour": 39,
+          "demand_vcpu": 141.659,
+          "od_vcpu": 33.693,
+          "spot_vcpu": 182.51,
+          "od_nodes": 5.633,
+          "spot_nodes": 26.7,
+          "cost_usd": 4.115
+        },
+        {
+          "hour": 40,
+          "demand_vcpu": 130.795,
+          "od_vcpu": 32.122,
+          "spot_vcpu": 179.38,
+          "od_nodes": 5.717,
+          "spot_nodes": 26.067,
+          "cost_usd": 4.037
+        },
+        {
+          "hour": 41,
+          "demand_vcpu": 134.423,
+          "od_vcpu": 33.113,
+          "spot_vcpu": 183.71,
+          "od_nodes": 5.133,
+          "spot_nodes": 26.833,
+          "cost_usd": 4.076
+        },
+        {
+          "hour": 42,
+          "demand_vcpu": 131.854,
+          "od_vcpu": 32.812,
+          "spot_vcpu": 184.385,
+          "od_nodes": 5.317,
+          "spot_nodes": 27.65,
+          "cost_usd": 4.109
+        },
+        {
+          "hour": 43,
+          "demand_vcpu": 127.6,
+          "od_vcpu": 31.842,
+          "spot_vcpu": 174.513,
+          "od_nodes": 6.217,
+          "spot_nodes": 24.467,
+          "cost_usd": 3.922
+        },
+        {
+          "hour": 44,
+          "demand_vcpu": 86.688,
+          "od_vcpu": 25.03,
+          "spot_vcpu": 138.138,
+          "od_nodes": 5.133,
+          "spot_nodes": 20.083,
+          "cost_usd": 3.136
+        },
+        {
+          "hour": 45,
+          "demand_vcpu": 119.654,
+          "od_vcpu": 29.915,
+          "spot_vcpu": 156.872,
+          "od_nodes": 6.15,
+          "spot_nodes": 23.517,
+          "cost_usd": 3.613
+        },
+        {
+          "hour": 46,
+          "demand_vcpu": 127.117,
+          "od_vcpu": 30.047,
+          "spot_vcpu": 167.685,
+          "od_nodes": 4.933,
+          "spot_nodes": 25.417,
+          "cost_usd": 3.752
+        },
+        {
+          "hour": 47,
+          "demand_vcpu": 122.339,
+          "od_vcpu": 30.695,
+          "spot_vcpu": 167.508,
+          "od_nodes": 4.417,
+          "spot_nodes": 24.717,
+          "cost_usd": 3.731
+        },
+        {
+          "hour": 48,
+          "demand_vcpu": 86.476,
+          "od_vcpu": 24.837,
+          "spot_vcpu": 135.378,
+          "od_nodes": 4.7,
+          "spot_nodes": 21.117,
+          "cost_usd": 3.103
+        },
+        {
+          "hour": 49,
+          "demand_vcpu": 107.544,
+          "od_vcpu": 28.138,
+          "spot_vcpu": 153.472,
+          "od_nodes": 5.383,
+          "spot_nodes": 23.317,
+          "cost_usd": 3.438
+        },
+        {
+          "hour": 50,
+          "demand_vcpu": 56.755,
+          "od_vcpu": 17.43,
+          "spot_vcpu": 100.903,
+          "od_nodes": 3.033,
+          "spot_nodes": 17.3,
+          "cost_usd": 2.239
+        },
+        {
+          "hour": 51,
+          "demand_vcpu": 69.173,
+          "od_vcpu": 19.53,
+          "spot_vcpu": 106.582,
+          "od_nodes": 4.1,
+          "spot_nodes": 18.117,
+          "cost_usd": 2.465
+        },
+        {
+          "hour": 52,
+          "demand_vcpu": 56.986,
+          "od_vcpu": 17.828,
+          "spot_vcpu": 93.702,
+          "od_nodes": 4.183,
+          "spot_nodes": 14.65,
+          "cost_usd": 2.188
+        },
+        {
+          "hour": 53,
+          "demand_vcpu": 69.675,
+          "od_vcpu": 19.912,
+          "spot_vcpu": 112.85,
+          "od_nodes": 4.283,
+          "spot_nodes": 19.067,
+          "cost_usd": 2.534
+        },
+        {
+          "hour": 54,
+          "demand_vcpu": 68.569,
+          "od_vcpu": 22.522,
+          "spot_vcpu": 122.797,
+          "od_nodes": 4.717,
+          "spot_nodes": 20.8,
+          "cost_usd": 2.834
+        },
+        {
+          "hour": 55,
+          "demand_vcpu": 54.237,
+          "od_vcpu": 19.222,
+          "spot_vcpu": 103.2,
+          "od_nodes": 4.65,
+          "spot_nodes": 18.4,
+          "cost_usd": 2.381
+        },
+        {
+          "hour": 56,
+          "demand_vcpu": 80.006,
+          "od_vcpu": 20.247,
+          "spot_vcpu": 111.087,
+          "od_nodes": 4.033,
+          "spot_nodes": 18.367,
+          "cost_usd": 2.554
+        },
+        {
+          "hour": 57,
+          "demand_vcpu": 108.188,
+          "od_vcpu": 26.642,
+          "spot_vcpu": 149.777,
+          "od_nodes": 5.25,
+          "spot_nodes": 22.233,
+          "cost_usd": 3.341
+        },
+        {
+          "hour": 58,
+          "demand_vcpu": 108.696,
+          "od_vcpu": 28.825,
+          "spot_vcpu": 154.588,
+          "od_nodes": 5.45,
+          "spot_nodes": 24.15,
+          "cost_usd": 3.506
+        },
+        {
+          "hour": 59,
+          "demand_vcpu": 99.733,
+          "od_vcpu": 25.242,
+          "spot_vcpu": 137.142,
+          "od_nodes": 5.25,
+          "spot_nodes": 21.883,
+          "cost_usd": 3.148
+        },
+        {
+          "hour": 60,
+          "demand_vcpu": 107.817,
+          "od_vcpu": 28.063,
+          "spot_vcpu": 152.508,
+          "od_nodes": 5.633,
+          "spot_nodes": 22.717,
+          "cost_usd": 3.426
+        },
+        {
+          "hour": 61,
+          "demand_vcpu": 137.542,
+          "od_vcpu": 32.747,
+          "spot_vcpu": 183.232,
+          "od_nodes": 5.9,
+          "spot_nodes": 28.317,
+          "cost_usd": 4.114
+        },
+        {
+          "hour": 62,
+          "demand_vcpu": 120.018,
+          "od_vcpu": 31.078,
+          "spot_vcpu": 173.92,
+          "od_nodes": 5.583,
+          "spot_nodes": 26.067,
+          "cost_usd": 3.873
+        },
+        {
+          "hour": 63,
+          "demand_vcpu": 131.715,
+          "od_vcpu": 31.237,
+          "spot_vcpu": 175.583,
+          "od_nodes": 4.6,
+          "spot_nodes": 27.533,
+          "cost_usd": 3.914
+        },
+        {
+          "hour": 64,
+          "demand_vcpu": 145.231,
+          "od_vcpu": 33.407,
+          "spot_vcpu": 190.553,
+          "od_nodes": 5.667,
+          "spot_nodes": 27.667,
+          "cost_usd": 4.213
+        },
+        {
+          "hour": 65,
+          "demand_vcpu": 124.692,
+          "od_vcpu": 30.423,
+          "spot_vcpu": 170.813,
+          "od_nodes": 5.433,
+          "spot_nodes": 25.6,
+          "cost_usd": 3.8
+        },
+        {
+          "hour": 66,
+          "demand_vcpu": 150.513,
+          "od_vcpu": 34.342,
+          "spot_vcpu": 190.67,
+          "od_nodes": 6.217,
+          "spot_nodes": 27.467,
+          "cost_usd": 4.254
+        },
+        {
+          "hour": 67,
+          "demand_vcpu": 145.145,
+          "od_vcpu": 32.982,
+          "spot_vcpu": 184.338,
+          "od_nodes": 5.45,
+          "spot_nodes": 26.917,
+          "cost_usd": 4.102
+        },
+        {
+          "hour": 68,
+          "demand_vcpu": 137.342,
+          "od_vcpu": 33.61,
+          "spot_vcpu": 187.503,
+          "od_nodes": 5.433,
+          "spot_nodes": 28.267,
+          "cost_usd": 4.196
+        },
+        {
+          "hour": 69,
+          "demand_vcpu": 129.092,
+          "od_vcpu": 35.413,
+          "spot_vcpu": 192.735,
+          "od_nodes": 6.267,
+          "spot_nodes": 28.083,
+          "cost_usd": 4.339
+        },
+        {
+          "hour": 70,
+          "demand_vcpu": 119.618,
+          "od_vcpu": 30.145,
+          "spot_vcpu": 159.395,
+          "od_nodes": 5.117,
+          "spot_nodes": 23.817,
+          "cost_usd": 3.634
+        },
+        {
+          "hour": 71,
+          "demand_vcpu": 151.683,
+          "od_vcpu": 37.133,
+          "spot_vcpu": 195.98,
+          "od_nodes": 6.767,
+          "spot_nodes": 27.867,
+          "cost_usd": 4.46
+        }
+      ]
+    }
+  }
+}

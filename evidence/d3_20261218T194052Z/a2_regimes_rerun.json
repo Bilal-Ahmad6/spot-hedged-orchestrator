@@ -1,0 +1,218 @@
+{
+  "description": "Assignment 2 section 3.4 regimes; see scripts/a2_regimes.py",
+  "setting": {
+    "discount": 0.65,
+    "on_demand_usd_per_vcpu_hour": 0.04,
+    "interruption": "independent",
+    "assumed_q": 0.1667,
+    "notice_seconds": 120,
+    "headroom_h": 0.15,
+    "seed": 7,
+    "requests_per_vcpu_second": 20.0,
+    "regimes_vcpu": {
+      "low": [
+        0.0,
+        50.0
+      ],
+      "normal": [
+        60.0,
+        80.0
+      ],
+      "peak": [
+        140.0,
+        160.0
+      ]
+    }
+  },
+  "policies": {
+    "p1": {
+      "label": "P1 on-demand HPA+CA",
+      "cost_30d_usd": 2630.474666672146,
+      "monthly_usd": 2667.0090370425924,
+      "cost_by_pool_30d_usd": {
+        "on-demand": 2630.474666672146,
+        "spot-a": 0.0,
+        "spot-b": 0.0
+      },
+      "availability": 0.9974546037540054,
+      "violation_minutes": 1224.0,
+      "total_requests": 3628799930.2798843,
+      "node_hours_30d": 8220.233333333334,
+      "node_launches_30d": 2735,
+      "cost_per_million_requests_usd": 0.7248883149281975,
+      "regimes": {
+        "low": {
+          "minutes": 18873,
+          "share_of_month": 0.436875,
+          "mean_demand_vcpu": 42.501217427012136,
+          "mean_requests_per_s": 850.0243485402427,
+          "mean_on_demand_vcpu": 56.67229375298046,
+          "mean_spot_vcpu": 0.0,
+          "spot_share_of_ready_capacity": 0.0,
+          "cost_per_hour_usd": 2.344530281357524,
+          "cost_per_million_requests_usd": 0.7661644194152971,
+          "p95_mean_ms": 52.063516050042736,
+          "p95_p95_ms": 51.204321400705986,
+          "availability": 0.9998356389319845,
+          "violation_minutes": 104
+        },
+        "normal": {
+          "minutes": 6178,
+          "share_of_month": 0.14300925925925925,
+          "mean_demand_vcpu": 69.21114970864357,
+          "mean_requests_per_s": 1384.2229941728715,
+          "mean_on_demand_vcpu": 86.40003237293625,
+          "mean_spot_vcpu": 0.0,
+          "spot_share_of_ready_capacity": 0.0,
+          "cost_per_hour_usd": 3.6579173411136274,
+          "cost_per_million_requests_usd": 0.7340494664419979,
+          "p95_mean_ms": 117.17228870274613,
+          "p95_p95_ms": 1000.0,
+          "availability": 0.9946538887653879,
+          "violation_minutes": 464
+        },
+        "peak": {
+          "minutes": 2548,
+          "share_of_month": 0.05898148148148148,
+          "mean_demand_vcpu": 149.79797001569858,
+          "mean_requests_per_s": 2995.959400313972,
+          "mean_on_demand_vcpu": 170.69038461538457,
+          "mean_spot_vcpu": 0.0,
+          "spot_share_of_ready_capacity": 0.0,
+          "cost_per_hour_usd": 7.133061224490975,
+          "cost_per_million_requests_usd": 0.6613593947515741,
+          "p95_mean_ms": 52.64923553988697,
+          "p95_p95_ms": 48.48487472601909,
+          "availability": 0.9993825996319485,
+          "violation_minutes": 16
+        }
+      }
+    },
+    "p3": {
+      "label": "P3 hedged",
+      "cost_30d_usd": 1942.1977777500997,
+      "monthly_usd": 1969.1727468855179,
+      "cost_by_pool_30d_usd": {
+        "on-demand": 877.7342222166232,
+        "spot-a": 532.0874222163952,
+        "spot-b": 532.3761333275164
+      },
+      "availability": 0.9997775495327631,
+      "violation_minutes": 59.0,
+      "total_requests": 3628799930.2798843,
+      "node_hours_30d": 24494.116666666665,
+      "node_launches_30d": 11499,
+      "cost_per_million_requests_usd": 0.5352176518588889,
+      "regimes": {
+        "low": {
+          "minutes": 18873,
+          "share_of_month": 0.436875,
+          "mean_demand_vcpu": 42.501217427012136,
+          "mean_requests_per_s": 850.0243485402427,
+          "mean_on_demand_vcpu": 19.938986912520534,
+          "mean_spot_vcpu": 68.16955438986912,
+          "spot_share_of_ready_capacity": 0.7736997274294932,
+          "cost_per_hour_usd": 1.9013923947499878,
+          "cost_per_million_requests_usd": 0.6213522647959937,
+          "p95_mean_ms": 46.10939443945974,
+          "p95_p95_ms": 46.00000047330727,
+          "availability": 0.9999989485435574,
+          "violation_minutes": 2
+        },
+        "normal": {
+          "minutes": 6178,
+          "share_of_month": 0.14300925925925925,
+          "mean_demand_vcpu": 69.21114970864357,
+          "mean_requests_per_s": 1384.2229941728715,
+          "mean_on_demand_vcpu": 27.67753318225963,
+          "mean_spot_vcpu": 96.11914859177729,
+          "spot_share_of_ready_capacity": 0.7764275036646073,
+          "cost_per_hour_usd": 2.6983122908863724,
+          "cost_per_million_requests_usd": 0.541481535177615,
+          "p95_mean_ms": 46.95857833830873,
+          "p95_p95_ms": 46.00005862491083,
+          "availability": 0.99985791318849,
+          "violation_minutes": 6
+        },
+        "peak": {
+          "minutes": 2548,
+          "share_of_month": 0.05898148148148148,
+          "mean_demand_vcpu": 149.79797001569858,
+          "mean_requests_per_s": 2995.959400313972,
+          "mean_on_demand_vcpu": 49.41271585557301,
+          "mean_spot_vcpu": 173.70105965463114,
+          "spot_share_of_ready_capacity": 0.7785313087792148,
+          "cost_per_hour_usd": 4.819533228605845,
+          "cost_per_million_requests_usd": 0.4468549306869748,
+          "p95_mean_ms": 48.247341216445996,
+          "p95_p95_ms": 46.0000000006466,
+          "availability": 0.9998249515695955,
+          "violation_minutes": 6
+        }
+      }
+    },
+    "p3plus2": {
+      "label": "P3+ v2 (exploratory)",
+      "cost_30d_usd": 1807.3166222243026,
+      "monthly_usd": 1832.4182419774177,
+      "cost_by_pool_30d_usd": {
+        "on-demand": 632.5573333328873,
+        "spot-a": 587.4544666657607,
+        "spot-b": 587.3048222213218
+      },
+      "availability": 0.9999801779427409,
+      "violation_minutes": 8.0,
+      "total_requests": 3628799930.2798843,
+      "node_hours_30d": 15581.18888888889,
+      "node_launches_30d": 14096,
+      "cost_per_million_requests_usd": 0.4980480205435043,
+      "regimes": {
+        "low": {
+          "minutes": 18873,
+          "share_of_month": 0.436875,
+          "mean_demand_vcpu": 42.501217427012136,
+          "mean_requests_per_s": 850.0243485402427,
+          "mean_on_demand_vcpu": 14.135744184814286,
+          "mean_spot_vcpu": 75.5946325438457,
+          "spot_share_of_ready_capacity": 0.8424642278326766,
+          "cost_per_hour_usd": 1.731146434946856,
+          "cost_per_million_requests_usd": 0.5657179238844993,
+          "p95_mean_ms": 46.000013610619085,
+          "p95_p95_ms": 46.00000009103016,
+          "availability": 1.0,
+          "violation_minutes": 0
+        },
+        "normal": {
+          "minutes": 6178,
+          "share_of_month": 0.14300925925925925,
+          "mean_demand_vcpu": 69.21114970864357,
+          "mean_requests_per_s": 1384.2229941728715,
+          "mean_on_demand_vcpu": 20.692797021689866,
+          "mean_spot_vcpu": 112.63904176108775,
+          "spot_share_of_ready_capacity": 0.8448022827060663,
+          "cost_per_hour_usd": 2.586264810620164,
+          "cost_per_million_requests_usd": 0.5189965019098757,
+          "p95_mean_ms": 46.01264213669953,
+          "p95_p95_ms": 46.00000001919168,
+          "availability": 1.0,
+          "violation_minutes": 0
+        },
+        "peak": {
+          "minutes": 2548,
+          "share_of_month": 0.05898148148148148,
+          "mean_demand_vcpu": 149.79797001569858,
+          "mean_requests_per_s": 2995.959400313972,
+          "mean_on_demand_vcpu": 36.002080062794356,
+          "mean_spot_vcpu": 196.0526687598117,
+          "spot_share_of_ready_capacity": 0.8448552324593188,
+          "cost_per_hour_usd": 4.419007326014281,
+          "cost_per_million_requests_usd": 0.40971918206746283,
+          "p95_mean_ms": 46.000034171608405,
+          "p95_p95_ms": 46.000000000001,
+          "availability": 1.0,
+          "violation_minutes": 0
+        }
+      }
+    }
+  }
+}

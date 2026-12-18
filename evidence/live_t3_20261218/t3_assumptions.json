@@ -1,0 +1,68 @@
+{
+  "assumed": {
+    "lead_time_seconds": 90,
+    "pod_cpu_request_milli": 500
+  },
+  "measured": {
+    "pod_memory": {
+      "error": "error: Metrics API not available",
+      "pods": []
+    },
+    "http_sizes": {
+      "requests": 100,
+      "failures": 0,
+      "request_bytes_mean": 83.0,
+      "response_wire_bytes_mean": 154.0,
+      "response_body_bytes_mean": 2.0
+    },
+    "image_size": {
+      "image": "spothedge-app:dev",
+      "bytes": 51891797,
+      "mib": 49.49,
+      "mb": 51.89
+    },
+    "startup_delay": {
+      "deployment": "svc-spot",
+      "original_replicas": 2,
+      "scaled_replicas": 3,
+      "startup_seconds": 4.404
+    }
+  },
+  "comparison": [
+    {
+      "metric": "Memory per pod",
+      "unit": "MiB",
+      "assumed": "not specified in configs",
+      "measured": "error: error: Metrics API not available",
+      "notes": "kubectl top pods under load"
+    },
+    {
+      "metric": "Request size (HTTP wire)",
+      "unit": "bytes",
+      "assumed": "not specified in configs",
+      "measured": "83.0",
+      "notes": "100 requests"
+    },
+    {
+      "metric": "Response size (HTTP wire / body)",
+      "unit": "bytes",
+      "assumed": "not specified in configs",
+      "measured": "154.0 / 2.0",
+      "notes": "wire includes HTTP headers"
+    },
+    {
+      "metric": "Container image size",
+      "unit": "MiB",
+      "assumed": "not specified in configs",
+      "measured": "49.49 (51.89 MB)",
+      "notes": "spothedge-app:dev"
+    },
+    {
+      "metric": "Node/pod start-up delay",
+      "unit": "s",
+      "assumed": "90",
+      "measured": "4.404",
+      "notes": "scale request -> deployment ready"
+    }
+  ]
+}
