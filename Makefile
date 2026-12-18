@@ -7,7 +7,7 @@ LINT_PATHS = src tests scripts deploy ui verify.py report.py experiments/run_mat
 
 .PHONY: help setup doctor lint fmt fmt-check test smoke prices trace sim matrix matrix-dry \
         verify verify-full verify-update report spend-report evaluate clean \
-        matrix-optimised report-optimised replay dashboards soak ui
+        matrix-optimised report-optimised replay dashboards soak ui final-report
 
 help:
 	@echo "setup         install the package with dev and k8s extras"
@@ -16,6 +16,7 @@ help:
 	@echo "verify-full   verify + re-run the recorded 30-day baselines"
 	@echo "matrix        run the 2,820-cell M5 matrix (resumable; WORKERS=n)"
 	@echo "report        build report/summary.md and figures (a)-(f) from RUNS"
+	@echo "final-report  build docs/report/final-report.{md,html} with all screenshots, animations and stats"
 	@echo "evaluate      verify, matrix, report in order"
 	@echo "matrix-optimised  exploratory P3+ study (800 cells, docs/07)"
 	@echo "report-optimised  report/optimised/summary.md from OPT_RUNS"
@@ -73,6 +74,9 @@ verify-update:
 
 report:
 	$(PY) -m spothedge report build --runs $(RUNS) --out report
+
+final-report: report
+	$(PY) scripts/build_final_report.py
 
 evaluate: verify matrix report
 

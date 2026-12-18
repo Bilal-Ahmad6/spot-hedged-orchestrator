@@ -27,7 +27,7 @@ dependencies = [
 [project.optional-dependencies]
 k8s = ["kubernetes>=31", "kopf>=1.37"]
 aws = ["boto3>=1.34"]
-dev = ["pytest>=8", "ruff>=0.6", "hypothesis>=6.112"]
+dev = ["pytest>=8", "ruff>=0.6", "hypothesis>=6.112", "markdown>=3.5"]
 
 [project.scripts]
 spothedge = "spothedge.cli:main"

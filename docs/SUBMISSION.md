@@ -3,6 +3,9 @@
 **Repository:** https://github.com/Bilal-Ahmad6/spot-hedged-orchestrator
 **Submission tag:** `v1.0` (initial Deliverable 3 tag at `bcb5777`; later commits on
 `main` are additive docs/manifest fixes).
+**Comprehensive final report:** `docs/report/final-report.md` (HTML:
+`docs/report/final-report.html`) — every matrix stat and figure, live T3 tables and
+charts, dashboard screenshot, two animated GIFs, and raw JSON copies.
 **Deliverable 3 evidence document:** `docs/08-final-delivery.md`
 **Viva / demo Q&A:** `docs/viva-qa.md`
 **Assignment 2 PDF:** `Assignment2Cloud_AminaBilalMahnoorRabia.pdf` (separate file)

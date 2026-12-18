@@ -1,6 +1,6 @@
 # Progress
 
-> Last updated: 2026-12-18 | Milestone: **M6 complete; M7 in progress** | Gate: **G6 evidenced; final submission in preparation**
+> Last updated: 2026-12-18 | Milestone: **M6 complete; M7 complete** | Gate: **G6 evidenced; final report generated**
 > This document is updated **with** the work it describes, never in a separate commit.
 
 ## Snapshot
@@ -16,7 +16,7 @@ Scope ladder target: **Tier 3** (see [docs/04-timeline.md](04-timeline.md#3-scop
 | M4 Data plane | kind, load generator, drain | **done** | **G4 ✅** | p95 24 ms; graceful drain **0 / 3,000** failed; abrupt node kill **10 / 10 / 10** in flight lost (Little's law 7.8–8.9); teardown + spend report |
 | M5 Matrix | 2,820 runs, ablation, figures | **done** | **G5 ✅** | `make matrix && make report` regenerates the summary and all six figures; every failed run has a dominant cause. Generated output is not committed |
 | M6 Report + demo | report, runbook, viva | **done** | **G6 ✅** | `docs/08-final-delivery.md`: live T3 elasticity (0 failures, p95 ≤ 47 ms), graceful drain + rolling update (0 / 3,000 each), assumptions, economics validation, demo script; runbook, UI |
-| M7 Freeze | tag, archive, clean-clone check | **in progress** | G7 | commit/push, LICENSE, evidence archive, clean-clone check |
+| M7 Freeze | tag, archive, clean-clone check | **done** | **G7 ✅** | clean clone verify + 143 tests; tag `v1.0`; comprehensive report `docs/report/final-report.{md,html}` with all figures, charts, screenshots, animations and raw stats |
 
 ## Baseline results (30 days = 720 h, 15 % headroom everywhere)
 
@@ -36,15 +36,14 @@ P3's churn (11.5 k launches) is its weakest number; it is reported rather than h
 
 ## Now / Next / Blocked
 
-- **Now:** Final Deliverable 3 submission: evidence is in `docs/08-final-delivery.md`,
-  `experiments/results/t3_elasticity.{json,md}`, `t3_ops_feasibility.{json,md}`,
-  `t3_assumptions.{json,md}`, `controller_final_demo.log`; `docs/viva-qa.md` has the
-  Q&A bank. M5 matrix/report regeneration was started in the background and can be
-  resumed with `make matrix && make report`. Pre-registered P3 verdicts stand: H1 FAIL
-  (26.15 %), H2 PASS (30 % reached at a 68.4 % discount), H3/A3 FAIL, H4 PASS, H5 PASS.
-- **Next:** tag `v1.0`, clean-clone check, final submission; optional Phase 2
-  (`docs/08` pre-registration + confirmatory P3+ v2 on fresh seeds) and live observability
-  stack / live AWS T4 if time permits.
+- **Now:** Final Deliverable 3 submission is complete: comprehensive report at
+  `docs/report/final-report.{md,html}` (all stats, screenshots, animations, matrix
+  figures), evidence map `docs/08-final-delivery.md`, submission checklist
+  `docs/SUBMISSION.md`, Q&A bank `docs/viva-qa.md`; matrix regenerated (2,820/2,820,
+  0 errors). Pre-registered P3 verdicts stand: H1 FAIL (26.15 %), H2 PASS (30 % reached
+  at a 68.4 % discount), H3/A3 FAIL, H4 PASS, H5 PASS.
+- **Next:** submit; optional future work: live observability stack, live AWS T4,
+  confirmatory P3+ v2 run (`docs/08` pre-registration).
 - **Blocked:** nothing.
 
 ## Journal
@@ -55,7 +54,7 @@ Newest first.
 
 - **2026-12-18** — **Final Deliverable 3 live evidence collected.** Clean kind `dataplane` cluster (1 control plane + on-demand/spot-a/spot-b workers, labels incl. `spothedge.io/capacity-type`), fresh app deployment. `scripts/elasticity_experiment.py`: low/normal/peak (20/100/250 rps, 30 s each, manual pod scale 3→4→6) — **0 failures** in all three, p95 **47.25 / 24.36 / 19.51 ms**, CPU 0.46→1.92 cores (30→64 % of pod limit), pod RSS ~43.6 MiB; modelled cost $0.372/h ($271.56/mo), $5.16/$1.03/$0.41 per million requests. `scripts/ops_feasibility.py`: graceful drain and rolling restart of `svc-spot`, **3,000 requests / 0 failures each** (drain 31.6 s, rollout 8.8 s). `measure_assumptions.py`: image 49.49 MiB, request 83 B, response 2 B body / 154 B wire, startup 4.40 s; `kubectl top` unavailable (no metrics-server) so pod memory came from `/proc/1/status` RSS. Fresh KWOK controller demo: 12 ticks, 3 replacement nodes launched after reclaim, capacity 77.7 vCPU constant. Evidence: `docs/08-final-delivery.md`, `experiments/results/t3_elasticity.{json,md}`, `t3_ops_feasibility.{json,md}`, `t3_assumptions.{json,md}`, `controller_final_demo.log`, `controller_final_decisions.jsonl`. 143 tests pass, ruff clean, `verify.py` PASSED.
 - **2026-12-18** — **Rabia's handover docs pulled** (`d212092`, `ef73a72`): `docs/HANDOVER.md`, `audit.md` (154/154 number checks), `generated-economics.md`, `diagrams.md`, `aws-price-claims.md`. The underlying A2 report draft/scripts/results they reference are local-only and not in git.
-- **2026-12-18** — **M5 matrix/report regeneration started locally** on the current code (2,820 cells, resumable; `report/` is gitignored). The final evidence package uses the committed G2/G3/G4/H4 results plus the live T3 runs above.
+- **2026-12-18** — **M5 matrix/report completed locally.** 2,820/2,820 cells, **0 errors**; exemplar timeseries recorded; `report/summary.md` + six figures (a)–(f) built; verdicts H1 FAIL, H2 PASS, A2 PASS, H3/A3 FAIL, H4/A4 PASS (unchanged). `scripts/build_final_report.py` then built `docs/report/final-report.{md,html}` with every stat, the six matrix figures, live charts, dashboard screenshot and two animated GIFs (live elasticity; correlated reclaim event), plus raw JSON copies. Evidence is committed; `report/` itself remains gitignored and reproducible.
 
 - **2026-11-29** — **P0 monthly figure corrected in this file.** The baseline table said
   $5,138.40; $5,068.80 × 730/720 = **$5,139.20**, which the JSON, the spend report and the

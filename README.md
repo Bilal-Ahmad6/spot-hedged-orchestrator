@@ -20,6 +20,7 @@ This folder contains the research, the plan, and the working implementation. Liv
 | [docs/08-final-delivery.md](docs/08-final-delivery.md) | Final Deliverable 3: implementation evidence map, live T3 workload/elasticity and operational-feasibility results, economic validation, demo script, limitations |
 | [docs/viva-qa.md](docs/viva-qa.md) | Viva / demo question-and-answer bank with evidence-backed answers |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Final submission checklist, demo sequence, numbers to quote and qualification |
+| [docs/report/final-report.md](docs/report/final-report.md) | **Comprehensive final report** (HTML: `docs/report/final-report.html`): all matrix stats/figures, live evidence, charts, screenshots, animated GIFs, raw JSON appendix |
 
 ## The plan in one page
 
