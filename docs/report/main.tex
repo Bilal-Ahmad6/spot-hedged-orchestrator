@@ -21,6 +21,7 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric}
 \usepackage{listings}
+\usepackage{animate} % embedded animations (Adobe Reader / Okular / PDF-XChange; other viewers show the poster frame)
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../figures/}{figures/}}
@@ -570,6 +571,83 @@ Money spent & -- & \usd 0.00 & No vendor bill; all costs are list-price models. 
 \end{table}
 
 %=====================================================================
+\section{Monitoring UI and animations}\label{sec:ui}
+%=====================================================================
+
+Two browser UIs ship with the repository. Neither needs a server or Docker.
+\begin{itemize}[nosep]
+  \item \file{demo/index.html} is the \emph{evidence dashboard} for this deliverable. It is one file with the
+        evidence JSON embedded. Five scenario buttons (Low, Normal, Peak, Spot interruption failover,
+        Rolling policy update) replay the recorded runs minute by minute. The page has animated KPI counters
+        (p95 latency, throughput, active on-demand/spot instances, SLA compliance, saving against pure on-demand),
+        an architecture diagram whose node squares and request dots move with the data, a time-series chart with a
+        playhead, and an event log. \texttt{T} switches between the live kind tier and the cloud-scale tier.
+  \item \file{ui/index.html} (served by \texttt{python ui/serve.py}) is the read-only \emph{decision explainer}
+        from M5. It replays the controller decision log tick by tick and shows the survival-constraint terms for each
+        decision.
+\end{itemize}
+
+\paragraph{Animations.} Figures~\ref{fig:anim-failover}--\ref{fig:anim-event} are embedded animations. Click a
+figure (or use its control bar) to play it in Adobe Reader, Okular or PDF-XChange. Other viewers, including most
+browsers and Overleaf's preview, show a still poster frame. The same animations run in \file{demo/index.html}, and
+the original GIFs are in \file{docs/report/assets/}. Each dashboard frame is a real screenshot of the page pinned to
+one replay minute with the deep link \file{demo/index.html\#failover@N}. The frames are captured with headless Edge
+and come from the evidence files listed in Appendix~\ref{app:evidence}.
+
+\begin{figure}[H]
+\centering
+\animategraphics[width=\linewidth,controls,loop,poster=5]{2}{../figures/anim/dash_failover/frame-}{0}{12}
+\caption{Animated dashboard, \emph{Spot interruption failover}. This is the largest correlated reclaim in the
+30-day P3 run: 15 spot nodes (55.5\,vCPU) receive a 120\,s notice, replacements are ordered at +60\,s and ready at
++120\,s, and the p95 stays at or below 47.6\,ms with 100\,\% of demand served. There are 13 key frames from
+\file{failover\_timeline.json}. The poster frame is the notice minute.}
+\label{fig:anim-failover}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\animategraphics[width=\linewidth,controls,loop,poster=10]{2}{../figures/anim/dash_update/frame-}{0}{14}
+\caption{Animated dashboard, \emph{Rolling policy update}. The controller policy is hot-swapped from P3 to P3+\,v2
+under load with no restart and no capacity dip. The spot share rises from about 77\,\% to 84.9\,\%, and the next
+24\,h cost \usd 2.30/h against \usd 2.42/h for the counterfactual. There are 15 frames from
+\file{policy\_update\_timeline.json}. The live kind rolling update served 3{,}000 requests with 0 failures.}
+\label{fig:anim-update}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\animategraphics[width=0.85\linewidth,controls,loop]{8}{../figures/anim/t3/frame-}{0}{29}
+\caption{Live T3 elasticity on kind across the Low, Normal and Peak phases (30 frames, from
+\file{docs/report/assets/anim-t3-elasticity.gif}).}
+\label{fig:anim-t3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\animategraphics[width=0.85\linewidth,controls,loop]{8}{../figures/anim/event/frame-}{0}{47}
+\caption{Simulated 3-hour correlated reclaim event from the M5 matrix (48 frames, from
+\file{docs/report/assets/anim-correlated-event.gif}).}
+\label{fig:anim-event}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{dashboard/dash_low.png}\hfill
+\includegraphics[width=0.49\linewidth]{dashboard/dash_peak_cloud.png}
+\caption{Static dashboard views. Left: Low demand on the live kind tier. Right: Peak demand on the cloud-scale tier,
+with the on-demand hedge and both spot pools visible.}
+\label{fig:dash-static}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{dashboard/ui_readonly_top.png}
+\caption{The read-only decision explainer (\file{ui/index.html}). It replays the controller tick view and, for each
+decision, shows the Eq.~(1) survival terms (LHS $C_{od}+(1-q)C_s$ against RHS $D(1+h)$) and the planned node mix.}
+\label{fig:ui-readonly}
+\end{figure}
+
+%=====================================================================
 \section{Reproducible deployment and demo runbook}
 %=====================================================================
 
@@ -633,7 +711,7 @@ python scripts/inject_reclaim.py --pool spot-a --notice 120 --context kwok-spot
 \end{enumerate}
 
 \appendix
-\section{Evidence index}
+\section{Evidence index}\label{app:evidence}
 \begin{table}[H]
 \centering\small
 \begin{tabularx}{\linewidth}{p{6.4cm} L}
@@ -649,8 +727,28 @@ File & Content \\
 \file{.../run.log}, \file{manifest.json} & Timestamped log; commit, Python version, SHA-256 of every file \\
 \file{docs/figures/fig0[1-8]*.\{pdf,svg,png\}} & Figures in this report (300-DPI PNG) \\
 \file{demo/index.html} & Animated evidence dashboard \\
+\file{docs/figures/anim/}, \file{docs/figures/dashboard/} & Animation frames and dashboard screenshots (Section~\ref{sec:ui}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+
+\section{M5 simulation matrix figures}\label{app:m5}
+These figures come from the 2{,}820-run M5 matrix (\file{docs/report/matrix-summary.md}; 30 days per run, 95\,\%
+CIs from 10{,}000 bootstrap resamples). At the 65\,\% base discount P3 saves 26.05--26.15\,\% against P1 in every
+interruption scenario. A 30\,\% saving needs a discount of 68.3--68.4\,\%. P3 availability is 99.978--99.980\,\%
+with 58--60 violation minutes, against 1{,}224 minutes for P1.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{fig_a_cost_vs_discount.png}\hfill
+\includegraphics[width=0.49\linewidth]{fig_b_pareto.png}\\[4pt]
+\includegraphics[width=0.49\linewidth]{fig_c_event.png}\hfill
+\includegraphics[width=0.49\linewidth]{fig_d_savings_cdf.png}\\[4pt]
+\includegraphics[width=0.49\linewidth]{fig_e_slack.png}\hfill
+\includegraphics[width=0.49\linewidth]{fig_f_forecast.png}
+\caption{M5 matrix: (a) cost against spot discount, (b) cost against availability, (c) a correlated reclaim event,
+(d) CDF of paired savings, (e) survival slack, (f) forecast against actual demand.}
+\label{fig:m5}
+\end{figure}
 
 \end{document}

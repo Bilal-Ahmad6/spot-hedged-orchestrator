@@ -562,10 +562,20 @@ if (!E.live_t3) {
   $("prov").textContent = `SE-315 Deliverable 3, Track A. Replays ${E.source.run} (simulator + controller) and ${E.source.live} (live kind/KWOK). Commit ${E.source.git.slice(0, 7)}.`;
   $("foot").textContent = "Keys: 1-3 Low/Normal/Peak, 4 failover, 5 policy update, T toggles live/cloud tier, space pauses. Live tier = kind cluster measurements (pods, actual spend $0). Cloud tier = 30-day simulator using published list prices ($0.04/vCPU-h on-demand, 65 % spot discount).";
   // Deep links: #low, #peak/cloud, #failover, #update (handy for projecting a fixed view).
-  const [hs, ht] = location.hash.slice(1).split("/");
+  // #failover@12 pins replay frame 12 (paused) for screenshots.
+  const [view, pin] = location.hash.slice(1).split("@");
+  const [hs, ht] = view.split("/");
   if (["low", "normal", "peak", "failover", "update"].includes(hs)) scenario = hs;
   if (["live", "cloud"].includes(ht)) tier = ht;
   load();
+  if (pin !== undefined && frames.length) {
+    playing = false; $("play").textContent = "Play";
+    const target = Math.min(frames.length - 1, Math.max(0, parseInt(pin, 10) || 0));
+    for (let i = 1; i <= target; i++) { frame = i; showFrame(false); }
+    for (const k of Object.keys(shown)) shown[k] = frames[target][k];
+  }
+  for (let i = 0; i < 40; i++) spawnDot();  // a few requests in flight on first paint
+  for (let i = 0; i < 40; i++) stepDots(0.04 * (i % 25));
   requestAnimationFrame(loop);
 }
 </script>
