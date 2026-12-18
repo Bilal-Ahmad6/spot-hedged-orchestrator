@@ -26,7 +26,7 @@ Audit of the end-to-end demo and observability paths in `docs/runbook.md` on Win
 | `kopf` operator (`src/spothedge/controller/operator.py`) | **Broken on Windows** | `@kopf.timer` fails to fire against this CRD on Windows; use `scripts/run_controller.py` as the default Windows runtime (see `docs/PROGRESS.md`). |
 | `scripts/run_controller.py --policy p3 --time-scale 60 --interval 10 --metrics-port 9102` | **Code verified; live run blocked** | Drives `ControllerRuntime` + `KwokNodeActuator` + `DecisionExporter`; cannot connect without a live kubeconfig/KWOK API server. |
 | `scripts/inject_reclaim.py --pool spot-a --notice 120` | **Code verified; live run blocked** | Patches `spothedge.io/interruption-deadline` on a managed `spot-a` node (`--abrupt` deletes node). |
-| `deploy/controller/rbac-and-deployment.yaml` | **Gap identified (not fixed)** | References ConfigMap `spothedge-config` (not defined in `deploy/controller/`) and image `ghcr.io/bilal-ahmad6/spothedge:dev` (no controller `Dockerfile` exists). Not needed when running `scripts/run_controller.py` from `.venv`. |
+| `deploy/controller/rbac-and-deployment.yaml` | **Gap closed** | Added `deploy/controller/Dockerfile` and `deploy/controller/README.md` (build image, create `spothedge-config` ConfigMap from `configs/base.yaml` + `demand_30d.csv`, apply manifests). Local demo still uses `scripts/run_controller.py` from `.venv`. |
 
 ## 3. Data Plane & Live Observability on kind (`docs/runbook.md` §3)
 
