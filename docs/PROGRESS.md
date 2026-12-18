@@ -51,6 +51,8 @@ P3's churn (11.5 k launches) is its weakest number; it is reported rather than h
 
 Newest first.
 
+- **2026-12-18** — **Clean-clone check passed.** Fresh local clone at `6debaba` (outside the working copy) with `PYTHONPATH` pointed at the clone: `verify.py` PASSED (trace, fairness, determinism, regression) and `pytest` 143 passed. Tag `v1.0` marks the Deliverable 3 submission commit; matrix/report regeneration continues in the background (`experiments/runs/m5`, resumable).
+
 - **2026-12-18** — **Final Deliverable 3 live evidence collected.** Clean kind `dataplane` cluster (1 control plane + on-demand/spot-a/spot-b workers, labels incl. `spothedge.io/capacity-type`), fresh app deployment. `scripts/elasticity_experiment.py`: low/normal/peak (20/100/250 rps, 30 s each, manual pod scale 3→4→6) — **0 failures** in all three, p95 **47.25 / 24.36 / 19.51 ms**, CPU 0.46→1.92 cores (30→64 % of pod limit), pod RSS ~43.6 MiB; modelled cost $0.372/h ($271.56/mo), $5.16/$1.03/$0.41 per million requests. `scripts/ops_feasibility.py`: graceful drain and rolling restart of `svc-spot`, **3,000 requests / 0 failures each** (drain 31.6 s, rollout 8.8 s). `measure_assumptions.py`: image 49.49 MiB, request 83 B, response 2 B body / 154 B wire, startup 4.40 s; `kubectl top` unavailable (no metrics-server) so pod memory came from `/proc/1/status` RSS. Fresh KWOK controller demo: 12 ticks, 3 replacement nodes launched after reclaim, capacity 77.7 vCPU constant. Evidence: `docs/08-final-delivery.md`, `experiments/results/t3_elasticity.{json,md}`, `t3_ops_feasibility.{json,md}`, `t3_assumptions.{json,md}`, `controller_final_demo.log`, `controller_final_decisions.jsonl`. 143 tests pass, ruff clean, `verify.py` PASSED.
 - **2026-12-18** — **Rabia's handover docs pulled** (`d212092`, `ef73a72`): `docs/HANDOVER.md`, `audit.md` (154/154 number checks), `generated-economics.md`, `diagrams.md`, `aws-price-claims.md`. The underlying A2 report draft/scripts/results they reference are local-only and not in git.
 - **2026-12-18** — **M5 matrix/report regeneration started locally** on the current code (2,820 cells, resumable; `report/` is gitignored). The final evidence package uses the committed G2/G3/G4/H4 results plus the live T3 runs above.
@@ -129,6 +131,7 @@ Newest first.
 | MILP agreement | `pytest tests/test_milp_agreement.py` | mean 1.14×, worst 1.24× of optimum |
 | 30-day runtime | `spothedge sim run` | ≈ 6 s (P0), ≈ 19 s (P3) |
 | CI | GitHub Actions `ci` | pending this push |
+| Clean clone | fresh `git clone` at `6debaba`, `verify.py` + `pytest` | **PASSED**: verify PASSED, 143 tests passed |
 | G2 | 20 paired seeds, P1 vs P3 at 65 % | **PASSED**: −26.15 % ± 0.01 pp cost, +0.023 pp availability |
 | Controller vs API | 21 nodes, 3 reclaims | node replaced before drain; capacity constant at 66.6 vCPU |
 | Fail-static | kill controller, 45 s | 21 nodes before and after: **PASSED** |
