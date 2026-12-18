@@ -3,11 +3,11 @@ WORKERS ?=
 RUNS ?= experiments/runs/m5
 MATRIX ?= experiments/configs/primary.yaml
 OPT_RUNS ?= experiments/runs/optimised
-LINT_PATHS = src tests scripts deploy verify.py report.py experiments/run_matrix.py
+LINT_PATHS = src tests scripts deploy ui verify.py report.py experiments/run_matrix.py
 
 .PHONY: help setup doctor lint fmt fmt-check test smoke prices trace sim matrix matrix-dry \
         verify verify-full verify-update report spend-report evaluate clean \
-        matrix-optimised report-optimised replay dashboards soak
+        matrix-optimised report-optimised replay dashboards soak ui
 
 help:
 	@echo "setup         install the package with dev and k8s extras"
@@ -21,6 +21,7 @@ help:
 	@echo "report-optimised  report/optimised/summary.md from OPT_RUNS"
 	@echo "replay        replay a controller decision log (A5; LOG=...)"
 	@echo "dashboards    regenerate the Grafana dashboard JSON"
+	@echo "ui            start the read-only demo dashboard on :8080"
 	@echo "soak          G3: 2 h KWOK soak test (needs a KWOK cluster)"
 	@echo "fmt-check     fail if any file is not ruff-formatted (CI)"
 	@echo "spend-report  final spend report (teardown in plan mode; no cluster changes)"
@@ -87,6 +88,9 @@ replay:
 
 dashboards:
 	$(PY) scripts/build_dashboards.py
+
+ui:
+	$(PY) ui/serve.py --runs experiments/runs/demo --results experiments/results --port 8080
 
 soak:
 	$(PY) scripts/soak_kwok.py --duration 7200 --reclaims 3
