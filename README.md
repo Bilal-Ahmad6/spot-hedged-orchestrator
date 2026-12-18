@@ -19,6 +19,7 @@ This folder contains the research, the plan, and the working implementation. Liv
 | [docs/runbook.md](docs/runbook.md) | Operator runbook: deploy, read decision logs, manual on-demand override, fail-static, teardown |
 | [docs/08-final-delivery.md](docs/08-final-delivery.md) | Final Deliverable 3: implementation evidence map, live T3 workload/elasticity and operational-feasibility results, economic validation, demo script, limitations |
 | [docs/viva-qa.md](docs/viva-qa.md) | Viva / demo question-and-answer bank with evidence-backed answers |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Final submission checklist, demo sequence, numbers to quote and qualification |
 
 ## The plan in one page
 
