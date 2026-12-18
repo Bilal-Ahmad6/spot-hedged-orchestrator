@@ -88,6 +88,11 @@ data:
       - job_name: opencost
         static_configs:
           - targets: [opencost.opencost.svc:9003]
+      # Allows Prometheus in kind to scrape scripts/run_controller.py --metrics-port 9102
+      # when the controller loop runs on the developer workstation (docs/runbook.md).
+      - job_name: spothedge-controller-host
+        static_configs:
+          - targets: [host.docker.internal:9102]
 ---
 apiVersion: apps/v1
 kind: Deployment
