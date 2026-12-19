@@ -1,0 +1,112 @@
+# Assignment 2, section 3.5: economic assumptions (input to scripts/a2_economics.py).
+#
+# Three kinds of number live here, and the report must label them the same way:
+#   [AWS]  list price, us-east-1, checked 2026-11-29 (sources in docs/assignment2/report.md, refs)
+#   [SIM]  read from experiments/results/a2_regimes.json or report/summary.json, never typed here
+#   [ASM]  design assumption: ours, stated, and varied in the sensitivity tables
+#
+# Compute prices are the project's model prices ($0.04/vCPU-h, 65 % spot discount, A1 §6),
+# not AWS list prices, so every cost stays comparable with the simulator. Real AWS m-family
+# on-demand is ~$0.05/vCPU-h; the Azure anchor median is $0.048 (prices/anchors.json).
+
+aws:                                  # [AWS]
+  eks_cluster_usd_per_hour: 0.10      # standard support
+  alb_usd_per_hour: 0.0225
+  alb_usd_per_lcu_hour: 0.008         # 1 LCU = 1 GB/h processed (the binding dimension here)
+  nat_usd_per_hour: 0.045             # per NAT gateway (one per AZ)
+  nat_usd_per_gb: 0.045
+  egress_usd_per_gb: 0.09             # internet, first 10 TB/month
+  cross_az_usd_per_gb: 0.01           # each direction
+  ebs_gp3_usd_per_gb_month: 0.08
+  s3_usd_per_gb_month: 0.023
+
+model_prices:                         # A1 §6 / configs/base.yaml
+  on_demand_usd_per_vcpu_hour: 0.04
+  spot_discount: 0.65
+  hours_per_month: 730
+
+workload:                             # [ASM] unless marked
+  requests_per_vcpu_second: 20        # [SIM] configs/base.yaml
+  request_kb: 1.0                     # inbound (free on AWS)
+  response_kb: 2.0                    # internet egress
+  requests_per_active_user_per_s: 0.2 # one request every 5 s per active session
+  pod_cpu_request_vcpu: 0.5           # [SIM] configs/base.yaml podCpuRequestMilli
+  pod_memory_request_mib: 512         # design choice (pods set none today)
+  pod_memory_limit_mib: 768
+  node_vcpu: 4                        # [SIM] P3 shape (configs/base.yaml shapeVcpu)
+  node_memory_gib: 8                  # c-family (c6i/c7i.xlarge), 2 GiB per vCPU; pods need 1
+  decision_record_kb: 3.1             # [SIM] mean of experiments/runs/soak/decisions.jsonl
+  node_root_volume_gb: 20             # EKS managed node group default
+  image_size_gb: 0.2                  # app image pulled once per node launch
+  new_connection_fraction: 0.1        # keep-alive: 1 new TCP connection per 10 requests
+
+platform:                             # [ASM] customer-side fixed cloud components
+  availability_zones: 3               # 1 on-demand + 2 spot pools spread over 3 AZs
+  monitoring_node_vcpu: 2             # Prometheus + Grafana + OpenCost, on-demand
+  prometheus_volume_gb: 100
+  s3_retained_gb: 50                  # decision logs, exports, spend reports
+  nat_gb_other_per_month: 50          # OS/package updates, AWS APIs
+
+staff:                                # [ASM] regional fully loaded cost; varied in sensitivity
+  fte_usd_per_month: 2500
+  hours_per_fte_month: 160
+  customer_fte_cloud_p1: 0.25         # operate EKS + HPA/CA
+  customer_fte_cloud_p3_extra: 0.05   # ~8 h/month reviewing decision logs and overrides
+  customer_fte_private: 0.5           # hardware, firmware, cluster, on-call
+
+migration:                            # [ASM] one-time customer cost to adopt the orchestrator
+  engineer_hours: 80                  # install CRD/controller, tune, staging canary
+  staging_cloud_usd: 100              # two-week staging trial
+
+private_alternative:                  # [ASM] non-cloud, fixed capacity sized for peak
+  peak_vcpu: 160                      # trace maximum
+  headroom_h: 0.15                    # same headroom as every cloud policy
+  server_vcpu: 64                     # 2 x 16-core, SMT
+  spare_servers: 1                    # N+1
+  server_capex_usd: 12000             # incl. 256 GB RAM, NICs, disks
+  network_capex_usd: 8000             # 2 switches + load-balancer appliance
+  amortisation_months: 48
+  colocation_usd_per_server_month: 250  # rack space, power, cooling
+  transit_usd_per_month: 200          # internet bandwidth commit
+
+private_sensitivity:                  # [ASM] cases reported next to the private base case
+  ops_fte_24x7: 1.0                   # on-call cover a 99.9 % target actually needs
+  capex_factor_low: 0.7
+  capex_factor_high: 1.3
+  amortisation_months_short: 36
+
+vendor:                               # [ASM] us: the orchestrator as a managed platform service
+  fee_share_of_verified_saving: 0.20  # A1 §6 business model
+  fee_floor_usd_per_cluster_month: 49 # keeps cost recovery when discounts vanish
+  recommended_pricing:                # proposed in Assignment 2: hybrid subscription + share
+    platform_fee_usd_per_cluster_month: 99
+    share_of_verified_saving: 0.15
+  payment_processing_share: 0.03
+  hosting_base_vcpu: 12               # SaaS backend: API, log ingest, savings verifier, price feed
+  hosting_vcpu_per_25_customers: 4
+  storage_gb_per_customer: 6          # 12-month decision-log retention + dashboard series
+  egress_gb_per_customer: 2           # dashboards, API
+  core_fte: 1.5                       # 1 SRE + 0.5 developer
+  support_fte_per_customer: 0.02      # ~3 h/month per customer
+  tooling_usd_per_month: 100          # CI, email, status page, error tracking
+  initial_investment:
+    development_hours: 495            # docs/04 effort budget, Tier 3
+    security_review_usd: 3000
+    legal_and_company_usd: 1500
+    pilot_cloud_usd: 500
+  scenarios_customers: {low: 10, normal: 40, peak: 120}
+
+termination:                          # [ASM] one-time end-of-life and migration effort
+  customer_exit_engineer_hours: 16    # override, uninstall, hand back to native autoscaling
+  transition_days_on_demand: 7        # forceOnDemand during the exit window (no spot saving)
+  vendor_exit_support_hours: 8        # export, deletion certificate, final statement
+  migration_overlap_days: 2           # cluster B on-demand while traffic shifts in 10 % steps
+  migration_engineer_hours: 24
+
+cloud_provider:                       # [ASM] AWS-like pool, A1 §6 provider scenario extended
+  pool_vcpu: 10000
+  fully_loaded_cost_usd_per_vcpu_hour: 0.0103   # capex over 5 y + facility + staff, sunk
+  marginal_cost_usd_per_vcpu_hour: 0.002        # power (~10 W/vCPU, PUE 1.3) + wear
+  on_demand_utilisation: {low: 0.50, normal: 0.60, peak: 0.75}
+  spot_fill_of_idle: 0.25             # A1: 1,000 of 4,000 idle vCPU sold as spot
+  displacement_fraction: 0.10         # spot buyers who would otherwise pay on-demand
