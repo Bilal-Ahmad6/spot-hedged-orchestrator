@@ -24,6 +24,7 @@
 \usepackage{animate} % embedded animations (Adobe Reader / Okular / PDF-XChange; other viewers show the poster frame)
 \usepackage[hidelinks]{hyperref}
 
+\hypersetup{pdftitle={Spot-Hedged Elastic Orchestrator: SE-315 Final Project Deliverable 3}}
 \graphicspath{{../figures/}{figures/}}
 \definecolor{spot}{HTML}{257DE0}
 \definecolor{od}{HTML}{F47230}
@@ -43,9 +44,44 @@ Cloud Solution Implementation and Demonstration (Track A: Solutions for Cloud)}
 \author{Amina Nauman (505389) \and Bilal Ahmad (501603) \and Mahnoor Amjad (503202) \and Rabia Ashfaq (501656)}
 \date{19 December 2026 \\[2pt] \small Repository \file{github.com/Bilal-Ahmad6/spot-hedged-orchestrator}, synced base \file{v1.0} (\file{f71ff3e}); deliverable tag \file{d3-final}}
 
-\begin{document}
-\maketitle
-\thispagestyle{empty}
+\begin{document}\emergencystretch=3em 
+\hypersetup{pageanchor=false}\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\large National University of Sciences and Technology (NUST)\\[2pt] Islamabad, Pakistan\par}
+\vspace{2.6cm}
+{\Large SE-315 Cloud Computing\par}
+\vspace{6pt}
+{\large Final Project -- Deliverable 3\par}
+\vspace{1.1cm}
+\vspace{0.55cm}
+{\Huge\bfseries Spot-Hedged Elastic Orchestrator\par}
+\vspace{0.45cm}
+{\large Cloud Solution Implementation and Demonstration\par}
+\vspace{0.4cm}
+\vspace{0.6cm}
+{\large Track A: Solutions for Cloud\par}
+\vspace{2.2cm}
+{\large\bfseries Submitted by\par}
+\vspace{0.35cm}
+{\large\renewcommand{\arraystretch}{1.25}%
+\begin{tabular}{l@{\hspace{1.6cm}}l}
+\toprule
+Name & Student ID \\
+\midrule
+Amina Nauman & 505389 \\
+Bilal Ahmad & 501603 \\
+Mahnoor Amjad & 503202 \\
+Rabia Ashfaq & 501656 \\
+\bottomrule
+\end{tabular}\par}
+\vfill
+{\large 19 December 2026\par}
+\vspace{0.7cm}
+{\small Repository: \file{github.com/Bilal-Ahmad6/spot-hedged-orchestrator}\\
+Synced base \file{v1.0} (\file{f71ff3e}); deliverable tag \file{d3-final}\par}
+\vspace*{0.4cm}
+\end{titlepage}\hypersetup{pageanchor=true}
 
 \begin{abstract}
 \noindent
@@ -59,10 +95,12 @@ Deliverable~3. Live runs on a kind cluster served 600 to 7{,}500 requests per sc
 update each served 3{,}000 requests with \textbf{zero failures}. At cloud scale (30-day trace,
 40--160\,vCPU) the hedge costs \textbf{26.2\,\% less} than on-demand autoscaling at the project's
 model prices and \textbf{42.2\,\%} less at the published list-price anchor, at 99.978\,\% availability;
-the largest correlated reclaim (15 nodes) was absorbed in 120\,s with no SLO violation.
+in simulation, a correlated reclaim of one third of the spot nodes (15 nodes, twice the assumed loss) was absorbed in
+120\,s with no SLO violation.
 Two pre-registered targets are \emph{not} met and are reported as such: the 30\,\% saving at a 65\,\%
 discount (26.2\,\%) and the 43.2-minute violation budget (59 minutes).
 \end{abstract}
+\newpage
 
 \tableofcontents
 \newpage
@@ -85,10 +123,10 @@ and auditable: it minimises cost \emph{subject to} surviving the loss of a fract
   \item A working prototype in four tiers (Figure~\ref{fig:tiers}): a deterministic 30-day simulator (T1);
         the controller runtime and operator against the Kubernetes API on KWOK (T2); a live data plane on
         kind with a real service, Service load balancing, PodDisruptionBudget and an in-cluster load
-        generator (T3); and an animated evidence dashboard (\file{demo/index.html}).
+        generator (T3); and an animated evidence dashboard (\file{demo/\allowbreak{}index.html}).
   \item Live workload and elasticity measurements at three demand levels, plus a cloud-scale regime study.
   \item Four operational-feasibility demonstrations: live node drain (infrastructure change), live rolling
-        update (software change), spot-interruption failover, and a live policy update under load.
+        update (software change), and, in simulation, spot-interruption failover and a policy update under load.
   \item An economic validation from the cloud customer's and the cloud (solution) provider's viewpoint,
         compared line by line with the Assignment~2 estimates and re-priced at published list prices.
 \end{itemize}
@@ -116,16 +154,16 @@ Actual money spent & -- & \usd 0.00 & laptop tiers only \\
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small,
-  tier/.style={draw, rounded corners=3pt, minimum width=3.15cm, minimum height=1.45cm, align=center, fill=#1!8, draw=#1!70},
-  arr/.style={-{Latex[length=2mm]}, thick, muted}]
+  tier/.style={draw, rounded corners=3pt, minimum width=3.15cm, minimum height=1.45cm, align=center, draw=black},
+  arr/.style={-{Latex[length=2mm]}, thick, black}]
 \node[tier=muted] (t0) {\textbf{T0} Trace \& prices\\ \scriptsize Azure trace, price table};
 \node[tier=spot, right=0.45cm of t0] (t1) {\textbf{T1} Simulator\\ \scriptsize 30-day runs, 2{,}820 cells};
 \node[tier=spot, right=0.45cm of t1] (t2) {\textbf{T2} Control plane\\ \scriptsize KWOK, CRD, decisions};
 \node[tier=od, right=0.45cm of t2] (t3) {\textbf{T3} Data plane\\ \scriptsize kind, real pods, p95};
 \draw[arr] (t0) -- (t1); \draw[arr] (t1) -- (t2); \draw[arr] (t2) -- (t3);
-\node[below=0.18cm of t1, text width=3.2cm, align=center, font=\scriptsize\itshape, text=muted] {headline cost \& SLO numbers};
-\node[below=0.18cm of t2, text width=3.2cm, align=center, font=\scriptsize\itshape, text=muted] {policy is implementable on the K8s API};
-\node[below=0.18cm of t3, text width=3.2cm, align=center, font=\scriptsize\itshape, text=muted] {real latency, drain, rollout};
+\node[below=0.18cm of t1, text width=3.2cm, align=center, font=\scriptsize\itshape] {headline cost \& SLO numbers};
+\node[below=0.18cm of t2, text width=3.2cm, align=center, font=\scriptsize\itshape] {policy is implementable on the K8s API};
+\node[below=0.18cm of t3, text width=3.2cm, align=center, font=\scriptsize\itshape] {real latency, drain, rollout};
 \end{tikzpicture}
 \caption{Evidence tiers. Each tier proves something the others cannot; the optional live-AWS tier (T4) was not run.}
 \label{fig:tiers}
@@ -138,12 +176,12 @@ Actual money spent & -- & \usd 0.00 & laptop tiers only \\
 \subsection{Architecture as implemented}
 
 Figure~\ref{fig:arch} shows the implemented system. The \emph{control plane} is one Python
-\texttt{ControllerRuntime} (\file{src/spothedge/controller/runtime.py}); the kopf operator and the
-command-line runner \file{scripts/run\_controller.py} both drive it. Each tick it:
+\texttt{ControllerRuntime} (\file{src/\allowbreak{}spothedge/\allowbreak{}controller/\allowbreak{}runtime.py}); the kopf operator and the
+command-line runner \file{scripts/\allowbreak{}run\_\allowbreak{}controller.py} both drive it. Each tick it:
 \begin{enumerate}
   \item reads demand (trace replay or Prometheus request rate converted to vCPU at 20\,req/s per vCPU);
   \item updates a seasonal-naive forecaster (p50/p90 over a 30-minute horizon);
-  \item asks the hedged planner (\file{src/spothedge/policy/hedged.py}) for the cheapest node plan that
+  \item asks the hedged planner (\file{src/\allowbreak{}spothedge/\allowbreak{}policy/\allowbreak{}hedged.py}) for the cheapest node plan that
         satisfies Eq.~\eqref{eq:survival}, a per-pool diversity cap ($\beta = 0.65$), an on-demand floor
         and a drain headroom;
   \item applies the plan through an actuator (KWOK nodes, or the Karpenter \texttt{NodeClaim} actuator and
@@ -165,7 +203,40 @@ lossless. The \emph{monitoring loop} is the app's \texttt{/metrics}, the control
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{fig01_architecture.pdf}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  b/.style args={#1/#2}{draw=black, rounded corners=2pt, anchor=north west, minimum width=#1cm, minimum height=#2cm,
+    text width=#1cm-0.2cm, inner sep=2pt, align=center, font=\scriptsize},
+  a/.style={-{Latex[length=2mm]}, semithick, black}, l/.style={font=\scriptsize, inner sep=2pt},
+  t/.style={font=\footnotesize\bfseries, inner sep=0pt}]
+\newcommand{\hd}[1]{{\footnotesize\bfseries #1}\\[3pt]}
+\draw[dashed, thick, rounded corners=3pt] (4.2,1.0) rectangle (11.2,-5.4);
+\node[t, anchor=north west] at (4.4,0.8) [align=left] {Control plane:\\ControllerRuntime / kopf operator};
+\draw[thick, rounded corners=3pt] (4.2,-6.5) rectangle (16.6,-9.6);
+\node[t, anchor=south west] at (4.4,-9.3) {Data plane: pods behind Service checkout (PDB, preStop, readiness)};
+\node[b=2.9/2.1] (dem) at (0,-0.2) {\hd{Demand signal}trace replay or\\Prometheus req/s\\$\to$ vCPU};
+\node[b=3.0/2.1] (fc) at (4.4,-0.2) {\hd{Forecaster}seasonal-naive\\p50 / p90, 30-min\\horizon};
+\node[b=3.0/2.1] (pl) at (7.9,-0.2) {\hd{Hedged planner}min cost s.t.\\$C_{od}+(1-q)\,C_s$\\$\ge D\,(1+h)$};
+\node[b=4.0/2.6] (act) at (12.6,0.05) {\hd{Actuators}KWOK nodes (T2)\\Karpenter NodeClaim\\EventBridge/SQS (AWS path)\\override: force on-demand};
+\node[b=2.9/2.0] (mk) at (0,-3.1) {\hd{Market inputs}price table (65\,\%\\spot discount),\\reclaim notices};
+\node[b=3.0/2.0] (rh) at (4.4,-3.1) {\hd{Reclaim handler}notice $\to$ launch\\replacement $\to$ drain};
+\node[b=3.0/2.0] (dl) at (7.9,-3.1) {\hd{Decision log}1 JSONL record/tick,\\replayable, Eq.~(1)};
+\node[b=2.8/2.0] (cl) at (13.8,-3.1) {\hd{Clients}requests $\to$ Service\\checkout (kube-proxy\\load balancing)};
+\node[b=2.9/3.1] (mon) at (0,-6.5) {\hd{Monitoring}app /metrics\\exporter :9102\\Prometheus, Grafana\\OpenCost (spot label)\\UI dashboard};
+\node[b=3.7/1.8] (od) at (4.4,-6.8) {\hd{On-demand pool}hedge floor: survives\\the assumed spot loss $q$};
+\node[b=3.7/1.8] (sa) at (8.5,-6.8) {\hd{Spot pool A}reclaimable, 65\,\% cheaper\\$\le 65\,\%$ of spot per pool};
+\node[b=3.7/1.8] (sb) at (12.6,-6.8) {\hd{Spot pool B}second market for\\diversity};
+\draw[a] (dem.east) -- node[l,above,pos=0.4]{demand} (fc.west);
+\draw[a] (mk.east) -- node[l,above,pos=0.4]{notices} (rh.west);
+\draw[a] (fc.east) -- (pl.west);
+\draw[a] (pl.south) -- (dl.north);
+\draw[a] (6.8,-3.1) -- node[l,left=4pt]{deficit} (8.4,-2.3);
+\draw[a] (pl.east) -- node[l,above,pos=0.6]{plan} (act.west);
+\draw[a] (13.2,-2.55) -- node[l,left,align=right]{launch /\\drain nodes} (13.2,-6.8);
+\draw[a] (15.2,-5.1) -- node[l,right,pos=0.4]{requests} (15.2,-6.8);
+\draw[a,dashed] (mon.north) -- node[l,right]{costs, SLO} (mk.south);
+\draw[a,dashed] (4.4,-7.7) -- node[above=1pt,font=\scriptsize,inner sep=0pt,pos=0.56]{telemetry} (2.9,-7.7);
+\node[font=\scriptsize] at (8.3,-9.9) {Solid arrows: control actions. Dashed arrows: telemetry.};
+\end{tikzpicture}
 \caption{Implemented architecture: control plane, hedged planner, spot and on-demand worker pools, and the monitoring loop.}
 \label{fig:arch}
 \end{figure}
@@ -173,7 +244,7 @@ lossless. The \emph{monitoring loop} is the app's \texttt{/metrics}, the control
 \subsection{Design delta: Assignments 1--2 vs the implementation}
 
 The repository was synchronised before this report: local \file{main} was fast-forwarded by 41 commits
-to \file{origin/main} (\file{f71ff3e}, tag \file{v1.0}), which already contained the
+to \file{origin/\allowbreak{}main} (\file{f71ff3e}, tag \file{v1.0}), which already contained the
 \file{phase1-optimisation} and \file{ui-dashboard} branches. The Deliverable~3 artefacts in this report
 are committed on top of it and tagged \file{d3-final}.
 
@@ -189,7 +260,7 @@ Cloud target & AWS EKS, Karpenter, EventBridge/SQS, Terraform & Local kind (data
 Cost model & Continuous vCPU: 30 OD + 48 spot = \usd 1{,}366.56/mo, $-33.1\,\%$ & Discrete 4-vCPU nodes, 0.3 vCPU overhead and drain headroom: P3 \usd 1{,}969.17/mo, $-26.2\,\%$ vs P1 (pre-registered H2). \\
 Simulator & SimPy prototype & Deterministic time-stepped engine (ADR-0001): a 30-day run takes about 10\,s, bit-reproducible. \\
 Instance shapes & Re-chosen every tick & One shape per run (ADR-0002): re-shaping each tick caused 180{,}000 launches and 93\,\% availability. \\
-Controller hosting & kopf operator in cluster & Same runtime; the demo uses \file{run\_controller.py} because kopf's timer did not fire on Windows. \\
+Controller hosting & kopf operator in cluster & Same runtime; the demo uses \file{run\_\allowbreak{}controller.py} because kopf's timer did not fire on Windows. \\
 Observability & Live Prometheus, Grafana, OpenCost & Exporter, dashboards and manifests exist; the live stack was not deployed (8\,GB Docker limit). OpenCost parsing is tested offline. \\
 Assumed pod memory & 512\,MiB per pod & Measured 43.6\,MiB RSS per pod (Section~\ref{sec:econ-delta}). \\
 Lead time & 90\,s AWS boot & 4.4\,s pod scale-to-ready on kind; the simulator keeps 90\,s for node boot. \\
@@ -214,19 +285,19 @@ Workloads & \texttt{svc-od}: 2 replicas on the on-demand worker. \texttt{svc-spo
 Per pod & CPU request 200\,m, limit 500\,m; readiness probe \texttt{/readyz} every 1\,s; \texttt{terminationGracePeriodSeconds: 30}; \texttt{preStop: sleep 5}. Image \texttt{spothedge-app:dev}, 49.5\,MiB. \\
 Load balancing & ClusterIP Service \texttt{checkout} (port 80 $\to$ 8080) across all ready pods; a headless Service for the pinned abrupt-loss test. \\
 Availability & PodDisruptionBudget \texttt{minAvailable=3} over both Deployments. \\
-Load generator & In-cluster Job (\file{deploy/kind/app/loadgen.py}), 20 worker threads, \texttt{/work?cpu\_ms=2\&sleep\_ms=5}. \\
-Controller & \texttt{HedgedService} CRD, RBAC in \file{deploy/controller/}; KWOK cluster \texttt{spot} for node-level actions. \\
+Load generator & In-cluster Job (\file{deploy/\allowbreak{}kind/\allowbreak{}app/\allowbreak{}loadgen.py}), 20 worker threads, \texttt{/work?cpu\_ms=2\&sleep\_ms=5}. \\
+Controller & \texttt{HedgedService} CRD, RBAC in \file{deploy/\allowbreak{}controller/}; KWOK cluster \texttt{spot} for node-level actions. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \paragraph{Cost baseline.} Actual spend is \textbf{\usd 0.00}: all tiers ran on a laptop. Costs are
 \emph{modelled} from list prices. The project price table is \usd 0.04 per on-demand vCPU-hour and a
-65\,\% spot discount (\file{configs/base.yaml}); the published anchor is the Azure Retail Prices API
+65\,\% spot discount (\file{configs/\allowbreak{}base.yaml}); the published anchor is the Azure Retail Prices API
 (eastus, D4s\_v5, fetched 2026-11-12): \usd 0.192/h on-demand (\usd 0.048 per vCPU-hour) and
-\usd 0.0405/h spot, an implied 78.9\,\% discount (\file{prices/anchors.json}). AWS service prices
+\usd 0.0405/h spot, an implied 78.9\,\% discount (\file{prices/\allowbreak{}anchors.json}). AWS service prices
 (EKS \usd 0.10/cluster-hour, NAT \usd 0.045/h + \usd 0.045/GB, egress \usd 0.09/GB, ALB, EBS gp3,
-S3) are listed in \file{docs/aws-price-claims.md}.
+S3) are listed in \file{docs/\allowbreak{}aws-price-claims.md}.
 
 The live three-worker topology, priced as 1 on-demand + 2 spot 4-vCPU workers plus an EKS control
 plane, costs $0.16 + 2\times 0.056 + 0.10 = \usd 0.372$ per hour (\usd 271.56 per month). The same
@@ -238,14 +309,14 @@ three workers all on-demand would cost \usd 0.58 per hour, so the spot mix alone
 
 \subsection{Method}
 
-\paragraph{Live (T3).} \file{scripts/elasticity\_experiment.py} ran three 30-second scenarios on the
+\paragraph{Live (T3).} \file{scripts/\allowbreak{}elasticity\_\allowbreak{}experiment.py} ran three 30-second scenarios on the
 kind cluster (2026-12-18) at 20, 100 and 250\,req/s through the Service. Between scenarios the spot
 Deployment was scaled $1 \to 2 \to 4$ replicas (on-demand stayed at 2) and released to 2 afterwards.
 Node CPU and memory come from \texttt{docker stats} on the worker containers every 2\,s; pod memory is
 \texttt{VmRSS} from \texttt{/proc/1/status} inside each pod.
 
-\paragraph{Cloud scale (T1).} \file{scripts/d3\_evidence.py} (run 2026-12-18 19:40\,UTC, evidence folder
-\file{evidence/d3\_20261218T194052Z/}) replays the 30-day, 1-minute Azure-derived demand trace
+\paragraph{Cloud scale (T1).} \file{scripts/\allowbreak{}d3\_\allowbreak{}evidence.py} (run 2026-12-18 19:40\,UTC, evidence folder
+\file{evidence/\allowbreak{}d3\_\allowbreak{}20261218T194052Z/}) replays the 30-day, 1-minute Azure-derived demand trace
 (40--160\,vCPU, mean 70) for P1 (on-demand autoscaling), P3 (hedged) and P3+\,v2 (exploratory), and splits
 every minute into \emph{low} ($\le 50$\,vCPU), \emph{normal} (60--80) and \emph{peak} ($\ge 140$) regimes.
 Node counts are exact: the script wraps the cost ledger, which sees every billed node at every tick.
@@ -255,7 +326,7 @@ The 30-day totals match the committed baselines to the cent (P1 \usd 2{,}667.01,
 
 \begin{table}[H]
 \centering\small
-\caption{Live workload and elasticity results (kind cluster, 3 workers). Source: \file{evidence/live\_t3\_20261218/t3\_elasticity.json}.}
+\caption{Live workload and elasticity results (kind cluster, 3 workers). Source: \file{evidence/\allowbreak{}live\_\allowbreak{}t3\_\allowbreak{}20261218/\allowbreak{}t3\_\allowbreak{}elasticity.json}.}
 \label{tab:live}
 \begin{tabularx}{\linewidth}{L r r r}
 \toprule
@@ -263,6 +334,7 @@ Metric & Low demand & Normal demand & Peak demand \\
 \midrule
 Concurrent users (load-generator workers) & 20 & 20 & 20 \\
 Target request rate (req/s) & 20 & 100 & 250 \\
+Requests in flight, mean (Little's law) & 0.40 & 1.60 & 3.57 \\
 Requests processed & 600 & 3{,}000 & 7{,}500 \\
 Failed requests & 0 & 0 & 0 \\
 Throughput achieved (req/s) & 20.02 & 100.26 & 249.48 \\
@@ -270,6 +342,7 @@ Response time mean / p95 / p99 (ms) & 19.8 / 47.3 / 88.5 & 15.9 / 24.4 / 55.7 & 
 CPU used (cores, all workers) & 0.457 & 1.001 & 1.917 \\
 CPU utilisation (\% of pod CPU limits) & 30.4 & 50.1 & 63.9 \\
 Memory per worker node (MiB) & 289.4 & 302.6 & 325.0 \\
+Memory utilisation (\% of the 7.46\,GiB limit per worker) & 3.8 & 4.0 & 4.3 \\
 App memory, total pod RSS (MiB) & 131.0 & 174.5 & 261.1 \\
 Containers: on-demand + spot pods & 2 + 1 & 2 + 2 & 2 + 4 \\
 Worker nodes (1 on-demand + 2 spot) & 3 & 3 & 3 \\
@@ -278,10 +351,15 @@ Cost per million requests (USD, modelled) & 5.16 & 1.03 & 0.41 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\noindent\emph{Users.} The load generator keeps 20 workers in every scenario and raises the request rate per worker
+(1, 5 and 12.5\,req/s), so demand grows through the rate, not the worker count. \emph{Memory utilisation} is the
+measured memory per worker divided by the container limit shown by \texttt{docker stats}. A repeat run on
+2026-12-19 is compared in Appendix~\ref{app:repeat}.
+
 
 \begin{table}[H]
 \centering\small
-\caption{Cloud-scale elasticity, P3 hedged vs P1 on-demand autoscaling (30-day simulator, 65\,\% discount, seed 7). Source: \file{elasticity\_regimes.json}.}
+\caption{Cloud-scale elasticity, P3 hedged vs P1 on-demand autoscaling (30-day simulator, 65\,\% discount, seed 7). Source: \file{elasticity\_\allowbreak{}regimes.json}.}
 \label{tab:cloud}
 \begin{tabularx}{\linewidth}{L r r r}
 \toprule
@@ -309,6 +387,7 @@ Compute cost per million requests (USD), P3 / P1 & 0.62 / 0.77 & 0.54 / 0.74 & 0
 \end{table}
 \noindent\emph{Memory utilisation} is derived: pods $\times$ the measured live pod RSS (43.6\,MiB) divided by
 billed node memory (c6i.xlarge, 8\,GiB). The reference service is CPU-bound, so memory is never the binding resource.
+\emph{p95 response time} is the mean of per-minute p95 values, each capped at 1\,s.
 
 \begin{figure}[H]
 \centering
@@ -332,16 +411,22 @@ holds. New capacity is ordered against the p90 forecast at the 90\,s lead time, 
 the live tier, pods scaled $3 \to 4 \to 6$; this was \emph{manual} scaling, because metrics-server was not
 installed on the local kind cluster. Automatic node scaling is shown on KWOK and in the simulator.
 
+\paragraph{Limits of manual scaling.} Manual scaling depends on an operator knowing the load in advance: the replica
+count was set before each scenario, so the live test does not measure how fast the system reacts to an unexpected
+spike. Without an operator, a sudden peak would run on too few pods, and unused pods would stay allocated after
+demand falls. The three kind workers are also fixed, so the live hourly cost does not fall at low demand.
+A production deployment would scale pods with a Horizontal Pod Autoscaler and nodes with the controller.
+
 \paragraph{Scale-down.} Scale-down waits for a 900\,s cooldown and a hold band, so the planner does not
 chase forecast noise. Figure~\ref{fig:cloud}(d) shows capacity released overnight. The controller run in
 Section~\ref{sec:ops} shows the same rule after an operator override: the all-on-demand fleet is held for
-exactly 15 minutes, then replaced by the hedged mix.
+9 minutes after the override starts (6 after its release), then replaced by the hedged mix.
 
 \paragraph{Bottlenecks.} No live bottleneck appeared up to 250\,req/s: there were no failures, and CPU
 reached 64\,\% of pod limits. At low live load p95 is \emph{higher} (47\,ms) because each of the 20 workers
-opens a new connection for every request at 1\,req/s, so connection setup dominates. In simulation, P1's
-p95 averages 117\,ms in the normal regime, with 464 violation minutes, because reactive autoscaling lags
-the morning ramps; P3's hedge absorbs these ramps. P3's own weakness is churn: 11{,}499 node launches in
+opens a new connection for every request at 1\,req/s, so connection setup probably dominates. In simulation, P1's
+p95 averages 117\,ms in the normal regime, with 464 violation minutes, mostly while ordered nodes are
+still booting; P3's hedge absorbs most of these ramps. P3's own weakness is churn: 11{,}499 node launches in
 30 days, against 2{,}735 for P1.
 
 \paragraph{Performance/cost trade-off.} P3 runs at lower CPU utilisation than P1 (51--67\,\% vs
@@ -356,7 +441,7 @@ headroom is bought at the spot price. Cost per request falls as load rises, both
 
 \begin{table}[H]
 \centering\small
-\caption{Operational scenarios. Rows 1--2: live kind cluster, 50\,req/s through the Service. Rows 3--4: fresh runs of the real policy and controller code (\file{evidence/d3\_20261218T194052Z/}).}
+\caption{Operational scenarios. Rows 1--2: live kind cluster, 50\,req/s through the Service. Rows 3--4: 30-day simulator runs of the same policy code (\file{evidence/\allowbreak{}d3\_\allowbreak{}20261218T194052Z/}).}
 \label{tab:ops}
 \begin{tabularx}{\linewidth}{p{3.0cm} p{2.4cm} L p{2.1cm}}
 \toprule
@@ -364,15 +449,16 @@ Scenario & Change type & Evidence & Result \\
 \midrule
 1. Graceful node drain & Infrastructure change & Cordon + drain of \texttt{dataplane-worker2}; spot pod \texttt{...g2x6v} evicted and rescheduled as \texttt{...s6d4p}. Drain 31.6\,s. 3{,}000 requests, p95 30.4\,ms, p99 73.6\,ms. & \textbf{0 failed} \\
 2. Rolling update & Software / service modification & \texttt{kubectl rollout restart deployment/svc-spot}; pods \texttt{...lmv5s}, \texttt{...s6d4p} replaced by \texttt{...4pqzl}, \texttt{...5n292}. Rollout 8.8\,s. 3{,}000 requests, p95 20.5\,ms. & \textbf{0 failed} \\
-3. Spot interruption failover & Infrastructure failure & Largest correlated reclaim in 30 days: 15 spot nodes (55.5 of 210.9\,vCPU) noticed; 17 replacements ordered at $t{=}0$; drained at +60\,s; ready capacity recovered at +120\,s. p95 peak 47.6\,ms. & \textbf{0 violation min} \\
-4. Live policy update & Software / policy change & Controller policy hot-swapped P3 $\to$ P3+\,v2 at day 14.5, 12:00, under load; compared with an un-swapped run on the same seed. & No capacity dip; cost $-5.0\,\%$ \\
+3. Spot interruption failover & Infrastructure failure & Simulated, with a correlated loss of $q=1/3$ (twice the planned $1/6$). Largest reclaim in 30 days: 15 spot nodes (55.5 of 210.9\,vCPU) noticed; 17 replacements ordered at $t{=}0$; drained at +60\,s; ready capacity recovered at +120\,s. p95 peak 47.6\,ms. & \textbf{0 violation min} \\
+4. Policy update under load & Software / policy change & Simulated. Controller policy switched P3 $\to$ P3+\,v2 at day 14.5, 12:00, under load; compared with an un-swapped run on the same seed. & \textbf{0 violation min}; one-minute capacity dip; cost $-5.0\,\%$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Spot interruption failover}
 
-Figure~\ref{fig:failover} replays the event minute by minute. The reclaim notice arrives at $t=0$ near
+Figure~\ref{fig:failover} replays the event minute by minute in the simulator. This run stresses the design: correlated
+reclaims take one third of the spot nodes ($q=1/3$), twice the $q=1/6$ the hedge is sized for. The reclaim notice arrives at $t=0$ near
 the 30-day peak (demand 145\,vCPU). The controller counts the noticed capacity as a deficit and orders 17
 replacement nodes in the same tick (62.9\,vCPU booting: 3 on-demand and 14 spot). It drains the noticed
 nodes at +60\,s, a full minute before the 120\,s deadline, and replacement capacity is ready at +120\,s.
@@ -389,19 +475,24 @@ The un-hedged fixed-ratio baseline P2, on the same seed, is cheaper (\usd 1{,}53
 \label{fig:failover}
 \end{figure}
 
-\subsection{Live policy update under load}
+\subsection{Policy update under load (simulated)}\label{sec:update}
 
-The controller's policy object was replaced mid-run, as a configuration push would replace it, without
-restarting the loop or draining nodes. Over the next 24 hours the updated controller ran at
-\usd 2.30/h against \usd 2.42/h without the update ($-5.0\,\%$), raised the spot share from 77\,\% to 84\,\%,
+In the 30-day simulator, the controller's policy object was replaced mid-run, as a configuration push would replace it,
+without restarting the loop. Over the next 24 hours the updated controller ran at
+\usd 2.30/h against \usd 2.42/h without the update ($-5.0\,\%$), raised the mean spot share from 77\,\% to 84\,\%,
 and recorded 0 violation minutes against 2. Over the rest of the month it recorded 4 violation minutes
-against 30 (Figure~\ref{fig:update}). Because P3+\,v2 is exploratory, this demonstrates that a live
-update is \emph{safe}; it is not an official result.
+against 30 (Figure~\ref{fig:update}).
+
+The switch was not seamless. The new policy uses different node sizes, so it drained all on-demand nodes at once while
+their replacements were still booting. Ready capacity fell from 77.7 to 59.2\,vCPU for one minute, with no on-demand
+node ready, before rising to 135.3\,vCPU. Demand was 44\,vCPU, so no request failed, but the survival constraint was
+briefly violated (slack $-1.3$\,vCPU). A production rollout should keep the old on-demand nodes until the new ones
+are ready. P3+\,v2 is exploratory, so this is not an official result.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{fig05_policy_update.pdf}
-\caption{Policy hot-swap at $t=0$: running cost and spot share vs the counterfactual run without the update.}
+\includegraphics[width=\linewidth]{fig05_policy_update_v2.pdf}
+\caption{Simulated policy switch at $t=0$: running cost, spot share, and ready capacity against demand, compared with a run without the update.}
 \label{fig:update}
 \end{figure}
 
@@ -414,20 +505,20 @@ update is \emph{safe}; it is not an official result.
 \label{fig:ops}
 \end{figure}
 
-Figure~\ref{fig:ops}(c) and \file{controller\_ops.jsonl} (35 decision records) show:
+Figure~\ref{fig:ops}(c) and \file{controller\_\allowbreak{}ops.jsonl} (35 decision records) show:
 \begin{itemize}
   \item a 120\,s reclaim notice on 4 spot-a nodes, answered in the same tick with 5 launches (reason
         \texttt{COST\_MIN\_SUBJECT\_TO\_SURVIVAL}) and 5 drains on the next tick;
   \item a demand step from 70 to 140\,vCPU, met by growing to 12 on-demand + 44 spot nodes over three ticks;
   \item a runbook failover: the override \texttt{forceOnDemand=true} moved the whole fleet to 59 on-demand
         nodes in one tick (\texttt{MANUAL\_OVERRIDE\_FORCE\_ON\_DEMAND});
-  \item release of the override: the fleet was held during the 900\,s scale-down cooldown, then returned to
+  \item release of the override: the fleet was held for 6 more minutes by the scale-down cooldown, then returned to
         a 10 + 34 hedged mix (tick 21).
 \end{itemize}
 The actuator in this run applies plans instantly, so it shows decisions rather than node boot times. The
 committed live KWOK evidence covers the Kubernetes path. In the fresh 12-tick reclaim demo, capacity stayed
 at 77.7\,vCPU with 3 replacements launched. In the 2-hour G3 soak, all 719 records were valid, 3/3 reclaims
-were drained before the deadline, a demand-source outage triggered 37 fail-static ticks, and all 682
+were handled, a demand-source outage triggered 37 fail-static ticks, and all 682
 replayed decisions were identical.
 
 \subsection{Implications}
@@ -438,7 +529,7 @@ replayed decisions were identical.
         on-demand floor and a drain headroom. A controller outage is \emph{fail-static}: nodes are left as
         they are.
   \item[Security.] The controller reads only metrics and node objects and stores no application payload;
-        RBAC is scoped in \file{deploy/controller/}; the AWS path uses IRSA and private subnets. The manual
+        RBAC is scoped in \file{deploy/\allowbreak{}controller/}; the AWS design in Assignment~2 (Sections 2.5--2.6) specifies IRSA and private subnets, which were not deployed here. The manual
         override is the incident lever, and it is itself logged.
   \item[Operating cost.] A drain and a rollout reuse existing capacity. A reclaim briefly pays for both the
         noticed node and its replacement (17 extra nodes for about 2 minutes, about \usd 0.04). Churn is
@@ -450,10 +541,11 @@ replayed decisions were identical.
 \section{Economic and revenue model validation}\label{sec:econ}
 %=====================================================================
 
-All economics are regenerated for this report: \file{scripts/a2\_regimes.py} and
-\file{scripts/a2\_economics.py} were re-run on the fresh simulator output
-(\file{a2\_regimes\_rerun.json}, \file{a2\_economics\_rerun.json}). Every figure reproduced the
-Assignment~2 values to the cent, so the A2 model is stable. Where we use cloud prices, they are published
+All economics are regenerated for this report: \file{scripts/\allowbreak{}a2\_\allowbreak{}regimes.py} and
+\file{scripts/\allowbreak{}a2\_\allowbreak{}economics.py} were re-run on the fresh simulator output
+(\file{a2\_\allowbreak{}regimes\_\allowbreak{}rerun.json}, \file{a2\_\allowbreak{}economics\_\allowbreak{}rerun.json}). The cost tables match those
+reported in Assignment~2. This shows the model is reproducible; it does not validate its assumptions (staff cost,
+hardware price, fees), which are unchanged from Assignment~2. Where we use cloud prices, they are published
 list prices applied to local or simulated runs, not a vendor bill.
 
 \subsection{A. Cloud (solution) provider perspective}
@@ -492,7 +584,7 @@ customer falls from \usd 507 to \usd 98 as the base grows.
 
 For the IaaS provider (a 10{,}000-vCPU pool), selling idle capacity as spot adds \usd 7{,}482.50 (low,
 50\,\% utilisation), \usd 5{,}986 (normal) and \usd 3{,}741.25 (peak) of profit per month, which is
-5.5--9.2\,\% more. The provider stays ahead as long as fewer than 31.6\,\% of spot buyers would otherwise
+2.5--9.2\,\% more. The provider stays ahead as long as fewer than 31.6\,\% of spot buyers would otherwise
 have bought on-demand capacity (Figure~\ref{fig:econ2}a).
 
 \subsection{B. Cloud customer perspective}
@@ -529,7 +621,7 @@ Cost per million, low / normal / peak & 1.39 / 1.19 / 0.98 & 1.41 / 1.11 / 0.82 
         times as much for compute. A private cluster is \usd 411/month cheaper in the base case but needs
         \usd 56{,}000 up front; with 24$\times$7 on-call it becomes \usd 839/month dearer.
   \item \textbf{Sensitivity.} The hedge saves money once the spot discount exceeds 52.1\,\% (all-in) and
-        reaches the 30\,\% compute target at 68.4\,\%. Below a discount of about 42\,\% the advice is to switch spot off
+        reaches the 30\,\% compute target at 68.4\,\%. Below a discount of about 42\,\% (interpolated between the 40\,\% and 50\,\% runs) compute alone costs more than P1, so the advice is to switch spot off
         (Figure~\ref{fig:econ2}b).
 \end{itemize}
 
@@ -560,7 +652,7 @@ Quantity & A2 estimate & Measured / re-priced & Implication \\
 Compute saving, P3 vs P1 & 26.2\,\% (A1: 33.1\,\%) & 26.2\,\% (re-run, exact) & A2 discrete-node model confirmed; A1's continuous estimate was optimistic. \\
 Saving at published prices & -- & 42.2\,\%: P1 \usd 3{,}200.41, P3 \usd 1{,}849.04/mo (\usd 0.048/vCPU-h, 78.9\,\% discount) & The 65\,\% model discount is conservative; at today's published spot price the 30\,\% target is exceeded. \\
 Regime cost/h, P1 $\to$ P3 & 2.34$\to$1.90, 3.66$\to$2.70, 7.13$\to$4.82 & identical & A2 regime table reproduced. \\
-Pod memory & 512\,MiB requested (49--173\,GiB per regime) & 43.6\,MiB RSS measured (4.2--14.7\,GiB for the same pods) & Memory over-provisioned about 12$\times$; requests can shrink. \\
+Pod memory & 512\,MiB requested (49--173\,GiB per regime) & 43.6\,MiB RSS measured (4.2--14.7\,GiB for the same pods). Pod counts here (98/160/345) include the 15\,\% headroom; Table~\ref{tab:cloud} counts pods for demand alone & Memory over-provisioned about 12$\times$; requests can shrink. \\
 Response size (egress) & 2\,KB per response, 7.4\,TB/month & 154\,B on the wire for the reference API & Egress (\usd 662/mo) is an upper bound; a real 2\,KB API would incur it. \\
 Lead time & 90\,s node boot & 4.4\,s pod start on kind; simulator keeps 90\,s & Pod start is not the bottleneck; node boot is. \\
 Reschedule / recovery after reclaim & $\sim$80\,s / $\sim$120\,s & median 60\,s / 120\,s (p95 300\,s) & Within the 120\,s notice in the median case. \\
@@ -576,31 +668,30 @@ Money spent & -- & \usd 0.00 & No vendor bill; all costs are list-price models. 
 
 Two browser UIs ship with the repository. Neither needs a server or Docker.
 \begin{itemize}[nosep]
-  \item \file{demo/index.html} is the \emph{evidence dashboard} for this deliverable. It is one file with the
+  \item \file{demo/\allowbreak{}index.html} is the \emph{evidence dashboard} for this deliverable. It is one file with the
         evidence JSON embedded. Five scenario buttons (Low, Normal, Peak, Spot interruption failover,
         Rolling policy update) replay the recorded runs minute by minute. The page has animated KPI counters
         (p95 latency, throughput, active on-demand/spot instances, SLA compliance, saving against pure on-demand),
         an architecture diagram whose node squares and request dots move with the data, a time-series chart with a
         playhead, and an event log. \texttt{T} switches between the live kind tier and the cloud-scale tier.
-  \item \file{ui/index.html} (served by \texttt{python ui/serve.py}) is the read-only \emph{decision explainer}
+  \item \file{ui/\allowbreak{}index.html} (served by \texttt{python ui/serve.py}) is the read-only \emph{decision explainer}
         from M5. It replays the controller decision log tick by tick and shows the survival-constraint terms for each
         decision.
 \end{itemize}
 
 \paragraph{Animations.} Figures~\ref{fig:anim-failover}--\ref{fig:anim-event} are embedded animations. Click a
 figure (or use its control bar) to play it in Adobe Reader, Okular or PDF-XChange. Other viewers, including most
-browsers and Overleaf's preview, show a still poster frame. The same animations run in \file{demo/index.html}, and
-the original GIFs are in \file{docs/report/assets/}. Each dashboard frame is a real screenshot of the page pinned to
-one replay minute with the deep link \file{demo/index.html\#failover@N}. The frames are captured with headless Edge
+browsers and Overleaf's preview, show a still poster frame. The same animations run in \file{demo/\allowbreak{}index.html}, and
+the original GIFs are in \file{docs/\allowbreak{}report/\allowbreak{}assets/}. Each dashboard frame is a real screenshot of the page pinned to
+one replay minute with the deep link \file{demo/\allowbreak{}index.html\#failover@N}. The frames are captured with headless Edge
 and come from the evidence files listed in Appendix~\ref{app:evidence}.
 
 \begin{figure}[H]
 \centering
-\animategraphics[width=\linewidth,controls,loop,poster=5]{2}{../figures/anim/dash_failover/frame-}{0}{12}
+\animategraphics[width=\linewidth,controls,loop,poster=3]{2}{../figures/anim/dash_failover/frame-}{0}{12}
 \caption{Animated dashboard, \emph{Spot interruption failover}. This is the largest correlated reclaim in the
-30-day P3 run: 15 spot nodes (55.5\,vCPU) receive a 120\,s notice, replacements are ordered at +60\,s and ready at
-+120\,s, and the p95 stays at or below 47.6\,ms with 100\,\% of demand served. There are 13 key frames from
-\file{failover\_timeline.json}. The poster frame is the notice minute.}
+simulated 30-day P3 run with $q=1/3$: 15 spot nodes (55.5\,vCPU) receive a 120\,s notice, replacements are ordered at $t=0$, the noticed nodes are drained at +60\,s and the replacements are ready at +120\,s, and the p95 stays at or below 47.6\,ms with 100\,\% of demand served. There are 13 key frames from
+\file{failover\_\allowbreak{}timeline.json}. The poster frame is the notice minute.}
 \label{fig:anim-failover}
 \end{figure}
 
@@ -608,25 +699,26 @@ and come from the evidence files listed in Appendix~\ref{app:evidence}.
 \centering
 \animategraphics[width=\linewidth,controls,loop,poster=10]{2}{../figures/anim/dash_update/frame-}{0}{14}
 \caption{Animated dashboard, \emph{Rolling policy update}. The controller policy is hot-swapped from P3 to P3+\,v2
-under load with no restart and no capacity dip. The spot share rises from about 77\,\% to 84.9\,\%, and the next
+under load with no restart, in simulation. The ``no capacity dip'' text in the dashboard log is inaccurate: ready capacity
+fell for one minute (Section~\ref{sec:update}). The mean spot share rises from about 77\,\% to 84.4\,\%, and the next
 24\,h cost \usd 2.30/h against \usd 2.42/h for the counterfactual. There are 15 frames from
-\file{policy\_update\_timeline.json}. The live kind rolling update served 3{,}000 requests with 0 failures.}
+\file{policy\_\allowbreak{}update\_\allowbreak{}timeline.json}. The live kind rolling update served 3{,}000 requests with 0 failures.}
 \label{fig:anim-update}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\animategraphics[width=0.85\linewidth,controls,loop]{8}{../figures/anim/t3/frame-}{0}{29}
+\animategraphics[width=0.85\linewidth,controls,loop,poster=last]{8}{../figures/anim/t3/frame-}{0}{29}
 \caption{Live T3 elasticity on kind across the Low, Normal and Peak phases (30 frames, from
-\file{docs/report/assets/anim-t3-elasticity.gif}).}
+\file{docs/\allowbreak{}report/\allowbreak{}assets/\allowbreak{}anim-t3-elasticity.gif}).}
 \label{fig:anim-t3}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\animategraphics[width=0.85\linewidth,controls,loop]{8}{../figures/anim/event/frame-}{0}{47}
-\caption{Simulated 3-hour correlated reclaim event from the M5 matrix (48 frames, from
-\file{docs/report/assets/anim-correlated-event.gif}).}
+\animategraphics[width=0.85\linewidth,controls,loop,poster=last]{8}{../figures/anim/event/frame-}{0}{47}
+\caption{Simulated correlated reclaim event, from 3 hours before to 3 hours after, from the M5 matrix (48 frames, from
+\file{docs/\allowbreak{}report/\allowbreak{}assets/\allowbreak{}anim-correlated-event.gif}).}
 \label{fig:anim-event}
 \end{figure}
 
@@ -642,7 +734,7 @@ with the on-demand hedge and both spot pools visible.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.75\linewidth]{dashboard/ui_readonly_top.png}
-\caption{The read-only decision explainer (\file{ui/index.html}). It replays the controller tick view and, for each
+\caption{The read-only decision explainer (\file{ui/\allowbreak{}index.html}). It replays the controller tick view and, for each
 decision, shows the Eq.~(1) survival terms (LHS $C_{od}+(1-q)C_s$ against RHS $D(1+h)$) and the planned node mix.}
 \label{fig:ui-readonly}
 \end{figure}
@@ -654,7 +746,7 @@ decision, shows the Eq.~(1) survival terms (LHS $C_{od}+(1-q)C_s$ against RHS $D
 All commands run from the repository root (Windows: use \texttt{.venv\textbackslash Scripts\textbackslash python.exe}).
 The same runbook is in \file{README.md} (``Deliverable 3 runbook'').
 
-\paragraph{1. Environment and checks (2 min).}
+\paragraph{1. Environment and checks (2 min).}\mbox{}\par\nopagebreak
 \begin{lstlisting}
 python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev,k8s]"
 python -m spothedge doctor
@@ -662,7 +754,7 @@ python -m pytest            # unit + integration tests
 python verify.py            # trace hash, fairness, determinism, regression
 \end{lstlisting}
 
-\paragraph{2. Regenerate the evidence, figures and dashboard (about 3 min, no Docker).}
+\paragraph{2. Regenerate the evidence, figures and dashboard (about 3 min, no Docker).}\mbox{}\par\nopagebreak
 \begin{lstlisting}
 python scripts/d3_evidence.py                       # -> evidence/d3_<UTC stamp>/
 python scripts/a2_regimes.py   --out evidence/d3_<stamp>/a2_regimes_rerun.json
@@ -672,12 +764,12 @@ python scripts/d3_reprice.py   --run evidence/d3_<stamp>
 python scripts/d3_figures.py   --run evidence/d3_<stamp>   # docs/figures + demo/index.html
 \end{lstlisting}
 
-\paragraph{3. Live demo dashboard.} Open \file{demo/index.html} in a browser; it is a single file with
+\paragraph{3. Live demo dashboard.} Open \file{demo/\allowbreak{}index.html} in a browser; it is a single file with
 the evidence embedded and works offline. Keys \texttt{1}--\texttt{5} select Low, Normal, Peak, Spot
 interruption failover and Rolling policy update; \texttt{T} switches between the live kind tier and the
-cloud-scale tier; deep links such as \file{demo/index.html\#failover} open a fixed view.
+cloud-scale tier; deep links such as \file{demo/\allowbreak{}index.html\#failover} open a fixed view.
 
-\paragraph{4. Live clusters (Docker Desktop running).}
+\paragraph{4. Live clusters (Docker Desktop running).}\mbox{}\par\nopagebreak
 \begin{lstlisting}
 kind create cluster --config deploy/kind/cluster.yaml --kubeconfig .tmp/kind.kubeconfig
 docker build -t spothedge-app:dev deploy/kind/app
@@ -699,12 +791,11 @@ python scripts/inject_reclaim.py --pool spot-a --notice 120 --context kwok-spot
   \item \textbf{No live cloud run.} All money figures are list-price models; the Karpenter/SQS path is
         unit-tested but not exercised on AWS.
   \item \textbf{Live tier scale.} The kind cluster has 3 workers, 30-second scenarios and manual pod
-        scaling (no metrics-server). The live runs were committed on 2026-12-18 and were not re-run for this
-        report, because Docker Desktop could not start (the host's system drive was full).
+        scaling (no metrics-server).
   \item \textbf{Two targets missed.} The saving at a 65\,\% discount is 26.2\,\% (target 30\,\%), and the
         hedge records 59 violation minutes (budget 43.2). P3+\,v2 reaches 31.3\,\% and 8 minutes but is
         exploratory until a confirmatory run.
-  \item \textbf{Simulated latency.} Cloud-scale p95 is modelled (Erlang-C with the Allen--Cunneen correction, calibrated on kind), not measured; live p95
+  \item \textbf{Simulated latency.} Cloud-scale p95 is modelled (Erlang-C with the Allen--Cunneen correction), not measured; live p95
         comes from a tiny reference API.
   \item \textbf{Controller operations run} used an instant in-memory actuator; node boot timing comes from
         the simulator (90\,s) and KWOK.
@@ -718,23 +809,23 @@ python scripts/inject_reclaim.py --pool spot-a --notice 120 --context kwok-spot
 \toprule
 File & Content \\
 \midrule
-\file{evidence/live\_t3\_20261218/} & Live kind/KWOK runs (copies with source commit and SHA-256) \\
-\file{evidence/d3\_20261218T194052Z/elasticity\_regimes.json} & Low/normal/peak for P1, P3, P3+\,v2 \\
-\file{.../failover\_timeline.json} & Largest correlated reclaim, minute by minute, P3 and P2 \\
-\file{.../policy\_update\_timeline.json} & Hot-swap and counterfactual windows \\
-\file{.../controller\_ops.jsonl}, \file{controller\_ops\_summary.json} & 35 decision records and timeline \\
-\file{.../a2\_economics\_rerun.json}, \file{reprice\_published.json} & Regenerated economics; published-price re-run \\
-\file{.../run.log}, \file{manifest.json} & Timestamped log; commit, Python version, SHA-256 of every file \\
-\file{docs/figures/fig0[1-8]*.\{pdf,svg,png\}} & Figures in this report (300-DPI PNG) \\
-\file{demo/index.html} & Animated evidence dashboard \\
-\file{docs/figures/anim/}, \file{docs/figures/dashboard/} & Animation frames and dashboard screenshots (Section~\ref{sec:ui}) \\
+\file{evidence/\allowbreak{}live\_\allowbreak{}t3\_\allowbreak{}20261218/} & Live kind/KWOK runs (copies with source commit and SHA-256) \\
+\file{evidence/\allowbreak{}d3\_\allowbreak{}20261218T194052Z/\allowbreak{}elasticity\_\allowbreak{}regimes.json} & Low/normal/peak for P1, P3, P3+\,v2 \\
+\file{.../\allowbreak{}failover\_\allowbreak{}timeline.json} & Largest correlated reclaim, minute by minute, P3 and P2 \\
+\file{.../\allowbreak{}policy\_\allowbreak{}update\_\allowbreak{}timeline.json} & Hot-swap and counterfactual windows \\
+\file{.../\allowbreak{}controller\_\allowbreak{}ops.jsonl}, \file{controller\_\allowbreak{}ops\_\allowbreak{}summary.json} & 35 decision records and timeline \\
+\file{.../\allowbreak{}a2\_\allowbreak{}economics\_\allowbreak{}rerun.json}, \file{reprice\_\allowbreak{}published.json} & Regenerated economics; published-price re-run \\
+\file{.../\allowbreak{}run.log}, \file{manifest.json} & Timestamped log; commit, Python version, SHA-256 of every file \\
+\file{docs/\allowbreak{}figures/\allowbreak{}fig0[1-8]*.\{pdf,svg,png\}} & Figures in this report (300-DPI PNG) \\
+\file{demo/\allowbreak{}index.html} & Animated evidence dashboard \\
+\file{docs/\allowbreak{}figures/\allowbreak{}anim/}, \file{docs/\allowbreak{}figures/\allowbreak{}dashboard/} & Animation frames and dashboard screenshots (Section~\ref{sec:ui}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 
 \section{M5 simulation matrix figures}\label{app:m5}
-These figures come from the 2{,}820-run M5 matrix (\file{docs/report/matrix-summary.md}; 30 days per run, 95\,\%
+These figures come from the 2{,}820-run M5 matrix (\file{docs/\allowbreak{}report/\allowbreak{}matrix-summary.md}; 30 days per run, 95\,\%
 CIs from 10{,}000 bootstrap resamples). At the 65\,\% base discount P3 saves 26.05--26.15\,\% against P1 in every
 interruption scenario. A 30\,\% saving needs a discount of 68.3--68.4\,\%. P3 availability is 99.978--99.980\,\%
 with 58--60 violation minutes, against 1{,}224 minutes for P1.
@@ -749,6 +840,77 @@ with 58--60 violation minutes, against 1{,}224 minutes for P1.
 \caption{M5 matrix: (a) cost against spot discount, (b) cost against availability, (c) a correlated reclaim event,
 (d) CDF of paired savings, (e) survival slack, (f) forecast against actual demand.}
 \label{fig:m5}
+\end{figure}
+
+
+\section{Repeat live run and cluster captures (2026-12-19)}\label{app:repeat}
+The live experiments were repeated on the same kind and KWOK clusters on 2026-12-19, between 10:58 and 11:08 (UTC+5), with the
+same scripts and settings. Table~\ref{tab:repeat} compares both runs. No request failed in either run and every p95 stayed
+below the 150\,ms SLO. Latency at low demand varied most: p95 rose from 47.3 to 99.9\,ms and p99 from 88.5 to 898.8\,ms.
+With only 600 requests, p99 rests on about six of them, so it is the least stable figure.
+
+\begin{table}[H]
+\centering\small
+\caption{First and repeat live runs. Source of the repeat: \file{proof/\allowbreak{}elasticity.json}, \file{proof/\allowbreak{}ops.json}.}
+\label{tab:repeat}
+\begin{tabularx}{\linewidth}{L r r}
+\toprule
+Metric & 2026-12-18 & 2026-12-19 \\
+\midrule
+Requests processed, low / normal / peak & 600 / 3{,}000 / 7{,}500 & 600 / 3{,}000 / 7{,}497 \\
+Failed requests & 0 / 0 / 0 & 0 / 0 / 0 \\
+Throughput (req/s) & 20.0 / 100.3 / 249.5 & 20.3 / 101.5 / 254.1 \\
+Response time p95 (ms) & 47.3 / 24.4 / 19.5 & 99.9 / 29.3 / 20.8 \\
+Response time p99 (ms) & 88.5 / 55.7 / 29.1 & 898.8 / 65.1 / 47.7 \\
+CPU utilisation (\% of pod CPU limits) & 30.4 / 50.1 / 63.9 & 43.6 / 48.4 / 73.4 \\
+Memory per worker (MiB) & 289.4 / 302.6 / 325.0 & 290.9 / 297.7 / 325.1 \\
+Memory utilisation (\% of 7.46\,GiB limit) & 3.8 / 4.0 / 4.3 & 3.8 / 3.9 / 4.3 \\
+Node drain: failed of 3{,}000 / p95 / duration & 0 / 30.4\,ms / 31.6\,s & 0 / 22.7\,ms / 7.6\,s \\
+Rolling update: failed of 3{,}000 / p95 / duration & 0 / 20.5\,ms / 8.8\,s & 0 / 28.6\,ms / 9.1\,s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent The captures below are console output recorded during the repeat run and rendered from the saved logs
+(\file{proof/\allowbreak{}kind-log.txt}, \file{proof/\allowbreak{}kwok-before.txt}, \file{proof/\allowbreak{}kwok-after.txt}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{proof/nodes.png}
+\caption{The kind cluster: one control plane and three workers.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{proof/low.png}
+\caption{Low demand (20\,req/s): 2 on-demand pods and 1 spot pod, with memory use per node.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{proof/normal.png}
+\caption{Normal demand (100\,req/s): 2 on-demand pods and 2 spot pods.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{proof/peak.png}
+\caption{Peak demand (250\,req/s): 2 on-demand pods and 4 spot pods.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{proof/drain.png}
+\caption{Node drain: \texttt{dataplane-worker3} is marked \texttt{SchedulingDisabled}; its spot pod is terminating and the replacement is starting on \texttt{dataplane-worker2}.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{proof/rollout.png}
+\caption{Rolling update: an old spot pod is terminating while two new pods start.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{proof/kwok_before.png}\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{proof/kwok_after.png}\end{minipage}
+\caption{KWOK nodes before (left, 21 nodes) and about two minutes after (right, 36 nodes) a 120\,s reclaim notice on
+\texttt{spot-a-c6i-xlarge-753eb7}. The noticed node is gone. The controller log records one node launched at tick 10 with
+capacity steady at 77.7\,vCPU; the growth to 36 nodes is automatic scale-up from tick 25, as demand rose from 47 to 87\,vCPU.}
 \end{figure}
 
 \end{document}

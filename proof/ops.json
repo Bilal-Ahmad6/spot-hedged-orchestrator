@@ -1,0 +1,65 @@
+{
+  "tier": "T3 live data plane (kind)",
+  "cluster": "kind dataplane: 1 control plane + on-demand, spot-a, spot-b workers",
+  "load_url": "http://checkout/work?cpu_ms=2&sleep_ms=5",
+  "scenarios": [
+    {
+      "scenario": "graceful-drain",
+      "kind": "infrastructure change (node drain)",
+      "node": "dataplane-worker3",
+      "victim_pod": "svc-spot-6489ff45-2jcpj",
+      "drain_exit_code": 0,
+      "drain_seconds": 7.59,
+      "pods_before": [
+        "svc-spot-6489ff45-2jcpj",
+        "svc-spot-6489ff45-4pqzl"
+      ],
+      "pods_after": [
+        "svc-spot-6489ff45-4pqzl",
+        "svc-spot-6489ff45-pvdtf"
+      ],
+      "load": {
+        "requests": 3000,
+        "failures": 0,
+        "failure_kinds": [],
+        "seconds": 58.94,
+        "rps": 50.9,
+        "p95_ms": 22.65,
+        "p99_ms": 37.7,
+        "mean_ms": 15.84
+      },
+      "expected_failures": 0,
+      "passed": true
+    },
+    {
+      "scenario": "rolling-update",
+      "kind": "software/service modification (rolling restart of svc-spot)",
+      "rollout_exit_code": 0,
+      "rollout_seconds": 9.09,
+      "pods_before": [
+        "svc-spot-6489ff45-4pqzl",
+        "svc-spot-6489ff45-pvdtf"
+      ],
+      "pods_after": [
+        "svc-spot-68dcf8cdf7-7tmnq",
+        "svc-spot-68dcf8cdf7-wgjj2"
+      ],
+      "pods_replaced": [
+        "svc-spot-68dcf8cdf7-7tmnq",
+        "svc-spot-68dcf8cdf7-wgjj2"
+      ],
+      "load": {
+        "requests": 3000,
+        "failures": 0,
+        "failure_kinds": [],
+        "seconds": 58.97,
+        "rps": 50.87,
+        "p95_ms": 28.61,
+        "p99_ms": 49.66,
+        "mean_ms": 17.08
+      },
+      "expected_failures": 0,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+=== kwok clusters ===
+spot
+{"time":"2026-12-19T11:04:00.8574985+05:00","level":"INFO","source":{"function":"sigs.k8s.io/kwok/pkg/kwokctl/cmd/start/cluster.runE","file":"/home/runner/work/kwok/kwok/pkg/kwokctl/cmd/start/cluster/cluster.go","line":87},"msg":"Cluster is starting","cluster":"spot"}
+{"time":"2026-12-19T11:04:01.568955+05:00","level":"INFO","source":{"function":"sigs.k8s.io/kwok/pkg/kwokctl/cmd/start/cluster.runE","file":"/home/runner/work/kwok/kwok/pkg/kwokctl/cmd/start/cluster/cluster.go","line":92},"msg":"Cluster is started","cluster":"spot","elapsed":{"nanosecond":710882200,"human":"710.8822ms"}}

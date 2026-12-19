@@ -509,7 +509,7 @@ function showFrame(first) {
   } else if (scenario === "update") {
     const pu = E.policy_update;
     if (first) log("-6:00", `P3 hedged running; 24 h before update: $${pu.updated.before_24h.cost_per_hour_usd.toFixed(2)}/h, ${pu.updated.before_24h.violation_minutes} violation min`);
-    if (f.rel === 0) log("+0:00", "POLICY UPDATE: controller policy hot-swapped P3 -> P3+ v2 (no restart, no capacity dip)", true);
+    if (f.rel === 0) log("+0:00", "POLICY UPDATE: controller policy hot-swapped P3 -> P3+ v2 (no restart; ready capacity dipped from 77.7 to 59.2 vCPU for one minute, no requests failed)", true);
     if (f.rel === 3600) log("+1:00", `spot share now ${fmt(f.share, 1)} % (was ~77 %); cost $${fmt(f.cost, 2)}/h`);
     if (f.rel === 6 * 3600) log("+6:00", `next 24 h: $${pu.updated.after_24h.cost_per_hour_usd.toFixed(2)}/h vs $${pu.counterfactual.after_24h.cost_per_hour_usd.toFixed(2)}/h without update`, true);
   }

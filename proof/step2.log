@@ -1,0 +1,20 @@
+=== STEP 2: kind cluster ===
+dataplane
+Set kubectl context to "kind-dataplane"
+image present: spothedge-app:dev 213MB
+Image: "spothedge-app:dev" with ID "sha256:8d8038aa566bff7040eed52b0fcfe02a8454017b03a7ede9dc408f2b12712e99" not yet present on node "dataplane-worker3", loading...
+Image: "spothedge-app:dev" with ID "sha256:8d8038aa566bff7040eed52b0fcfe02a8454017b03a7ede9dc408f2b12712e99" not yet present on node "dataplane-control-plane", loading...
+Image: "spothedge-app:dev" with ID "sha256:8d8038aa566bff7040eed52b0fcfe02a8454017b03a7ede9dc408f2b12712e99" not yet present on node "dataplane-worker2", loading...
+Image: "spothedge-app:dev" with ID "sha256:8d8038aa566bff7040eed52b0fcfe02a8454017b03a7ede9dc408f2b12712e99" not yet present on node "dataplane-worker", loading...
+deployment.apps/svc-od unchanged
+deployment.apps/svc-spot unchanged
+service/checkout unchanged
+service/checkout-headless unchanged
+poddisruptionbudget.policy/checkout configured
+deployment "svc-od" successfully rolled out
+deployment "svc-spot" successfully rolled out
+NAME                      STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0   172.20.0.5    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+dataplane-worker          Ready    <none>          19h   v1.37.0   172.20.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+dataplane-worker2         Ready    <none>          19h   v1.37.0   172.20.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+dataplane-worker3         Ready    <none>          19h   v1.37.0   172.20.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4

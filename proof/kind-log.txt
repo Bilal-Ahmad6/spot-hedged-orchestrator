@@ -1,0 +1,1109 @@
+==== 2026-12-19T10:58:53.4997873+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   7.45%     299.9MiB / 7.459GiB   3.93%     12.3MB / 8.1MB    118MB / 462MB    112
+9588d0548ea3   dataplane-control-plane             35.60%    869.3MiB / 7.459GiB   11.38%    15.2MB / 36.9MB   119MB / 1.49GB   319
+0fc0b6031efe   dataplane-worker2                   5.11%     275.1MiB / 7.459GiB   3.60%     21.1MB / 14.8MB   79.9MB / 469MB   111
+dae83d8452a7   dataplane-worker                    16.76%    308.5MiB / 7.459GiB   4.04%     22.6MB / 16.7MB   67.5MB / 459MB   128
+b6beed178388   kwok-spot-metrics-server            0.91%     38.82MiB / 7.459GiB   0.51%     7.87MB / 5.82MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           1.10%     34.46MiB / 7.459GiB   0.45%     20.7MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.49%     30.75MiB / 7.459GiB   0.40%     8.8MB / 6.26MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   4.59%     66.57MiB / 7.459GiB   0.87%     53.1MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            10.32%    230MiB / 7.459GiB     3.01%     92.8MB / 135MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      5.43%     62.46MiB / 7.459GiB   0.82%     47.6MB / 66.9MB   72.3MB / 576MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-5n292   1/1     Running   0          19h   10.244.2.6    dataplane-worker3   <none>           <none>
+==== 2026-12-19T10:58:59.9458717+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   6.02%     302MiB / 7.459GiB     3.95%     12.4MB / 8.11MB   119MB / 462MB    113
+9588d0548ea3   dataplane-control-plane             30.71%    871MiB / 7.459GiB     11.40%    15.2MB / 37MB     119MB / 1.49GB   319
+0fc0b6031efe   dataplane-worker2                   9.34%     275.9MiB / 7.459GiB   3.61%     21.1MB / 14.8MB   79.9MB / 469MB   111
+dae83d8452a7   dataplane-worker                    8.27%     308.4MiB / 7.459GiB   4.04%     22.7MB / 16.7MB   67.7MB / 459MB   128
+b6beed178388   kwok-spot-metrics-server            0.57%     38.82MiB / 7.459GiB   0.51%     7.87MB / 5.83MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.7MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.28%     30.75MiB / 7.459GiB   0.40%     8.8MB / 6.26MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.59%     66.57MiB / 7.459GiB   0.87%     53.1MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.26%     229.5MiB / 7.459GiB   3.00%     92.9MB / 135MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.07%     62.71MiB / 7.459GiB   0.82%     47.6MB / 66.9MB   72.3MB / 576MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS        RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running       0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running       0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running       0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-5n292   1/1     Terminating   0          19h   10.244.2.6    dataplane-worker3   <none>           <none>
+==== 2026-12-19T10:59:06.2600260+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   90.41%    299.1MiB / 7.459GiB   3.92%     12.6MB / 8.16MB   120MB / 462MB    130
+9588d0548ea3   dataplane-control-plane             37.54%    870.4MiB / 7.459GiB   11.40%    15.3MB / 37.5MB   119MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   46.83%    278.1MiB / 7.459GiB   3.64%     21.2MB / 14.8MB   79.9MB / 469MB   115
+dae83d8452a7   dataplane-worker                    71.32%    311.6MiB / 7.459GiB   4.08%     22.7MB / 16.7MB   67.7MB / 459MB   136
+b6beed178388   kwok-spot-metrics-server            0.84%     38.82MiB / 7.459GiB   0.51%     7.87MB / 5.83MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.65%     30.75MiB / 7.459GiB   0.40%     8.8MB / 6.27MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.51%     66.57MiB / 7.459GiB   0.87%     53.1MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.60%     229.5MiB / 7.459GiB   3.00%     92.9MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.81%     62.46MiB / 7.459GiB   0.82%     47.6MB / 66.9MB   72.3MB / 576MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-low-97fj8      1/1     Running   0          6s    10.244.2.7    dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:12.6040914+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   9.26%     300.1MiB / 7.459GiB   3.93%     12.7MB / 8.27MB   120MB / 462MB    130
+9588d0548ea3   dataplane-control-plane             43.63%    873.4MiB / 7.459GiB   11.43%    15.4MB / 37.6MB   119MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   10.82%    277.9MiB / 7.459GiB   3.64%     21.2MB / 14.9MB   79.9MB / 469MB   115
+dae83d8452a7   dataplane-worker                    12.09%    304.8MiB / 7.459GiB   3.99%     22.8MB / 16.8MB   67.7MB / 459MB   136
+b6beed178388   kwok-spot-metrics-server            0.44%     38.82MiB / 7.459GiB   0.51%     7.88MB / 5.83MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.31%     30.75MiB / 7.459GiB   0.40%     8.8MB / 6.27MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.86%     66.57MiB / 7.459GiB   0.87%     53.1MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.37%     229.5MiB / 7.459GiB   3.00%     92.9MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.21%     62.46MiB / 7.459GiB   0.82%     47.6MB / 67MB     72.3MB / 577MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-low-97fj8      1/1     Running   0          11s   10.244.2.7    dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:18.1598126+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   11.10%    300.7MiB / 7.459GiB   3.94%     12.8MB / 8.36MB   120MB / 462MB    130
+9588d0548ea3   dataplane-control-plane             29.57%    875.3MiB / 7.459GiB   11.46%    15.4MB / 37.6MB   119MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   11.07%    279.1MiB / 7.459GiB   3.65%     21.2MB / 14.9MB   79.9MB / 469MB   114
+dae83d8452a7   dataplane-worker                    13.25%    305.2MiB / 7.459GiB   4.00%     22.8MB / 16.8MB   67.7MB / 459MB   136
+b6beed178388   kwok-spot-metrics-server            0.45%     38.82MiB / 7.459GiB   0.51%     7.88MB / 5.83MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.50%     30.75MiB / 7.459GiB   0.40%     8.81MB / 6.27MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.79%     66.57MiB / 7.459GiB   0.87%     53.2MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.09%     229.7MiB / 7.459GiB   3.01%     93MB / 136MB      83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.87%     62.96MiB / 7.459GiB   0.82%     47.6MB / 67MB     72.3MB / 577MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-low-97fj8      1/1     Running   0          18s   10.244.2.7    dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:24.5013396+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   32.60%    290.3MiB / 7.459GiB   3.80%     12.9MB / 8.46MB   120MB / 462MB    130
+9588d0548ea3   dataplane-control-plane             36.17%    874.6MiB / 7.459GiB   11.45%    15.5MB / 37.8MB   119MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   18.47%    268.3MiB / 7.459GiB   3.51%     21.2MB / 14.9MB   79.9MB / 469MB   115
+dae83d8452a7   dataplane-worker                    33.87%    297.8MiB / 7.459GiB   3.90%     22.9MB / 16.9MB   67.7MB / 459MB   135
+b6beed178388   kwok-spot-metrics-server            0.58%     38.83MiB / 7.459GiB   0.51%     7.89MB / 5.84MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.06%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.51%     30.75MiB / 7.459GiB   0.40%     8.81MB / 6.27MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.58%     66.57MiB / 7.459GiB   0.87%     53.2MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            7.07%     229.5MiB / 7.459GiB   3.00%     93MB / 136MB      83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      3.77%     62.71MiB / 7.459GiB   0.82%     47.6MB / 67MB     72.3MB / 577MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-low-97fj8      1/1     Running   0          24s   10.244.2.7    dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:30.3851438+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   7.40%     291MiB / 7.459GiB     3.81%     13MB / 8.55MB     120MB / 462MB    130
+9588d0548ea3   dataplane-control-plane             31.10%    868MiB / 7.459GiB     11.36%    15.5MB / 37.9MB   119MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   8.10%     269.1MiB / 7.459GiB   3.52%     21.3MB / 14.9MB   79.9MB / 469MB   115
+dae83d8452a7   dataplane-worker                    17.31%    299.4MiB / 7.459GiB   3.92%     22.9MB / 16.9MB   67.7MB / 459MB   137
+b6beed178388   kwok-spot-metrics-server            0.47%     38.82MiB / 7.459GiB   0.51%     7.89MB / 5.84MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.36%     30.75MiB / 7.459GiB   0.40%     8.81MB / 6.28MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.54%     66.57MiB / 7.459GiB   0.87%     53.2MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.01%     229.5MiB / 7.459GiB   3.00%     93MB / 136MB      83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.64%     62.46MiB / 7.459GiB   0.82%     47.7MB / 67MB     72.3MB / 577MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-low-97fj8      1/1     Running   0          30s   10.244.2.7    dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:36.1650304+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   50.99%    255MiB / 7.459GiB     3.34%     13.1MB / 8.6MB    120MB / 462MB    97
+9588d0548ea3   dataplane-control-plane             71.16%    863.7MiB / 7.459GiB   11.31%    15.6MB / 38.1MB   119MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   25.33%    270.4MiB / 7.459GiB   3.54%     21.3MB / 15MB     79.9MB / 469MB   114
+dae83d8452a7   dataplane-worker                    37.99%    301.7MiB / 7.459GiB   3.95%     23MB / 17MB       67.7MB / 459MB   139
+b6beed178388   kwok-spot-metrics-server            0.49%     38.82MiB / 7.459GiB   0.51%     7.89MB / 5.84MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.47%     30.75MiB / 7.459GiB   0.40%     8.82MB / 6.28MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.31%     66.57MiB / 7.459GiB   0.87%     53.2MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.92%     229.5MiB / 7.459GiB   3.00%     93.1MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.11%     62.46MiB / 7.459GiB   0.82%     47.7MB / 67MB     72.3MB / 577MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:41.8181289+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   50.19%    289.9MiB / 7.459GiB   3.80%     13.2MB / 8.62MB   120MB / 463MB    108
+9588d0548ea3   dataplane-control-plane             41.41%    879.9MiB / 7.459GiB   11.52%    15.6MB / 38.3MB   120MB / 1.49GB   322
+0fc0b6031efe   dataplane-worker2                   7.04%     270.1MiB / 7.459GiB   3.54%     21.3MB / 15MB     79.9MB / 469MB   112
+dae83d8452a7   dataplane-worker                    9.83%     302.1MiB / 7.459GiB   3.95%     23MB / 17MB       67.7MB / 459MB   135
+b6beed178388   kwok-spot-metrics-server            0.49%     38.82MiB / 7.459GiB   0.51%     7.89MB / 5.84MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.53%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.42%     30.75MiB / 7.459GiB   0.40%     8.82MB / 6.28MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.42%     66.57MiB / 7.459GiB   0.87%     53.2MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.95%     229.8MiB / 7.459GiB   3.01%     93.1MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.24%     62.46MiB / 7.459GiB   0.82%     47.7MB / 67.1MB   72.3MB / 577MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          6s    10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:48.1267971+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   6.71%     291MiB / 7.459GiB     3.81%     13.2MB / 8.63MB   120MB / 463MB    109
+9588d0548ea3   dataplane-control-plane             28.73%    883.3MiB / 7.459GiB   11.56%    15.7MB / 38.5MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   52.43%    280.5MiB / 7.459GiB   3.67%     21.4MB / 15MB     79.9MB / 469MB   130
+dae83d8452a7   dataplane-worker                    6.76%     300.5MiB / 7.459GiB   3.93%     23MB / 17MB       67.7MB / 459MB   128
+b6beed178388   kwok-spot-metrics-server            0.46%     38.82MiB / 7.459GiB   0.51%     7.89MB / 5.84MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.34%     30.75MiB / 7.459GiB   0.40%     8.82MB / 6.28MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.88%     66.57MiB / 7.459GiB   0.87%     53.3MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.91%     229.5MiB / 7.459GiB   3.00%     93.2MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.29%     62.46MiB / 7.459GiB   0.82%     47.7MB / 67.2MB   72.3MB / 578MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-normal-r4rbx   1/1     Running   0          2s    10.244.1.17   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          13s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T10:59:54.4077538+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   27.34%    291.3MiB / 7.459GiB   3.81%     13.3MB / 8.7MB    120MB / 463MB    113
+9588d0548ea3   dataplane-control-plane             50.38%    882.1MiB / 7.459GiB   11.55%    15.8MB / 38.9MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   47.98%    305.1MiB / 7.459GiB   3.99%     21.7MB / 15.2MB   79.9MB / 469MB   147
+dae83d8452a7   dataplane-worker                    32.34%    299MiB / 7.459GiB     3.91%     23.2MB / 17.1MB   67.7MB / 459MB   136
+b6beed178388   kwok-spot-metrics-server            0.49%     38.82MiB / 7.459GiB   0.51%     7.9MB / 5.85MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.39%     30.75MiB / 7.459GiB   0.40%     8.82MB / 6.29MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.95%     66.57MiB / 7.459GiB   0.87%     53.3MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.61%     229.5MiB / 7.459GiB   3.00%     93.2MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.91%     62.46MiB / 7.459GiB   0.82%     47.7MB / 67.2MB   72.3MB / 578MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-normal-r4rbx   1/1     Running   0          8s    10.244.1.17   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          19s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:00.7208403+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   20.00%    292.2MiB / 7.459GiB   3.82%     13.4MB / 8.78MB   120MB / 463MB    113
+9588d0548ea3   dataplane-control-plane             41.60%    882.5MiB / 7.459GiB   11.55%    16MB / 39.1MB     120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   43.50%    308.6MiB / 7.459GiB   4.04%     22.2MB / 15.7MB   79.9MB / 469MB   147
+dae83d8452a7   dataplane-worker                    35.00%    299.9MiB / 7.459GiB   3.93%     23.3MB / 17.2MB   67.7MB / 459MB   136
+b6beed178388   kwok-spot-metrics-server            0.64%     38.82MiB / 7.459GiB   0.51%     7.9MB / 5.85MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.62%     30.76MiB / 7.459GiB   0.40%     8.83MB / 6.29MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.52%     66.82MiB / 7.459GiB   0.87%     53.3MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.66%     229.5MiB / 7.459GiB   3.00%     93.2MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.71%     62.47MiB / 7.459GiB   0.82%     47.8MB / 67.2MB   72.3MB / 578MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-normal-r4rbx   1/1     Running   0          14s   10.244.1.17   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          25s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:06.4424412+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   17.08%    292.8MiB / 7.459GiB   3.83%     13.5MB / 8.86MB   120MB / 463MB    113
+9588d0548ea3   dataplane-control-plane             53.92%    878.1MiB / 7.459GiB   11.50%    16.1MB / 39.4MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   41.93%    307.3MiB / 7.459GiB   4.02%     22.6MB / 16MB     79.9MB / 469MB   146
+dae83d8452a7   dataplane-worker                    41.46%    303MiB / 7.459GiB     3.97%     23.5MB / 17.4MB   67.7MB / 459MB   138
+b6beed178388   kwok-spot-metrics-server            0.63%     38.82MiB / 7.459GiB   0.51%     7.9MB / 5.85MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.03%     34.46MiB / 7.459GiB   0.45%     20.8MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.37%     30.76MiB / 7.459GiB   0.40%     8.83MB / 6.29MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.00%     66.57MiB / 7.459GiB   0.87%     53.3MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.09%     229.5MiB / 7.459GiB   3.00%     93.3MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.92%     62.46MiB / 7.459GiB   0.82%     47.8MB / 67.2MB   72.3MB / 578MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-normal-r4rbx   1/1     Running   0          20s   10.244.1.17   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          31s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:12.1175042+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   15.82%    293.1MiB / 7.459GiB   3.84%     13.6MB / 8.93MB   120MB / 463MB    114
+9588d0548ea3   dataplane-control-plane             55.32%    880.5MiB / 7.459GiB   11.53%    16.3MB / 39.7MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   44.61%    307.9MiB / 7.459GiB   4.03%     23MB / 16.4MB     79.9MB / 469MB   147
+dae83d8452a7   dataplane-worker                    39.43%    300.6MiB / 7.459GiB   3.94%     23.7MB / 17.6MB   67.7MB / 459MB   137
+b6beed178388   kwok-spot-metrics-server            0.60%     38.82MiB / 7.459GiB   0.51%     7.9MB / 5.85MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.35%     30.76MiB / 7.459GiB   0.40%     8.83MB / 6.29MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.47%     66.57MiB / 7.459GiB   0.87%     53.3MB / 10.4MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.25%     229.5MiB / 7.459GiB   3.00%     93.3MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.51%     62.46MiB / 7.459GiB   0.82%     47.8MB / 67.2MB   72.3MB / 579MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-normal-r4rbx   1/1     Running   0          25s   10.244.1.17   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          36s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:17.4899144+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   26.14%    293.6MiB / 7.459GiB   3.84%     13.7MB / 9.03MB   120MB / 463MB    114
+9588d0548ea3   dataplane-control-plane             45.25%    882.7MiB / 7.459GiB   11.56%    16.4MB / 39.9MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   42.03%    308.3MiB / 7.459GiB   4.04%     23.4MB / 16.7MB   79.9MB / 469MB   146
+dae83d8452a7   dataplane-worker                    35.43%    301.6MiB / 7.459GiB   3.95%     23.8MB / 17.7MB   67.7MB / 459MB   136
+b6beed178388   kwok-spot-metrics-server            0.41%     38.82MiB / 7.459GiB   0.51%     7.9MB / 5.85MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.46MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.48%     30.76MiB / 7.459GiB   0.40%     8.83MB / 6.3MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.80%     66.58MiB / 7.459GiB   0.87%     53.4MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.12%     229.5MiB / 7.459GiB   3.00%     93.3MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.86%     62.46MiB / 7.459GiB   0.82%     47.8MB / 67.2MB   72.3MB / 579MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-normal-r4rbx   1/1     Running   0          30s   10.244.1.17   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          41s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:23.1814653+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   26.13%    293.6MiB / 7.459GiB   3.84%     13.7MB / 9.06MB   120MB / 463MB    114
+9588d0548ea3   dataplane-control-plane             64.47%    882.4MiB / 7.459GiB   11.55%    16.5MB / 40.2MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   25.75%    271.7MiB / 7.459GiB   3.56%     23.6MB / 16.9MB   79.9MB / 469MB   114
+dae83d8452a7   dataplane-worker                    41.44%    300.1MiB / 7.459GiB   3.93%     23.9MB / 17.8MB   67.9MB / 459MB   135
+b6beed178388   kwok-spot-metrics-server            0.46%     38.82MiB / 7.459GiB   0.51%     7.91MB / 5.86MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.55%     30.76MiB / 7.459GiB   0.40%     8.84MB / 6.3MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.52%     66.58MiB / 7.459GiB   0.87%     53.4MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.67%     229.8MiB / 7.459GiB   3.01%     93.3MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      3.64%     62.97MiB / 7.459GiB   0.82%     47.8MB / 67.3MB   72.3MB / 579MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS              RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running             0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running             0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running             0          47s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running             0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   0/1     ContainerCreating   0          0s    <none>        dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   0/1     ContainerCreating   0          0s    <none>        dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:28.9369760+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   14.48%    329.4MiB / 7.459GiB   4.31%     13.9MB / 9.08MB   120MB / 464MB    123
+9588d0548ea3   dataplane-control-plane             79.01%    884.4MiB / 7.459GiB   11.58%    16.6MB / 40.7MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   21.83%    305.5MiB / 7.459GiB   4.00%     23.8MB / 16.9MB   79.9MB / 470MB   122
+dae83d8452a7   dataplane-worker                    17.44%    300.2MiB / 7.459GiB   3.93%     24MB / 17.8MB     67.9MB / 459MB   128
+b6beed178388   kwok-spot-metrics-server            0.43%     38.82MiB / 7.459GiB   0.51%     7.91MB / 5.86MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.46MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.37%     30.76MiB / 7.459GiB   0.40%     8.84MB / 6.3MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.55%     66.58MiB / 7.459GiB   0.87%     53.4MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.32%     229.5MiB / 7.459GiB   3.00%     93.4MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.38%     62.47MiB / 7.459GiB   0.82%     47.8MB / 67.3MB   72.3MB / 579MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          54s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running   0          7s    10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running   0          7s    10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:35.3057112+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   21.81%    331.3MiB / 7.459GiB   4.34%     13.9MB / 9.09MB   120MB / 464MB    129
+9588d0548ea3   dataplane-control-plane             44.69%    879.3MiB / 7.459GiB   11.51%    16.6MB / 41MB     120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   15.16%    306.5MiB / 7.459GiB   4.01%     23.8MB / 16.9MB   79.9MB / 470MB   122
+dae83d8452a7   dataplane-worker                    342.66%   338.6MiB / 7.459GiB   4.43%     24.1MB / 17.8MB   67.9MB / 460MB   164
+b6beed178388   kwok-spot-metrics-server            0.51%     38.82MiB / 7.459GiB   0.51%     7.91MB / 5.86MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           1.05%     34.49MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.33%     30.76MiB / 7.459GiB   0.40%     8.84MB / 6.3MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   4.59%     66.58MiB / 7.459GiB   0.87%     53.4MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            7.43%     229.5MiB / 7.459GiB   3.00%     93.4MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      3.96%     62.46MiB / 7.459GiB   0.82%     47.9MB / 67.3MB   72.3MB / 579MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-peak-z5ttn     1/1     Running   0          3s    10.244.4.7    dataplane-worker    <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          60s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running   0          13s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running   0          13s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:41.5804239+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   57.26%    332.1MiB / 7.459GiB   4.35%     14.2MB / 9.34MB   120MB / 465MB    132
+9588d0548ea3   dataplane-control-plane             60.07%    882.3MiB / 7.459GiB   11.55%    17MB / 41.7MB     120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   49.46%    308.3MiB / 7.459GiB   4.04%     24.1MB / 17.2MB   79.9MB / 471MB   130
+dae83d8452a7   dataplane-worker                    115.73%   340.3MiB / 7.459GiB   4.45%     25.2MB / 18.8MB   67.9MB / 460MB   166
+b6beed178388   kwok-spot-metrics-server            0.46%     38.82MiB / 7.459GiB   0.51%     7.91MB / 5.86MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.07%     34.57MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.33%     30.76MiB / 7.459GiB   0.40%     8.85MB / 6.31MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.03%     66.58MiB / 7.459GiB   0.87%     53.4MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.93%     229.5MiB / 7.459GiB   3.00%     93.5MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.35%     62.47MiB / 7.459GiB   0.82%     47.9MB / 67.3MB   72.3MB / 580MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-peak-z5ttn     1/1     Running   0          9s    10.244.4.7    dataplane-worker    <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          66s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running   0          19s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running   0          19s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:47.8612224+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   52.27%    332MiB / 7.459GiB     4.35%     14.5MB / 9.63MB   120MB / 465MB    131
+9588d0548ea3   dataplane-control-plane             60.89%    881.9MiB / 7.459GiB   11.55%    17.3MB / 42.2MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   56.30%    308.9MiB / 7.459GiB   4.04%     24.4MB / 17.5MB   79.9MB / 471MB   130
+dae83d8452a7   dataplane-worker                    112.76%   339.4MiB / 7.459GiB   4.44%     26.2MB / 19.6MB   67.9MB / 460MB   167
+b6beed178388   kwok-spot-metrics-server            0.46%     38.82MiB / 7.459GiB   0.51%     7.91MB / 5.86MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.57MiB / 7.459GiB   0.45%     20.9MB / 12.1MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.39%     30.76MiB / 7.459GiB   0.40%     8.85MB / 6.31MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.02%     66.58MiB / 7.459GiB   0.87%     53.5MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.53%     229.5MiB / 7.459GiB   3.00%     93.5MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.67%     62.46MiB / 7.459GiB   0.82%     47.9MB / 67.4MB   72.3MB / 580MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-peak-z5ttn     1/1     Running   0          15s   10.244.4.7    dataplane-worker    <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          72s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running   0          25s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running   0          25s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:53.6484962+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   68.08%    330.7MiB / 7.459GiB   4.33%     14.8MB / 9.89MB   120MB / 465MB    129
+9588d0548ea3   dataplane-control-plane             76.59%    883.5MiB / 7.459GiB   11.57%    17.6MB / 42.9MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   64.96%    307.5MiB / 7.459GiB   4.03%     24.7MB / 17.7MB   79.9MB / 471MB   128
+dae83d8452a7   dataplane-worker                    137.58%   337.2MiB / 7.459GiB   4.41%     27.2MB / 20.4MB   67.9MB / 460MB   168
+b6beed178388   kwok-spot-metrics-server            0.97%     38.82MiB / 7.459GiB   0.51%     7.92MB / 5.87MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.59MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.38%     30.76MiB / 7.459GiB   0.40%     8.85MB / 6.31MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.56%     66.58MiB / 7.459GiB   0.87%     53.5MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            6.69%     229.5MiB / 7.459GiB   3.00%     93.5MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      4.10%     62.46MiB / 7.459GiB   0.82%     47.9MB / 67.4MB   72.3MB / 580MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-peak-z5ttn     1/1     Running   0          21s   10.244.4.7    dataplane-worker    <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          78s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running   0          31s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running   0          31s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:00:59.2067871+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   53.65%    330.4MiB / 7.459GiB   4.33%     15.1MB / 10.2MB   120MB / 465MB    129
+9588d0548ea3   dataplane-control-plane             75.72%    884.6MiB / 7.459GiB   11.58%    18MB / 43.5MB     120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   52.10%    309MiB / 7.459GiB     4.05%     25MB / 18MB       79.9MB / 471MB   129
+dae83d8452a7   dataplane-worker                    110.89%   338.8MiB / 7.459GiB   4.44%     28.3MB / 21.3MB   67.9MB / 460MB   169
+b6beed178388   kwok-spot-metrics-server            0.49%     38.82MiB / 7.459GiB   0.51%     7.92MB / 5.87MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.59MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.44%     30.76MiB / 7.459GiB   0.40%     8.85MB / 6.31MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.33%     66.58MiB / 7.459GiB   0.87%     53.5MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.40%     229.5MiB / 7.459GiB   3.00%     93.6MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.07%     62.47MiB / 7.459GiB   0.82%     47.9MB / 67.4MB   72.3MB / 580MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-peak-z5ttn     1/1     Running   0          27s   10.244.4.7    dataplane-worker    <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          84s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running   0          37s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running   0          37s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:05.2994841+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   42.84%    331.8MiB / 7.459GiB   4.34%     15.4MB / 10.4MB   120MB / 465MB    129
+9588d0548ea3   dataplane-control-plane             74.20%    880.7MiB / 7.459GiB   11.53%    18.2MB / 44MB     120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   42.95%    309.8MiB / 7.459GiB   4.06%     25.3MB / 18.2MB   79.9MB / 471MB   129
+dae83d8452a7   dataplane-worker                    104.78%   309.4MiB / 7.459GiB   4.05%     29.2MB / 22.1MB   67.9MB / 460MB   148
+b6beed178388   kwok-spot-metrics-server            0.51%     38.82MiB / 7.459GiB   0.51%     7.92MB / 5.87MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.59MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.44%     30.76MiB / 7.459GiB   0.40%     8.86MB / 6.32MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.12%     66.58MiB / 7.459GiB   0.87%     53.5MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.70%     229.5MiB / 7.459GiB   3.00%     93.6MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.39%     62.46MiB / 7.459GiB   0.82%     47.9MB / 67.4MB   72.3MB / 580MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS      RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+elasticity-peak-z5ttn     0/1     Completed   0          32s   10.244.4.7    dataplane-worker    <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running     0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running     0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running     0          89s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running     0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Running     0          42s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Running     0          42s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:10.9148352+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   22.47%    332.2MiB / 7.459GiB   4.35%     15.4MB / 10.4MB   120MB / 465MB    129
+9588d0548ea3   dataplane-control-plane             81.44%    882.2MiB / 7.459GiB   11.55%    18.4MB / 44.5MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   24.56%    309.8MiB / 7.459GiB   4.06%     25.3MB / 18.3MB   79.9MB / 471MB   129
+dae83d8452a7   dataplane-worker                    12.09%    305MiB / 7.459GiB     3.99%     29.3MB / 22.1MB   67.9MB / 460MB   133
+b6beed178388   kwok-spot-metrics-server            0.45%     38.82MiB / 7.459GiB   0.51%     7.92MB / 5.87MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.06%     34.61MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.33%     30.76MiB / 7.459GiB   0.40%     8.86MB / 6.32MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.89%     66.58MiB / 7.459GiB   0.87%     53.5MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.83%     229.5MiB / 7.459GiB   3.00%     93.6MB / 136MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.37%     62.47MiB / 7.459GiB   0.82%     48MB / 67.4MB     72.3MB / 580MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS        RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running       0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running       0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running       0          95s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running       0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-64p2h   1/1     Terminating   0          48s   10.244.2.9    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-r75kw   1/1     Terminating   0          48s   10.244.1.18   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:17.1517475+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   11.69%    296.6MiB / 7.459GiB   3.88%     15.5MB / 10.5MB   120MB / 465MB    110
+9588d0548ea3   dataplane-control-plane             40.37%    883.2MiB / 7.459GiB   11.56%    18.4MB / 44.8MB   120MB / 1.5GB    323
+0fc0b6031efe   dataplane-worker2                   75.24%    272.9MiB / 7.459GiB   3.57%     25.4MB / 18.3MB   79.9MB / 471MB   110
+dae83d8452a7   dataplane-worker                    11.21%    304MiB / 7.459GiB     3.98%     29.3MB / 22.1MB   67.9MB / 460MB   128
+b6beed178388   kwok-spot-metrics-server            0.48%     38.82MiB / 7.459GiB   0.51%     7.92MB / 5.87MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.61MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.29%     30.76MiB / 7.459GiB   0.40%     8.86MB / 6.32MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.01%     66.58MiB / 7.459GiB   0.87%     53.6MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.00%     229.5MiB / 7.459GiB   3.00%     93.6MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.70%     62.46MiB / 7.459GiB   0.82%     48MB / 67.5MB     72.3MB / 581MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE    IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h    10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h    10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          102s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h    10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:23.4735947+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   27.80%    293.6MiB / 7.459GiB   3.84%     15.5MB / 10.5MB   120MB / 465MB    109
+9588d0548ea3   dataplane-control-plane             35.34%    883.8MiB / 7.459GiB   11.57%    18.4MB / 44.9MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   28.43%    270.3MiB / 7.459GiB   3.54%     25.4MB / 18.3MB   79.9MB / 471MB   109
+dae83d8452a7   dataplane-worker                    6.13%     301MiB / 7.459GiB     3.94%     29.3MB / 22.1MB   67.9MB / 460MB   127
+b6beed178388   kwok-spot-metrics-server            0.41%     38.82MiB / 7.459GiB   0.51%     7.93MB / 5.88MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.52%     34.64MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            2.38%     30.76MiB / 7.459GiB   0.40%     8.87MB / 6.33MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.17%     66.58MiB / 7.459GiB   0.87%     53.6MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            6.31%     229.8MiB / 7.459GiB   3.01%     93.7MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      3.48%     62.71MiB / 7.459GiB   0.82%     48MB / 67.5MB     72.3MB / 581MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE    IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h    10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h    10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          108s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h    10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:29.8169367+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   13.94%    294.7MiB / 7.459GiB   3.86%     15.6MB / 10.5MB   120MB / 465MB    111
+9588d0548ea3   dataplane-control-plane             48.94%    883MiB / 7.459GiB     11.56%    18.5MB / 45MB     120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   22.48%    305.8MiB / 7.459GiB   4.00%     25.6MB / 18.4MB   79.9MB / 471MB   145
+dae83d8452a7   dataplane-worker                    19.26%    301.6MiB / 7.459GiB   3.95%     29.4MB / 22.2MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.60%     38.82MiB / 7.459GiB   0.51%     7.93MB / 5.88MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.66MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.71%     30.76MiB / 7.459GiB   0.40%     8.87MB / 6.33MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.64%     66.58MiB / 7.459GiB   0.87%     53.6MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.49%     229.5MiB / 7.459GiB   3.00%     93.7MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.40%     62.46MiB / 7.459GiB   0.82%     48MB / 67.5MB     72.3MB / 581MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE    IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          5s     10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h    10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h    10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          115s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h    10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:36.2285468+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   13.91%    293.4MiB / 7.459GiB   3.84%     15.6MB / 10.5MB   120MB / 465MB    112
+9588d0548ea3   dataplane-control-plane             33.62%    881.1MiB / 7.459GiB   11.54%    18.5MB / 45.2MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   19.70%    306.1MiB / 7.459GiB   4.01%     25.8MB / 18.6MB   79.9MB / 471MB   145
+dae83d8452a7   dataplane-worker                    23.58%    303.4MiB / 7.459GiB   3.97%     29.5MB / 22.2MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.48%     38.82MiB / 7.459GiB   0.51%     7.93MB / 5.88MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.68MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.36%     30.76MiB / 7.459GiB   0.40%     8.87MB / 6.33MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   4.10%     66.58MiB / 7.459GiB   0.87%     53.6MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.67%     229.5MiB / 7.459GiB   3.00%     93.8MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.86%     62.46MiB / 7.459GiB   0.82%     48.1MB / 67.5MB   72.3MB / 582MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE    IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          11s    10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h    10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h    10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Running   0          2m1s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h    10.244.1.15   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:42.5093748+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   34.18%    294.4MiB / 7.459GiB   3.85%     15.7MB / 10.6MB   120MB / 465MB    114
+9588d0548ea3   dataplane-control-plane             104.04%   884.4MiB / 7.459GiB   11.58%    18.6MB / 45.6MB   120MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   26.19%    307.1MiB / 7.459GiB   4.02%     26MB / 18.7MB     79.9MB / 471MB   142
+dae83d8452a7   dataplane-worker                    26.63%    303.1MiB / 7.459GiB   3.97%     29.6MB / 22.3MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.60%     38.82MiB / 7.459GiB   0.51%     7.93MB / 5.88MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.05%     34.68MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.52%     30.76MiB / 7.459GiB   0.40%     8.87MB / 6.33MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.32%     66.58MiB / 7.459GiB   0.87%     53.6MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.40%     229.5MiB / 7.459GiB   3.00%     93.8MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.05%     62.46MiB / 7.459GiB   0.82%     48.1MB / 67.6MB   72.3MB / 582MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS        RESTARTS   AGE    IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running       0          17s    10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running       0          19h    10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running       0          19h    10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-2jcpj   1/1     Terminating   0          2m7s   10.244.2.8    dataplane-worker3   <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running       0          19h    10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   0/1     Running       0          1s     10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:48.7959344+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   49.80%    257.8MiB / 7.459GiB   3.37%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             114.17%   887.5MiB / 7.459GiB   11.62%    18.7MB / 46MB     121MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   32.69%    343.9MiB / 7.459GiB   4.50%     26.4MB / 18.9MB   79.9MB / 472MB   157
+dae83d8452a7   dataplane-worker                    25.84%    303.6MiB / 7.459GiB   3.98%     29.8MB / 22.4MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            1.44%     38.82MiB / 7.459GiB   0.51%     7.94MB / 5.89MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.68MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.37%     30.76MiB / 7.459GiB   0.40%     8.88MB / 6.33MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.87%     66.58MiB / 7.459GiB   0.87%     53.7MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.32%     229.5MiB / 7.459GiB   3.00%     93.9MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.70%     62.46MiB / 7.459GiB   0.82%     48.1MB / 67.6MB   72.3MB / 582MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          24s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          8s    10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:01:55.0388822+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   3.13%     255.8MiB / 7.459GiB   3.35%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             50.26%    886.4MiB / 7.459GiB   11.60%    18.8MB / 46.1MB   121MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   28.96%    342.7MiB / 7.459GiB   4.49%     26.6MB / 19.1MB   79.9MB / 472MB   158
+dae83d8452a7   dataplane-worker                    20.65%    301.5MiB / 7.459GiB   3.95%     29.9MB / 22.5MB   67.9MB / 460MB   133
+b6beed178388   kwok-spot-metrics-server            0.44%     38.82MiB / 7.459GiB   0.51%     7.94MB / 5.89MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.06%     34.68MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.46%     30.76MiB / 7.459GiB   0.40%     8.88MB / 6.34MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.06%     66.58MiB / 7.459GiB   0.87%     53.7MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.73%     229.5MiB / 7.459GiB   3.00%     93.9MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.21%     62.46MiB / 7.459GiB   0.82%     48.1MB / 67.7MB   72.3MB / 582MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          29s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          13s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:01.3207933+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   5.73%     256MiB / 7.459GiB     3.35%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             38.44%    882.3MiB / 7.459GiB   11.55%    18.9MB / 46.3MB   121MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   40.55%    344.7MiB / 7.459GiB   4.51%     26.8MB / 19.2MB   79.9MB / 472MB   159
+dae83d8452a7   dataplane-worker                    31.23%    303MiB / 7.459GiB     3.97%     29.9MB / 22.6MB   67.9MB / 460MB   133
+b6beed178388   kwok-spot-metrics-server            0.44%     38.82MiB / 7.459GiB   0.51%     7.94MB / 5.89MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.68MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.70%     30.76MiB / 7.459GiB   0.40%     8.88MB / 6.34MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.14%     66.58MiB / 7.459GiB   0.87%     53.7MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            7.57%     229.8MiB / 7.459GiB   3.01%     93.9MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      4.12%     62.46MiB / 7.459GiB   0.82%     48.1MB / 67.7MB   72.3MB / 582MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          36s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          20s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:07.5361323+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   3.53%     255.9MiB / 7.459GiB   3.35%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             33.98%    885.2MiB / 7.459GiB   11.59%    18.9MB / 46.4MB   121MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   33.70%    344.6MiB / 7.459GiB   4.51%     27MB / 19.4MB     79.9MB / 472MB   159
+dae83d8452a7   dataplane-worker                    21.30%    304MiB / 7.459GiB     3.98%     30MB / 22.7MB     67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.45%     38.82MiB / 7.459GiB   0.51%     7.95MB / 5.9MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.06%     34.75MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.53%     30.76MiB / 7.459GiB   0.40%     8.89MB / 6.34MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.27%     66.58MiB / 7.459GiB   0.87%     53.7MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            18.68%    229.5MiB / 7.459GiB   3.00%     94MB / 137MB      83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.04%     62.47MiB / 7.459GiB   0.82%     48.1MB / 67.7MB   72.3MB / 582MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          42s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          26s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:13.7526742+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   3.78%     255.8MiB / 7.459GiB   3.35%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             40.89%    887.6MiB / 7.459GiB   11.62%    19MB / 46.6MB     121MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   34.77%    344.3MiB / 7.459GiB   4.51%     27.2MB / 19.6MB   79.9MB / 472MB   158
+dae83d8452a7   dataplane-worker                    24.31%    303.8MiB / 7.459GiB   3.98%     30.1MB / 22.8MB   67.9MB / 460MB   133
+b6beed178388   kwok-spot-metrics-server            0.48%     38.82MiB / 7.459GiB   0.51%     7.95MB / 5.9MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.23%     34.75MiB / 7.459GiB   0.45%     20.9MB / 12.2MB   54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.54%     30.76MiB / 7.459GiB   0.40%     8.89MB / 6.35MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.51%     66.58MiB / 7.459GiB   0.87%     53.7MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.30%     229.5MiB / 7.459GiB   3.00%     94MB / 137MB      83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.18%     62.47MiB / 7.459GiB   0.82%     48.1MB / 67.7MB   72.3MB / 583MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          48s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          32s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:20.0040346+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   5.07%     255.9MiB / 7.459GiB   3.35%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             37.04%    886MiB / 7.459GiB     11.60%    19.1MB / 46.7MB   121MB / 1.5GB    322
+0fc0b6031efe   dataplane-worker2                   34.15%    345.7MiB / 7.459GiB   4.53%     27.4MB / 19.7MB   79.9MB / 472MB   157
+dae83d8452a7   dataplane-worker                    21.68%    304MiB / 7.459GiB     3.98%     30.2MB / 22.9MB   67.9MB / 460MB   133
+b6beed178388   kwok-spot-metrics-server            0.62%     38.82MiB / 7.459GiB   0.51%     7.95MB / 5.9MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.37%     30.76MiB / 7.459GiB   0.40%     8.89MB / 6.35MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.14%     66.58MiB / 7.459GiB   0.87%     53.8MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.55%     229.8MiB / 7.459GiB   3.01%     94.1MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      3.55%     62.47MiB / 7.459GiB   0.82%     48.2MB / 67.8MB   72.3MB / 583MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          55s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          39s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:26.2415970+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   4.74%     254.9MiB / 7.459GiB   3.34%     15.8MB / 10.6MB   120MB / 465MB    95
+9588d0548ea3   dataplane-control-plane             33.63%    887.1MiB / 7.459GiB   11.61%    19.2MB / 46.9MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   31.83%    344.1MiB / 7.459GiB   4.51%     27.6MB / 19.9MB   79.9MB / 472MB   157
+dae83d8452a7   dataplane-worker                    20.64%    301.9MiB / 7.459GiB   3.95%     30.3MB / 23MB     67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.56%     38.82MiB / 7.459GiB   0.51%     7.95MB / 5.9MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.31%     30.76MiB / 7.459GiB   0.40%     8.9MB / 6.35MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.27%     66.58MiB / 7.459GiB   0.87%     53.8MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.88%     229.5MiB / 7.459GiB   3.00%     94.1MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.90%     62.47MiB / 7.459GiB   0.82%     48.2MB / 67.8MB   72.3MB / 583MB   22
+NAME                      STATUS                     ROLES           AGE   VERSION
+dataplane-control-plane   Ready                      control-plane   19h   v1.37.0
+dataplane-worker          Ready                      <none>          19h   v1.37.0
+dataplane-worker2         Ready                      <none>          19h   v1.37.0
+dataplane-worker3         Ready,SchedulingDisabled   <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-drain-hrm88           1/1     Running   0          61s   10.244.1.19   dataplane-worker2   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          45s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:32.4070075+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   172.73%   285.5MiB / 7.459GiB   3.74%     15.9MB / 10.6MB   120MB / 465MB    124
+9588d0548ea3   dataplane-control-plane             45.93%    883.9MiB / 7.459GiB   11.57%    19.2MB / 47.2MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   14.40%    308MiB / 7.459GiB     4.03%     27.7MB / 19.9MB   80MB / 472MB     124
+dae83d8452a7   dataplane-worker                    10.74%    303.4MiB / 7.459GiB   3.97%     30.4MB / 23MB     67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.45%     38.82MiB / 7.459GiB   0.51%     7.95MB / 5.9MB    58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.40%     30.76MiB / 7.459GiB   0.40%     8.9MB / 6.35MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.81%     66.58MiB / 7.459GiB   0.87%     53.8MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.99%     229.5MiB / 7.459GiB   3.00%     94.1MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.12%     62.47MiB / 7.459GiB   0.82%     48.2MB / 67.8MB   72.3MB / 584MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw         1/1     Running   0          2s    10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          51s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:38.6548145+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   14.44%    290.8MiB / 7.459GiB   3.81%     16.2MB / 10.9MB   120MB / 465MB    127
+9588d0548ea3   dataplane-control-plane             37.28%    887.3MiB / 7.459GiB   11.62%    19.3MB / 47.4MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   23.28%    308.1MiB / 7.459GiB   4.03%     27.8MB / 20MB     80MB / 472MB     128
+dae83d8452a7   dataplane-worker                    20.62%    304.1MiB / 7.459GiB   3.98%     30.5MB / 23.1MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.62%     38.82MiB / 7.459GiB   0.51%     7.96MB / 5.91MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.82MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.49%     30.76MiB / 7.459GiB   0.40%     8.9MB / 6.36MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.48%     66.83MiB / 7.459GiB   0.87%     53.8MB / 10.5MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            6.02%     229.5MiB / 7.459GiB   3.00%     94.2MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      4.19%     62.47MiB / 7.459GiB   0.82%     48.2MB / 67.8MB   72.3MB / 584MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw         1/1     Running   0          8s    10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          57s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:44.9782956+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   18.85%    290.1MiB / 7.459GiB   3.80%     16.5MB / 11.1MB   120MB / 465MB    127
+9588d0548ea3   dataplane-control-plane             40.99%    887.9MiB / 7.459GiB   11.62%    19.4MB / 47.5MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   19.91%    307.9MiB / 7.459GiB   4.03%     27.9MB / 20.1MB   80MB / 472MB     127
+dae83d8452a7   dataplane-worker                    21.59%    303.9MiB / 7.459GiB   3.98%     30.6MB / 23.1MB   67.9MB / 460MB   133
+b6beed178388   kwok-spot-metrics-server            0.43%     38.82MiB / 7.459GiB   0.51%     7.96MB / 5.91MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.44%     30.76MiB / 7.459GiB   0.40%     8.9MB / 6.36MB    44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.18%     66.58MiB / 7.459GiB   0.87%     53.9MB / 10.6MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            7.16%     229.5MiB / 7.459GiB   3.00%     94.2MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      3.57%     62.47MiB / 7.459GiB   0.82%     48.3MB / 67.9MB   72.3MB / 584MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                      READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw         1/1     Running   0          14s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk     1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72     1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl   1/1     Running   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf   1/1     Running   0          63s   10.244.1.20   dataplane-worker2   <none>           <none>
+==== 2026-12-19T11:02:51.2248604+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   38.85%    324.8MiB / 7.459GiB   4.25%     16.9MB / 11.4MB   120MB / 466MB    140
+9588d0548ea3   dataplane-control-plane             36.90%    887.8MiB / 7.459GiB   11.62%    19.5MB / 47.8MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   53.03%    307.8MiB / 7.459GiB   4.03%     28.1MB / 20.2MB   80MB / 472MB     128
+dae83d8452a7   dataplane-worker                    40.68%    301.4MiB / 7.459GiB   3.95%     30.7MB / 23.2MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.49%     38.82MiB / 7.459GiB   0.51%     7.96MB / 5.91MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.07%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.63%     30.76MiB / 7.459GiB   0.40%     8.91MB / 6.36MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.96%     66.58MiB / 7.459GiB   0.87%     53.9MB / 10.6MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.48%     229.8MiB / 7.459GiB   3.01%     94.2MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.59%     62.47MiB / 7.459GiB   0.82%     48.3MB / 67.9MB   72.3MB / 584MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS        RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running       0          21s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running       0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running       0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl     1/1     Running       0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-6489ff45-pvdtf     1/1     Terminating   0          70s   10.244.1.20   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   0/1     Running       0          2s    10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running       0          6s    10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:02:57.5552119+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   30.87%    325.9MiB / 7.459GiB   4.27%     17.2MB / 11.6MB   120MB / 467MB    143
+9588d0548ea3   dataplane-control-plane             42.09%    889.9MiB / 7.459GiB   11.65%    19.6MB / 48.4MB   121MB / 1.51GB   323
+0fc0b6031efe   dataplane-worker2                   27.93%    307.8MiB / 7.459GiB   4.03%     28.3MB / 20.2MB   80MB / 474MB     126
+dae83d8452a7   dataplane-worker                    23.64%    302.2MiB / 7.459GiB   3.96%     30.9MB / 23.3MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.56%     38.82MiB / 7.459GiB   0.51%     7.96MB / 5.91MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.44%     30.76MiB / 7.459GiB   0.40%     8.91MB / 6.36MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.08%     66.58MiB / 7.459GiB   0.87%     53.9MB / 10.6MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.48%     229.5MiB / 7.459GiB   3.00%     94.2MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.18%     62.47MiB / 7.459GiB   0.82%     48.3MB / 67.9MB   72.3MB / 584MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS        RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running       0          27s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running       0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running       0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-6489ff45-4pqzl     1/1     Terminating   0          19h   10.244.1.15   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running       0          8s    10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running       0          12s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:03.8318433+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   17.62%    325.8MiB / 7.459GiB   4.27%     17.4MB / 11.7MB   120MB / 467MB    142
+9588d0548ea3   dataplane-control-plane             59.58%    886.2MiB / 7.459GiB   11.60%    19.6MB / 48.7MB   121MB / 1.51GB   323
+0fc0b6031efe   dataplane-worker2                   20.98%    271.2MiB / 7.459GiB   3.55%     28.4MB / 20.3MB   80MB / 474MB     109
+dae83d8452a7   dataplane-worker                    22.20%    303.3MiB / 7.459GiB   3.97%     31MB / 23.4MB     67.9MB / 460MB   132
+b6beed178388   kwok-spot-metrics-server            0.56%     38.82MiB / 7.459GiB   0.51%     7.97MB / 5.92MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.04%     34.81MiB / 7.459GiB   0.46%     21MB / 12.2MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.38%     30.76MiB / 7.459GiB   0.40%     8.91MB / 6.37MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   2.90%     66.58MiB / 7.459GiB   0.87%     53.9MB / 10.6MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            5.31%     229.5MiB / 7.459GiB   3.00%     94.3MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.27%     62.47MiB / 7.459GiB   0.82%     48.3MB / 67.9MB   72.3MB / 584MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running   0          33s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          14s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          18s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:10.1045279+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   27.87%    327.2MiB / 7.459GiB   4.28%     17.7MB / 12MB     120MB / 467MB    143
+9588d0548ea3   dataplane-control-plane             45.86%    888MiB / 7.459GiB     11.63%    19.7MB / 48.9MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   12.93%    271.5MiB / 7.459GiB   3.55%     28.5MB / 20.3MB   80MB / 474MB     109
+dae83d8452a7   dataplane-worker                    26.89%    303.7MiB / 7.459GiB   3.98%     31.1MB / 23.5MB   67.9MB / 460MB   131
+b6beed178388   kwok-spot-metrics-server            0.45%     38.82MiB / 7.459GiB   0.51%     7.97MB / 5.92MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.65%     34.81MiB / 7.459GiB   0.46%     21MB / 12.3MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.60%     30.76MiB / 7.459GiB   0.40%     8.92MB / 6.37MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.79%     66.58MiB / 7.459GiB   0.87%     53.9MB / 10.6MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            8.75%     229.5MiB / 7.459GiB   3.00%     94.4MB / 137MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      5.52%     62.72MiB / 7.459GiB   0.82%     48.3MB / 68MB     72.3MB / 585MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running   0          40s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          21s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          25s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:16.3569509+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   20.38%    327.8MiB / 7.459GiB   4.29%     17.9MB / 12.2MB   120MB / 467MB    143
+9588d0548ea3   dataplane-control-plane             34.95%    887.7MiB / 7.459GiB   11.62%    19.8MB / 49.1MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   13.94%    271.9MiB / 7.459GiB   3.56%     28.5MB / 20.4MB   80MB / 474MB     109
+dae83d8452a7   dataplane-worker                    21.45%    304.2MiB / 7.459GiB   3.98%     31.2MB / 23.6MB   67.9MB / 460MB   132
+b6beed178388   kwok-spot-metrics-server            0.43%     38.82MiB / 7.459GiB   0.51%     7.97MB / 5.92MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.3MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.52%     30.76MiB / 7.459GiB   0.40%     8.92MB / 6.37MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.69%     66.58MiB / 7.459GiB   0.87%     54MB / 10.6MB     68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            6.13%     229.5MiB / 7.459GiB   3.00%     94.4MB / 138MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      9.35%     62.47MiB / 7.459GiB   0.82%     48.4MB / 68.1MB   72.3MB / 585MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running   0          46s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          27s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          31s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:22.6349016+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   26.09%    327MiB / 7.459GiB     4.28%     18.2MB / 12.4MB   120MB / 467MB    143
+9588d0548ea3   dataplane-control-plane             37.19%    889.2MiB / 7.459GiB   11.64%    19.9MB / 49.2MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   11.30%    269.6MiB / 7.459GiB   3.53%     28.6MB / 20.4MB   80MB / 474MB     110
+dae83d8452a7   dataplane-worker                    24.16%    301.6MiB / 7.459GiB   3.95%     31.3MB / 23.7MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.50%     38.83MiB / 7.459GiB   0.51%     7.97MB / 5.92MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.05%     34.81MiB / 7.459GiB   0.46%     21MB / 12.3MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.67%     30.76MiB / 7.459GiB   0.40%     8.92MB / 6.38MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   4.34%     66.58MiB / 7.459GiB   0.87%     54MB / 10.6MB     68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.81%     229.5MiB / 7.459GiB   3.00%     94.5MB / 138MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.03%     62.47MiB / 7.459GiB   0.82%     48.4MB / 68.1MB   72.3MB / 585MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running   0          52s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          33s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          37s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:28.8763772+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   23.90%    329.4MiB / 7.459GiB   4.31%     18.4MB / 12.6MB   120MB / 467MB    143
+9588d0548ea3   dataplane-control-plane             41.07%    887.7MiB / 7.459GiB   11.62%    19.9MB / 49.4MB   121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   12.33%    271MiB / 7.459GiB     3.55%     28.6MB / 20.4MB   80MB / 474MB     109
+dae83d8452a7   dataplane-worker                    23.31%    302.9MiB / 7.459GiB   3.97%     31.4MB / 23.8MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.46%     38.83MiB / 7.459GiB   0.51%     7.97MB / 5.92MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.09%     34.81MiB / 7.459GiB   0.46%     21MB / 12.3MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.44%     30.76MiB / 7.459GiB   0.40%     8.93MB / 6.38MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.44%     66.58MiB / 7.459GiB   0.87%     54MB / 10.6MB     68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.50%     229.5MiB / 7.459GiB   3.00%     94.5MB / 138MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.28%     62.72MiB / 7.459GiB   0.82%     48.4MB / 68.1MB   72.3MB / 585MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+ops-rollout-t86fw           1/1     Running   0          59s   10.244.2.10   dataplane-worker3   <none>           <none>
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          40s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          44s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:35.1159094+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   6.89%     296.9MiB / 7.459GiB   3.89%     18.5MB / 12.6MB   120MB / 467MB    110
+9588d0548ea3   dataplane-control-plane             42.49%    887.2MiB / 7.459GiB   11.62%    20MB / 49.6MB     121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   5.51%     271.4MiB / 7.459GiB   3.55%     28.6MB / 20.5MB   80MB / 474MB     109
+dae83d8452a7   dataplane-worker                    7.49%     303.9MiB / 7.459GiB   3.98%     31.4MB / 23.8MB   67.9MB / 460MB   134
+b6beed178388   kwok-spot-metrics-server            0.50%     38.83MiB / 7.459GiB   0.51%     7.98MB / 5.93MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.3MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.41%     30.76MiB / 7.459GiB   0.40%     8.93MB / 6.38MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.73%     66.58MiB / 7.459GiB   0.87%     54MB / 10.6MB     68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            4.83%     229.5MiB / 7.459GiB   3.00%     94.5MB / 138MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      2.89%     62.47MiB / 7.459GiB   0.82%     48.4MB / 68.1MB   72.3MB / 586MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          45s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          49s   10.244.2.11   dataplane-worker3   <none>           <none>
+==== 2026-12-19T11:03:41.3955642+05:00
+CONTAINER ID   NAME                                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+e4d8d72d5480   dataplane-worker3                   4.91%     297MiB / 7.459GiB     3.89%     18.5MB / 12.6MB   120MB / 467MB    108
+9588d0548ea3   dataplane-control-plane             28.89%    889.4MiB / 7.459GiB   11.64%    20MB / 49.6MB     121MB / 1.51GB   322
+0fc0b6031efe   dataplane-worker2                   15.19%    271.5MiB / 7.459GiB   3.55%     28.6MB / 20.5MB   80MB / 474MB     107
+dae83d8452a7   dataplane-worker                    8.44%     303.7MiB / 7.459GiB   3.98%     31.4MB / 23.8MB   67.9MB / 460MB   127
+b6beed178388   kwok-spot-metrics-server            0.51%     38.83MiB / 7.459GiB   0.51%     7.98MB / 5.93MB   58.9MB / 0B      22
+4fa52251565a   kwok-spot-kwok-controller           0.00%     34.81MiB / 7.459GiB   0.46%     21MB / 12.3MB     54.9MB / 0B      22
+86a7cdf108c4   kwok-spot-kube-scheduler            0.41%     30.76MiB / 7.459GiB   0.40%     8.93MB / 6.38MB   44.2MB / 0B      14
+28104901cd62   kwok-spot-kube-controller-manager   3.19%     66.58MiB / 7.459GiB   0.87%     54.1MB / 10.6MB   68.3MB / 0B      18
+d5610abf0cdb   kwok-spot-kube-apiserver            3.47%     229.5MiB / 7.459GiB   3.00%     94.6MB / 138MB    83.4MB / 0B      27
+6878ca833fc0   kwok-spot-etcd                      1.77%     62.48MiB / 7.459GiB   0.82%     48.4MB / 68.1MB   72.3MB / 586MB   22
+NAME                      STATUS   ROLES           AGE   VERSION
+dataplane-control-plane   Ready    control-plane   19h   v1.37.0
+dataplane-worker          Ready    <none>          19h   v1.37.0
+dataplane-worker2         Ready    <none>          19h   v1.37.0
+dataplane-worker3         Ready    <none>          19h   v1.37.0
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+svc-od-5584fb46-tkwmk       1/1     Running   0          19h   10.244.4.3    dataplane-worker    <none>           <none>
+svc-od-5584fb46-v7d72       1/1     Running   0          19h   10.244.4.2    dataplane-worker    <none>           <none>
+svc-spot-68dcf8cdf7-7tmnq   1/1     Running   0          52s   10.244.1.21   dataplane-worker2   <none>           <none>
+svc-spot-68dcf8cdf7-wgjj2   1/1     Running   0          56s   10.244.2.11   dataplane-worker3   <none>           <none>

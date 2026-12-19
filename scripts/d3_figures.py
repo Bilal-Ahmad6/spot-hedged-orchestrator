@@ -598,7 +598,7 @@ def fig_policy_update(pu: dict) -> None:
         53,
         f"next 24 h: ${b['cost_per_hour_usd']:.2f}/h vs ${c['cost_per_hour_usd']:.2f}/h; "
         f"violation minutes {b['violation_minutes']} vs {c['violation_minutes']}; "
-        "no capacity dip at the swap",
+        "ready capacity dips to 59.2 vCPU for one minute at the swap",
         fontsize=6.8,
         color=MUTED,
     )
