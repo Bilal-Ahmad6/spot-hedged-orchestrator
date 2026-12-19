@@ -112,7 +112,7 @@ show("Mean spot share after update, %", 100 * (day.capacity_spot_vcpu / day.read
 show("Violation minutes, next 24 h", day.violation.sum(), 0, 0)
 print("  Ready vCPU, minute -1 to +3:", [round(float(v), 1) for v in g.ready[i - 1 : i + 4]])
 print("  On-demand vCPU, same minutes:", [round(float(v), 1) for v in g.capacity_on_demand_vcpu[i - 1 : i + 4]])
-print("  -> a drop here means 'no capacity dip' in the report is wrong")
+print("  -> one-minute capacity dip, as described in Section 5.2 of the report")
 
 print("\n5. Spot failover, correlated reclaims (loss fraction q = 1/3)")
 rc, h, s = run(build_policy("p3", cfg), model="correlated", q=1 / 3)
